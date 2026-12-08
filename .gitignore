@@ -1,0 +1,43 @@
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editör / IDE dosyaları
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ortam değişkenleri ve gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Log dosyaları
+*.log
+logs/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Derleme çıktıları
+dist/
+build/
+out/
+coverage/
+
+# Geçici dosyalar
+tmp/
+temp/
+*.tmp
