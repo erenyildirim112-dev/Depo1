@@ -642,6 +642,7 @@ def city_meta(c):
 
 def about(R):
     hz = ''.join(f'<li><a href="{R}hizmetler/{x["id"]}/">{E(x["n"])}</a></li>' for x in SVC)
+    su = lambda i: svc_url(i, R)
     return f'''<section>
   <div class="band ph"><div class="wrap">{crumbs(R, [("Hakkımızda", None)])}<h1>Hakkımızda</h1>
     <p>2018'den beri düğün, nişan, kına, sünnet ve kurumsal etkinliklerde canlı müzik ve gösterilerimizle sizlerin en mutlu günlerine eşlik ediyoruz.</p></div></div>
@@ -649,7 +650,17 @@ def about(R):
     <ul class="stats"><li><b>2018</b><span>yılından beri sahnedeyiz</span></li><li><b>{len(ALL_CITIES)}</b><span>şehirde hizmet veriyoruz</span></li><li><b>{len(SVC)}</b><span>farklı hizmet sunuyoruz</span></li></ul>
     <div class="sv" style="margin-top:clamp(28px,4vw,48px)"><article class="svtext">
       <h2>Biz kimiz?</h2>
-      <p>Bando Show &amp; Zaffe Show, 2018'den bu yana düğün, nişan, kına, sünnet ve kurumsal etkinliklerde canlı müzik ve gösteri hizmeti veriyor. Yıllar içinde ailelerimizden ve misafirlerimizden gelen istekleri dinleyerek ekibimizi ve hizmetlerimizi geliştirdik; bugün ışıklı davullarla zaffe davul şovdan solistli interaktif orkestraya, çello, keman ve yan flütlü Duo / Trio ekibinden DJ, davul zurna, zeybek ve horon ekiplerine kadar geniş bir yelpazede hizmet veriyoruz.</p>
+      <p>Bando Show &amp; Zaffe Show, 2018'den bu yana düğün, nişan, kına, sünnet ve kurumsal etkinliklerde canlı müzik ve gösteri hizmeti veriyor. Yıllar içinde ailelerimizden ve misafirlerimizden gelen istekleri dinleyerek ekibimizi ve hizmetlerimizi geliştirdik. Bugün bando ekiplerimizden gösteri ve orkestra ekiplerimize, DJ performanslarından geleneksel ekiplerimize kadar etkinliğinizin ihtiyaç duyduğu her şeyi tek bir yerden sunuyoruz.</p>
+      <h2>Neler yapıyoruz?</h2>
+      <h3>Bando ekiplerimiz</h3>
+      <p><a href="{su('gelin-alma-bandosu')}">Gelin alma bandosu</a> ile gelin evinin önünde damadı ve misafirleri karşılıyor, çifti müzikle uğurluyoruz. <a href="{su('dugun-bandosu')}">Düğün bandosu</a> ile salon girişini, çift karşılamasını ve oyun anlarını canlı müzikle coşturuyoruz. <a href="{su('bando-ekibi')}">Kurumsal etkinlikler için bando ekibimiz</a> ise açılışlar, lansmanlar, festivaller, şirket etkinlikleri, karşılamalar ve açık hava organizasyonlarında hareketli, gezici bir performans sunuyor.</p>
+      <h3>Gösteri ve orkestra</h3>
+      <p><a href="{su('zaffe-davul-sov')}">Zaffe davul şov</a> ekibimiz ışıklı davullarla gelin ve damadın salona girişini unutulmaz bir ana dönüştürüyor. <a href="{su('interaktif-orkestra')}">İnteraktif orkestramız</a> solistleriyle davetlilerinizi de şarkılara ve dansa katıyor. Çello, keman ve yan flütten oluşan <a href="{su('duo-trio')}">Duo / Trio ekibimiz</a> nikâh, kokteyl ve yemek anlarına zarif bir canlı müzik eşliği katıyor.</p>
+      <h3>DJ ve canlı eşlik</h3>
+      <p><a href="{su('dj')}">DJ</a> hizmetimizle dans pistini gece boyunca canlı tutuyoruz. Dilerseniz kendi DJ'inize eşlik eden <a href="{su('saksafon-performansi')}">saksafon performansı</a> ya da <a href="{su('perkusyon-performansi')}">perküsyon performansı</a> ile eğlenceye canlı bir renk katıyoruz.</p>
+      <h3>Geleneksel ekipler</h3>
+      <p><a href="{su('davul-zurna')}">Davul zurna</a> ekibimiz karşılama, yürüyüş, kına ve oyun anlarına geleneksel coşkuyu taşıyor. <a href="{su('zeybek')}">Zeybek ekibimiz</a> yöresel kıyafetleriyle görsel bir sahne gösterisi, <a href="{su('horon')}">horon ekibimiz</a> ise misafirlerin de katıldığı hareketli bir halk oyunu gösterisi sunuyor.</p>
+      <p>Bu hizmetleri tek tek ya da bir arada planlayabilir, etkinliğinize en uygun kadroyu birlikte belirleyebiliriz.</p>
       <p>Amacımız hep aynı: Kapıda karşılamadan salona girişe, ilk danstan son halaya kadar etkinliğinizin her anını canlı müzikle daha coşkulu ve unutulmaz kılmak.</p>
       <h2>Nelere önem veriyoruz?</h2>
       <p><b>Sizi dinlemek.</b> Her etkinlik farklı. Program akışını, süreyi ve şarkı isteklerinizi sizinle birlikte planlıyor, repertuvarımızı davetinize göre şekillendiriyoruz.</p>
