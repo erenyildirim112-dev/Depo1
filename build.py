@@ -186,7 +186,7 @@ GAL = [('zaffe', 'Zaffe Show', 'Işıklı davullarla gelin ve damat girişi.'),
        ('dz', 'Davul Zurna', 'Gelin alma, karşılama ve oyun anlarında geleneksel davul zurna.')]
 
 NAV = [('', 'Ana sayfa'), ('hizmetler/', 'Hizmetler'), ('zaffe-show/', 'Zaffe Show'), ('galeri/', 'Galeri'),
-       ('nasil-calisiyoruz/', 'Nasıl çalışıyoruz'), ('sss/', 'SSS'), ('iletisim/', 'Hızlı teklif al')]
+       ('nasil-calisiyoruz/', 'Nasıl çalışıyoruz'), ('sss/', 'SSS'), ('hakkimizda/', 'Hakkımızda'), ('iletisim/', 'Hızlı teklif al')]
 
 # ---------------------------------------------------------------- parçalar
 IG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
@@ -252,7 +252,7 @@ def ld(obj):
 
 ORG = {
  "@context": "https://schema.org", "@type": "EntertainmentBusiness", "@id": BASE + "#isletme",
- "name": NAME, "url": BASE, "telephone": "+" + PHONE, "image": BASE + "img/og.jpg", "logo": BASE + "img/og.jpg",
+ "name": NAME, "url": BASE, "telephone": "+" + PHONE, "foundingDate": "2018", "image": BASE + "img/og.jpg", "logo": BASE + "img/og.jpg",
  "description": "Düğün, gelin alma, nişan, kına, sünnet, kurumsal ve açık hava etkinlikleri için canlı bando, interaktif orkestra, ışıklı zaffe davul şov, Duo / Trio, DJ, davul zurna, zeybek ve horon ekipleri.",
  "sameAs": [IG],
  "areaServed": [{"@type": "City", "name": c} for c in ALL_CITIES],
@@ -640,6 +640,31 @@ def city_meta(c):
     return (f'{c} {city_kind(c, True)} Ekibi | Bando Show',
             f'{c} ve ilçelerinde {names}. Düğün ve etkinlikleriniz için hızlı teklif alın.')
 
+def about(R):
+    hz = ''.join(f'<li><a href="{R}hizmetler/{x["id"]}/">{E(x["n"])}</a></li>' for x in SVC)
+    return f'''<section>
+  <div class="band ph"><div class="wrap">{crumbs(R, [("Hakkımızda", None)])}<h1>Hakkımızda</h1>
+    <p>2018'den beri düğün, nişan, kına, sünnet ve kurumsal etkinliklerde canlı müzik ve gösterilerimizle sizlerin en mutlu günlerine eşlik ediyoruz.</p></div></div>
+  <div class="band"><div class="wrap">
+    <ul class="stats"><li><b>2018</b><span>yılından beri sahnedeyiz</span></li><li><b>{len(ALL_CITIES)}</b><span>şehirde hizmet veriyoruz</span></li><li><b>{len(SVC)}</b><span>farklı hizmet sunuyoruz</span></li></ul>
+    <div class="sv" style="margin-top:clamp(28px,4vw,48px)"><article class="svtext">
+      <h2>Biz kimiz?</h2>
+      <p>Bando Show &amp; Zaffe Show, 2018 yılında gelin alma bandosu ve düğün bandosuyla yola çıktı. Yıllar içinde ailelerimizden ve misafirlerimizden gelen istekleri dinleyerek ekibimizi büyüttük; bugün ışıklı davullarla zaffe davul şovdan solistli interaktif orkestraya, çello, keman ve yan flütlü Duo / Trio ekibinden DJ, davul zurna, zeybek ve horon ekiplerine kadar geniş bir yelpazede hizmet veriyoruz.</p>
+      <p>Amacımız hep aynı: Kapıda karşılamadan salona girişe, ilk danstan son halaya kadar etkinliğinizin her anını canlı müzikle daha coşkulu ve unutulmaz kılmak.</p>
+      <h2>Nelere önem veriyoruz?</h2>
+      <p><b>Sizi dinlemek.</b> Her etkinlik farklı. Program akışını, süreyi ve şarkı isteklerinizi sizinle birlikte planlıyor, repertuvarımızı davetinize göre şekillendiriyoruz.</p>
+      <p><b>Zamanında ve hazır olmak.</b> Program akışını önceden konuşuyor, ekibimizin planlanan saatte etkinlik yerinde hazır olmasına özen gösteriyoruz.</p>
+      <p><b>Şeffaf teklif.</b> Fiyatımızı şehrinize ve seçtiğiniz kadroya göre hazırlıyoruz; ekibimizin ulaşımı fiyata dahil. Hızlı teklif formumuzla teklifiniz kısa sürede e-posta ya da WhatsApp ile size ulaşıyor.</p>
+      <p><b>Kolay iletişim.</b> Teklifinizi aldıktan sonra WhatsApp'tan bize yazmanız ya da bizi aramanız yeterli; tarihinizi birlikte teyit ediyor, rezervasyonunuzu kapora ile kesinleştiriyoruz.</p>
+      <h2>Hizmet verdiğimiz şehirler</h2>
+      <p>{E(', '.join(ALL_CITIES[:-1]))} ve {E(ALL_CITIES[-1])} illerinde, bu illerin ilçelerindeki düğün salonları, oteller, kır bahçeleri, gelin evleri ve etkinlik alanlarında sahne alıyoruz.</p>
+      {city_links(ALL_CITIES, R)}
+    </article>
+    <aside class="side"><div class="card"><h3>Hizmetlerimiz</h3><ul class="lst">{hz}</ul>
+      <a class="btn brass" style="margin-top:16px;width:100%;justify-content:center" href="{R}iletisim/">Hızlı teklif al</a></div></aside></div>
+  </div></div>
+</section>'''
+
 
 PAGES = [
  ('', 'Bando Show & Zaffe Show | Gelin Alma ve Düğün Bandosu, Zaffe Şov',
@@ -665,6 +690,10 @@ PAGES = [
   'Tarih, şehir ve etkinlik türünü yazın; WhatsApp üzerinden teklifinizi hazırlayalım. Telefon: 0551 881 11 50.',
   contact, ''),
 ]
+PAGES.insert(5, ('hakkimizda/', "Hakkımızda | 2018'den Beri Bando, Zaffe ve Orkestra | Bando Show",
+  "2018'den beri düğün, nişan, kına, sünnet ve kurumsal etkinliklerde gelin alma bandosu, zaffe davul şov, orkestra ve Duo / Trio ekipleriyle 9 şehirde hizmet veriyoruz.",
+  about, ld({"@context": "https://schema.org", "@type": "AboutPage", "url": BASE + "hakkimizda/", "name": "Hakkımızda",
+             "about": {"@id": BASE + "#isletme"}}) + ld(crumbs_ld([("Hakkımızda", "hakkimizda/")]))))
 PAGES += [(svc_url(sid), HIZMET_METIN[sid]['title'], HIZMET_METIN[sid]['desc'], svc_body(sid), svc_ld(sid)) for sid in SVC_BY_ID]
 PAGES += [(city_url(c), *city_meta(c), city_body(c), ld(crumbs_ld([("Hizmetler", "hizmetler/"), (c, city_url(c))]))) for c in ALL_CITIES]
 
