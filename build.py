@@ -125,10 +125,10 @@ SVC = [
   s='Geleneksel karşılama, yürüyüş ve oyun anları.',
   rows=[('Ekip', 'Geleneksel davul ve zurna ile karşılama, yürüyüş ve oyun anlarına eşlik eden canlı sunum.')]),
  dict(id='zeybek', n='Zeybek Ekibi', d='', cities=IST,
-  s='Yöresel ve görsel sahne gösterisi.',
+  s='Geleneksel kıyafetleriyle yöresel ve görsel sahne gösterisi.',
   rows=[('Gösteri', 'Zeybek ekibi, etkinliğe yöresel ve görsel bir sahne sunumu getirir.')]),
  dict(id='horon', n='Horon Ekibi', d='', cities=IST,
-  s='Hareketli, katılımı yüksek halk oyunu gösterisi.',
+  s='Geleneksel kıyafetleriyle hareketli, katılımı yüksek halk oyunu gösterisi.',
   rows=[('Gösteri', 'Horon ekibi, hareketli ve katılımı yüksek bir halk oyunu gösterisiyle etkinliğe enerji katar.')]),
 ]
 ALL_CITIES = srt({c for s in SVC for c in s['cities']})
@@ -291,18 +291,19 @@ def arama_dizini(pages):
 
 
 CARET = '<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-HZ_GRUP = [('Bando ekiplerimiz', ['gelin-alma-bandosu', 'dugun-bandosu', 'bando-ekibi']),
-           ('Gösteri ve orkestra', ['zaffe-davul-sov', 'interaktif-orkestra', 'duo-trio']),
-           ('DJ ve canlı eşlik', ['dj', 'saksafon-performansi', 'perkusyon-performansi']),
-           ('Geleneksel ekipler', ['davul-zurna', 'zeybek', 'horon'])]
+HZ_KOLON = [[('Bando ekiplerimiz', ['gelin-alma-bandosu', 'dugun-bandosu', 'bando-ekibi'])],
+            [('Zaffe davul şov', ['zaffe-davul-sov']), ('İnteraktif orkestra', ['interaktif-orkestra']), ('Duo / Trio ekibi', ['duo-trio'])],
+            [('DJ ve canlı eşlik', ['dj', 'saksafon-performansi', 'perkusyon-performansi'])],
+            [('Geleneksel ekipler', ['davul-zurna', 'zeybek', 'horon'])]]
+HZ_GRUP = [g for k in HZ_KOLON for g in k]
 assert sorted(i for _, L in HZ_GRUP for i in L) == sorted(s['id'] for s in SVC)
 
 
 def hizmet_kanadi(R):
     sv = {s['id']: s for s in SVC}
-    cols = ''.join(f'<div class="hzg"><h2>{E(g)}</h2>' + ''.join(
+    cols = ''.join('<div class="hzk">' + ''.join(f'<div class="hzg"><h2>{E(g)}</h2>' + ''.join(
         f'<a href="{R}hizmetler/{i}/"><b>{E(sv[i]["n"])}</b><span>{E(sv[i]["s"])}</span></a>' for i in L) + '</div>'
-        for g, L in HZ_GRUP)
+        for g, L in kol) + '</div>' for kol in HZ_KOLON)
     return f'''<div id="hzm" class="hzm" role="region" aria-label="Hizmetlerimiz"><div class="hzw">
     <button class="hzgeri" type="button">‹ Menüye dön</button>
     <div class="hzgrid">{cols}</div>
