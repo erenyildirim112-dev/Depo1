@@ -35,6 +35,11 @@ const ACIKLAMA = {
   'horon': 'Horon ekibi, hareketli ve katılımı yüksek bir halk oyunu gösterisiyle etkinliğe enerji katar.'
 };
 
+// FiyatVerisi dosyasında ACIKLAMA_OZEL varsa hizmet açıklamaları oradan alınır
+function aciklama_(id) {
+  return (typeof ACIKLAMA_OZEL !== 'undefined' && ACIKLAMA_OZEL[id]) || ACIKLAMA[id];
+}
+
 const AYAR_VARSAYILAN = [
   ['Otomatik gönderim', 'Evet', 'Hayır yazarsanız müşteriye teklif gitmez; tüm talepler size elle teklif için gelir.'],
   ['Bildirim e-postası', '', 'Yeni talep bildirimleri bu adrese gelir.'],
@@ -251,7 +256,7 @@ function teklifMetni_(d, h, ayar, no) {
   s += '📍 *Yer:* ' + [d.yer, d.sehir].filter(Boolean).join(', ') + '\n';
   const ids = [];
   h.satirlar.concat(h.eksik).forEach(x => { if (ids.indexOf(x.id) < 0) ids.push(x.id); });
-  ids.forEach(id => { s += '\nℹ️ *' + HIZMET[id] + ' hakkında*\n' + ACIKLAMA[id] + '\n'; });
+  ids.forEach(id => { s += '\nℹ️ *' + HIZMET[id] + ' hakkında*\n' + aciklama_(id) + '\n'; });
   s += '\n*Teklif*\n' + h.satirlar.map(x => '▪️ ' + x.ad + ' – ' + x.kadro + ' – ' + x.sureAd + ': *' + TL(x.fiyat) + '*').join('\n\n') + '\n';
   if (h.satirlar.length > 1) s += '\n💰 *Toplam:* ' + TL(h.toplam);
   s += '\n✅ *Kapora:* ' + TL(h.kapora) + '\n🧾 *Kalan ödeme:* ' + TL(h.toplam - h.kapora) + '\n' + bar + '\n\n';
@@ -284,7 +289,7 @@ function teklifHtml_(d, h, ayar, no) {
     '<br><b>Yer:</b> ' + e([d.yer, d.sehir].filter(Boolean).join(', ')) + '</td></tr></table>' +
     '<h3 style="color:#a8102a;margin:18px 0 6px">Teklif</h3><table style="width:100%;border-collapse:collapse">' + tablo + '</table>' +
     (d.not ? '<p style="margin-top:16px"><b>Özel istekleriniz:</b> ' + br(d.not) + '<br><span style="color:#5e4e51">' + e(ayar['Özel istek notu'] || '') + '</span></p>' : '') +
-    ids.map(id => '<h3 style="color:#a8102a;margin:18px 0 6px">' + e(HIZMET[id]) + ' hakkında</h3><p style="margin:0;color:#3d3133">' + br(ACIKLAMA[id]) + '</p>').join('') +
+    ids.map(id => '<h3 style="color:#a8102a;margin:18px 0 6px">' + e(HIZMET[id]) + ' hakkında</h3><p style="margin:0;color:#3d3133">' + br(aciklama_(id)) + '</p>').join('') +
     '<h3 style="color:#a8102a;margin:18px 0 6px">Önemli bilgiler</h3><ul style="padding-left:18px;margin:0;color:#3d3133">' +
     bilgiler_(h, ayar).map(x => '<li style="margin:4px 0">' + e(x) + '</li>').join('') + '</ul>' +
     '<div style="background:#fff7e0;border:1px solid #f0bd3c;border-radius:10px;padding:14px;margin:20px 0"><b>' + e(ayar['Rezervasyon notu'] || '') + '</b></div>' +

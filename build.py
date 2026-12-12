@@ -38,18 +38,18 @@ BANDO_K = ['3 Müzisyen (Saksafon - Trompet - Davul)', '4 Müzisyen (Saksafon - 
            '6 Müzisyen (Saksafon - Trompet - Trombon - Klarnet - Davul - Trampet)']
 KADRO = {
  'gelin-alma-bandosu': (BANDO_K, [60]),
- 'dugun-bandosu': (BANDO_K[1:], [60]),
- 'bando-ekibi': (BANDO_K[1:], [60]),
+ 'dugun-bandosu': (BANDO_K[1:], [30, 45, 60]),
+ 'bando-ekibi': (BANDO_K[1:], [60, 120, 180]),
  'interaktif-orkestra': (['4 Müzisyen (1 Erkek solist - Saksafon - Trompet - Perküsyon)',
                           '5 Müzisyen (1 Bayan solist/1 Erkek solist - Saksafon - Trompet - Perküsyon)',
                           '6 Müzisyen (2 Bayan solist/1 Erkek solist - Saksafon - Trompet - Perküsyon)',
                           '7 Müzisyen (2 Bayan solist/1 Erkek solist - Saksafon - Trompet - Gitar - Perküsyon)'],
                          [30, 45, 60, 120, 180]),
  'zaffe-davul-sov': ([x for n in (4, 5, 6) for x in (f'{n} Işıklı Davul', f'{n} Işıklı Davul + 1 Darbuka')], [30]),
- 'duo-trio': (['Duo (Çello & Keman)', 'Duo (Çello & Yan Flüt)', 'Trio (Çello & Keman & Yan Flüt)'], [60, 120]),
+ 'duo-trio': (['Duo (Çello & Keman)', 'Duo (Çello & Yan Flüt)', 'Trio (Çello & Keman & Yan Flüt)'], [60, 120, 180]),
  'dj': (['DJ', 'DJ + Saksafon', 'DJ + Perküsyon'], [60, 120, 180, 240]),
- 'davul-zurna': (['Davul Zurna ekibi'], [30, 60]),
- 'zeybek': (['Zeybek ekibi'], [30]),
+ 'davul-zurna': (['Davul Zurna ekibi'], [30, 60, 120]),
+ 'zeybek': (['Zeybek ekibi'], [15]),
  'horon': (['Horon ekibi'], [30]),
 }
 
