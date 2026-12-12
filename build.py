@@ -150,13 +150,19 @@ def city_answer():
 
 FAQ = [
  ('Hangi şehirlerde hizmet veriyorsunuz?', city_answer()),
- ('Fiyatlar neden sitede yok?', 'Ücret; etkinlik türüne, kadroya, süreye ve şehre göre değişir. Bu yüzden her talep için ayrı teklif hazırlıyoruz. Teklif formunu doldurmanız yeterli; teklifiniz e-posta ya da WhatsApp ile size ulaşır.'),
+ ('Teklifimi ne kadar sürede alırım?', "Formu gönderdiğinizde teklifiniz şehrinize ve seçtiğiniz hizmetlere göre hemen hazırlanır. E-postayı seçtiyseniz genellikle birkaç dakika içinde gelir, WhatsApp'ı seçtiyseniz ekibimiz kısa sürede size iletir. Özel istekleriniz varsa teklifinizi ayrıca değerlendirip size dönüş yaparız."),
+ ('Teklife neler dahil?', 'Fiyatlarımıza ekibimiz, enstrümanlar ve ekibin etkinlik yerine ulaşımı dahildir. KDV ve stopaj fiyatlara dahil değildir. Ses ve ışık sistemi mekana aittir.'),
+ ('Ne kadar önceden rezervasyon yapmalıyım?', "Hafta sonları ve düğün sezonu tarihleri erken dolar. Tarihiniz belli olduğunda teklif alıp rezervasyonu yapmanızı öneririz. Yakın tarihli talepleriniz için WhatsApp'tan yazarak uygunluğu sorabilirsiniz."),
  ('Rezervasyon nasıl kesinleşir?', "Teklifi aldıktan sonra WhatsApp'tan bize yazın. Tarih uygunluğunu onayladıktan sonra rezervasyonunuz kapora ile kesinleşir. Onayımız ve kapora olmadan rezervasyon yapılmış sayılmaz."),
+ ('Kapora nasıl ödenir, iade edilir mi?', 'Kapora Havale/EFT ile alınır; tutarı teklifinizde yazar. Kapora iadesi yapılmamaktadır, bu yüzden tarihinizi netleştirdikten sonra rezervasyon yapmanızı öneririz.'),
  ('Ses ve ışık sistemi getiriyor musunuz?', 'Ses ve ışık sistemi mekana aittir. İstenirse ücretli olarak temin edilebilir.'),
  ('Gösteriler ne kadar sürüyor?', 'Bando hizmetleri 1 saat, zaffe gösterisi 30 dakikadır. Orkestrada standart set 45 dakikadır; 30 dk, 45 dk ve 1 saat seçenekleri vardır. 2 saatlik program 45 dakikalık 2 set, düğün boyu program 45 dakikalık 3 set olarak planlanır.'),
- ('Hangi etkinliklerde çalışıyorsunuz?', 'Düğün, gelin alma, nişan ve kına, sünnet, doğum günü, kurumsal etkinlik, okul ve mezuniyet, festival ve açık hava etkinlikleri, özel partiler.'),
- ('Birden fazla hizmeti birlikte alabilir miyim?', 'Evet. Örneğin gelin alma bandosu, zaffe girişi ve orkestrayı aynı teklifte birleştirebiliriz.'),
- ('Repertuvara şarkı isteği ekleyebilir miyim?', 'Özel isteklerinizi teklif aşamasında iletin; program akışı konuşulurken birlikte değerlendirilir.'),
+ ('Gelin alma bandosu nasıl ilerliyor?', 'Gelin evinin önünde damat bey ve damat tarafı müzikle karşılanır, birlikte eğlenilir. Damat gelin evine müzikle uğurlanır, çift kapıdan çıkarken müzikle karşılanır. Kapı önündeki eğlencenin ardından çift müziklerle uğurlanır.'),
+ ('Zaffe girişi nasıl yapılıyor?', 'Zaffe ekibi önde, çift ya da sünnet ailesi arkada olacak şekilde salona girilir. Sahnede özel koreografi sergilenir, ardından misafirlerin katılımıyla popüler müzikler ve oyun havalarıyla eğlenceye geçilir.'),
+ ("Kendi DJ'imiz var, yanına canlı müzisyen ekleyebilir miyiz?", "Evet. Saksafon ya da perküsyon performansıyla DJ'inizin çaldığı müziğe canlı eşlik edebiliriz. Teklif formunda bu hizmetleri seçmeniz yeterli."),
+ ('Birden fazla hizmeti birlikte alabilir miyim?', 'Evet. Örneğin gelin alma bandosu, zaffe girişi ve orkestrayı aynı teklifte birleştirebilirsiniz; formda istediğiniz hizmetlerin hepsini seçin.'),
+ ('Hangi etkinliklerde çalışıyorsunuz?', 'Düğün, gelin alma, nişan ve kına, sünnet, doğum günü, kurumsal etkinlik, açılış, okul ve mezuniyet, festival ve açık hava etkinlikleri, özel partiler.'),
+ ('Şarkı isteğinde bulunabilir miyim?', 'Evet. Giriş şarkısı, özel anlar ve sevdiğiniz parçaları formdaki "Özel istekleriniz" alanına yazın. Program akışı konuşulurken birlikte değerlendiririz.'),
 ]
 
 PH = {'duo': [
