@@ -5,6 +5,16 @@ const h=location.hash.slice(1);
 const nav=document.querySelector('nav a');
 if(OLD[h]&&nav&&nav.getAttribute('aria-current')==='page'){const base=location.pathname.replace(/[^/]*$/,'');location.replace(base+OLD[h]);}
 
+/* Telefonda açılır menü */
+const hd=document.querySelector('header'),bg=document.querySelector('.burger');
+if(hd&&bg){
+  const set=o=>{hd.classList.toggle('open',o);bg.setAttribute('aria-expanded',o);bg.setAttribute('aria-label',o?'Menüyü kapat':'Menüyü aç')};
+  bg.addEventListener('click',()=>set(!hd.classList.contains('open')));
+  document.getElementById('menu').addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+  document.addEventListener('click',e=>{if(hd.classList.contains('open')&&!hd.contains(e.target))set(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('open')){set(false);bg.focus()}});
+}
+
 /* Aynı anda tek video: biri başlayınca diğerleri durur */
 document.addEventListener('play',e=>{if(e.target.tagName!=='VIDEO')return;for(const v of document.querySelectorAll('video'))if(v!==e.target&&!v.paused)v.pause()},true);
 

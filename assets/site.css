@@ -152,3 +152,16 @@ footer>.wrap,.fcta .wrap{padding-inline:max(5vw,16px);box-sizing:content-box}
 .fcities li{padding:5px 12px;border-radius:999px;border:1px solid #ffffff26;font-size:14px;color:#e6d8d4}
 .fbot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid #ffffff1f;margin-top:44px;padding:20px 0 28px;font-size:14px;color:#a99894}
 .fbot a{text-decoration:none}.fbot a:hover{color:#fff}
+.burger{display:none}
+@media(max-width:760px){
+.burger{display:grid;place-content:center;gap:5px;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);cursor:pointer;padding:0}
+.burger span{display:block;width:22px;height:2.5px;border-radius:2px;background:#fff;transition:transform .25s,opacity .2s}
+header.open .burger span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+header.open .burger span:nth-child(2){opacity:0}
+header.open .burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+nav{display:none;flex-direction:column;gap:2px;padding:6px max(5vw,16px) 16px;overflow:visible;max-height:calc(100vh - 70px);overflow-y:auto}
+header.open nav{display:flex}
+nav a{padding:13px 14px;border-radius:12px;font-size:17px;opacity:1}
+nav a:not([aria-current]):hover{background:rgba(255,255,255,.1)}
+nav a[href$="iletisim/"]{order:99;margin-top:8px;text-align:center}
+}

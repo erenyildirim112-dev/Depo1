@@ -303,8 +303,9 @@ def page(path, title, desc, body, extra_head=''):
     <span class="sp"></span>
     <a class="ico" href="{IG}" target="_blank" rel="noopener" aria-label="Instagram @bandoshow">{IG_ICON}</a>
     <a class="ico" style="background:#1f9d55" href="{E(wa())}" aria-label="WhatsApp">{WA_ICON}</a>
+    <button class="burger" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </div>
-  <nav aria-label="Sayfalar">{nav}</nav>
+  <nav id="menu" aria-label="Sayfalar">{nav}</nav>
 </header>
 <main>
 {body(R)}
