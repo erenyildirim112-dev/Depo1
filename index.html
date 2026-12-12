@@ -391,6 +391,8 @@ const VID={duo:[
 const GAL=[['zaffe','Zaffe Show','Işıklı davullarla gelin ve damat girişi.'],['duo','Duo / Trio Ekibi','Çello, keman ve yan flüt; bahçe davetleri, nikâh ve kokteyller.'],['dz','Davul Zurna','Gelin alma, karşılama ve oyun anlarında geleneksel davul zurna.']];
 document.getElementById('galx').innerHTML=GAL.map(g=>`<h2 style="margin-top:8px">${esc(g[1])}</h2><p style="color:var(--mut)">${esc(g[2])}</p><div class="vids" data-vid="${g[0]}"></div><div class="gal" data-gal="${g[0]}"></div>`).join('');
 for(const el of document.querySelectorAll('[data-vid]')){const L=VID[el.dataset.vid]||[];el.style.setProperty('--sum',L.reduce((a,v)=>a+v[3]/v[4],0).toFixed(3));el.innerHTML=L.map(v=>`<video controls playsinline preload="none" width="${v[3]}" height="${v[4]}" style="aspect-ratio:${v[3]}/${v[4]};--ar:${(v[3]/v[4]).toFixed(3)}" poster="${v[1]}" aria-label="${esc(v[2])}"><source src="${v[0]}" type="video/mp4"></video>`).join('');}
+/* aynı anda tek video: biri başlayınca diğerleri durur */
+document.addEventListener('play',e=>{if(e.target.tagName!=='VIDEO')return;for(const v of document.querySelectorAll('video'))if(v!==e.target&&!v.paused)v.pause()},true);
 const im=(p,i,k)=>`<button type="button" data-k="${k}" data-i="${i}" aria-label="Büyüt: ${esc(p[1])}"><img src="${p[0]}" alt="${esc(p[1])}" width="${p[2]}" height="${p[3]}" loading="lazy"></button>`;
 for(const el of document.querySelectorAll('[data-shots]'))el.innerHTML=(PH[el.dataset.shots]||[]).map((p,i)=>im(p,i,el.dataset.shots)).join('');
 for(const el of document.querySelectorAll('[data-gal]'))el.innerHTML=(PH[el.dataset.gal]||[]).map((p,i)=>im(p,i,el.dataset.gal)).join('');
@@ -411,6 +413,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a
 function route(){
   const h=location.hash.slice(1),v=views.find(x=>x.dataset.view===h)||views[0];
   for(const x of views)x.hidden=x!==v;
+  for(const x of document.querySelectorAll('video'))if(!x.paused)x.pause();
   document.title=v.dataset.title;md.setAttribute('content',v.dataset.desc);
   for(const a of document.querySelectorAll('nav a')){if(a.getAttribute('href')==='#'+v.dataset.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   const t=pendingGo&&document.getElementById(pendingGo);pendingGo=null;
