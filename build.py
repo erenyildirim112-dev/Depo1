@@ -258,7 +258,7 @@ ORG = {
  "areaServed": [{"@type": "City", "name": c} for c in ALL_CITIES],
  "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Hizmetler", "itemListElement": [
    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": s['n'], "description": s['s'],
-     "url": BASE + "hizmetler/#" + s['id'],
+     "url": BASE + "hizmetler/" + s['id'] + "/",
      "areaServed": [{"@type": "City", "name": c} for c in srt(s['cities'])]}} for s in SVC]},
 }
 
@@ -267,10 +267,11 @@ def page(path, title, desc, body, extra_head=''):
     depth = path.count('/')
     R = '../' * depth
     url = BASE + path
-    nav = ''.join(f'<a href="{(R + p) or "./"}"' + (' aria-current="page"' if p == path else '') + f'>{E(t)}</a>' for p, t in NAV)
+    cur = 'hizmetler/' if path.startswith(('hizmetler/', 'bolgeler/')) else path
+    nav = ''.join(f'<a href="{(R + p) or "./"}"' + (' aria-current="page"' if p == cur else '') + f'>{E(t)}</a>' for p, t in NAV)
     flinks_nav = ''.join(f'<a href="{(R + p) or "./"}">{E(t)}</a>' for p, t in NAV if p != 'iletisim/')
-    flinks_svc = ''.join(f'<a href="{R}hizmetler/#{s["id"]}">{E(FOOT_AD.get(s["id"], s["n"]))}</a>' for s in SVC)
-    fcities = ''.join(f'<li>{E(c)}</li>' for c in ALL_CITIES)
+    flinks_svc = ''.join(f'<a href="{R}hizmetler/{s["id"]}/">{E(FOOT_AD.get(s["id"], s["n"]))}</a>' for s in SVC)
+    fcities = ''.join(f'<li><a href="{R}bolgeler/{SLUG[c]}/">{E(c)}</a></li>' for c in ALL_CITIES)
     return f'''<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -349,9 +350,9 @@ def steps_li():
 
 # ---------------------------------------------------------------- sayfalar
 def home(R):
-    mini = ''.join(f'<a class="card" href="{R}hizmetler/#{s["id"]}"><h3>{E(s["n"])}</h3><p>{E(s["s"])}</p>'
+    mini = ''.join(f'<a class="card" href="{R}hizmetler/{s["id"]}/"><h3>{E(s["n"])}</h3><p>{E(s["s"])}</p>'
                    + (f'<span class="t">{E(s["d"])}</span>' if s['d'] else '') + '</a>' for s in SVC)
-    citycards = ''.join(f'<div class="card"><h3>{E(c)}</h3><p>{E(", ".join(s["n"] for s in BY_CITY[c]))}</p></div>' for c in ALL_CITIES)
+    citycards = ''.join(f'<a class="card" href="{R}bolgeler/{SLUG[c]}/"><h3>{E(c)}</h3><p>{E(", ".join(s["n"] for s in BY_CITY[c]))}</p></a>' for c in ALL_CITIES)
     return f'''<section>
   <div class="band hero"><div class="wrap">
     <div>
@@ -404,8 +405,8 @@ def services(R):
         media = ''
         if s.get('ph'):
             media = vids(s['ph'], R, 'margin:14px 0 0') + shots(s['ph'], R, style='margin-top:10px')
-        arts.append(f'''<article class="s" id="{s['id']}"><div><h2 class="h3">{E(s['n'])}</h2>{f'<span class="dur">{E(s["d"])}</span>' if s['d'] else ''}</div><div><dl>{dl}</dl>{f'<p style="margin:12px 0 0">{E(s["note"])}</p>' if s.get('note') else ''}{media}<a class="ask" href="{R}iletisim/?hizmet={s['id']}">{E(s['n'])} için teklif isteyin →</a></div></article>''')
-    citylist = ''.join(f'<div class="card"><h3>{E(c)}</h3><ul class="clist">' + ''.join(f'<li><a href="#{s["id"]}">{E(s["n"])}</a></li>' for s in BY_CITY[c]) + '</ul></div>' for c in ALL_CITIES)
+        arts.append(f'''<article class="s" id="{s['id']}"><div><h2 class="h3"><a href="{R}hizmetler/{s['id']}/">{E(s['n'])}</a></h2>{f'<span class="dur">{E(s["d"])}</span>' if s['d'] else ''}</div><div><dl>{dl}</dl>{f'<p style="margin:12px 0 0">{E(s["note"])}</p>' if s.get('note') else ''}{media}<div class="asks"><a class="ask" href="{R}hizmetler/{s['id']}/">Ayrıntılı bilgi →</a><a class="ask" href="{R}iletisim/?hizmet={s['id']}">Teklif isteyin →</a></div></div></article>''')
+    citylist = ''.join(f'<div class="card"><h3><a href="{R}bolgeler/{SLUG[c]}/">{E(c)}</a></h3><ul class="clist">' + ''.join(f'<li><a href="{R}hizmetler/{s["id"]}/">{E(s["n"])}</a></li>' for s in BY_CITY[c]) + '</ul></div>' for c in ALL_CITIES)
     return f'''<section>
   {ph_band('Hizmetler', 'Gelin alma bandosu, düğün bandosu, interaktif orkestra, zaffe davul şov ve daha fazlası. Etkinliğinize göre birkaç hizmeti aynı teklifte birleştirebiliriz.')}
   <div class="band"><div class="wrap svc">{''.join(arts)}</div></div>
@@ -537,6 +538,109 @@ def notfound(R):
   <div class="band"><div class="wrap cta"><a class="btn ghost" href="{BASE}">Ana sayfaya dönün</a>{btn_wa("WhatsApp'tan yazın")}</div></div></section>'''
 
 
+
+# ---------------------------------------------------------------- hizmet ve şehir sayfaları (SEO)
+from seo_icerik import HIZMET_METIN, SEHIR_METIN
+SLUG = {'İstanbul': 'istanbul', 'Ankara': 'ankara', 'İzmir': 'izmir', 'Bursa': 'bursa', 'Kocaeli': 'kocaeli',
+        'Sakarya': 'sakarya', 'Tekirdağ': 'tekirdag', 'Yalova': 'yalova', 'Manisa': 'manisa'}
+SVC_BY_ID = {s['id']: s for s in SVC}
+assert set(HIZMET_METIN) == set(SVC_BY_ID), set(SVC_BY_ID) ^ set(HIZMET_METIN)
+
+EK_DE = {'İstanbul': "'da", 'Ankara': "'da", 'İzmir': "'de", 'Bursa': "'da", 'Kocaeli': "'de", 'Sakarya': "'da", 'Tekirdağ': "'da", 'Yalova': "'da", 'Manisa': "'da"}
+EK_IN = {'İstanbul': "'un", 'Ankara': "'nın", 'İzmir': "'in", 'Bursa': "'nın", 'Kocaeli': "'nin", 'Sakarya': "'nın", 'Tekirdağ': "'ın", 'Yalova': "'nın", 'Manisa': "'nın"}
+
+def svc_url(sid, R=''): return f'{R}hizmetler/{sid}/'
+def city_url(c, R=''): return f'{R}bolgeler/{SLUG[c]}/'
+
+def city_links(L, R):
+    return '<ul class="cities">' + ''.join(f'<li><a href="{city_url(c, R)}">{E(c)}</a></li>' for c in srt(L)) + '</ul>'
+
+def crumbs(R, items):
+    li = [f'<a href="{R or "./"}">Ana sayfa</a>'] + [f'<a href="{R}{u}">{E(t)}</a>' if u else f'<span aria-current="page">{E(t)}</span>' for t, u in items]
+    return '<div class="bc" role="navigation" aria-label="Sayfa yolu">' + ' <span aria-hidden="true">›</span> '.join(li) + '</div>'
+
+def crumbs_ld(items):
+    L = [("Ana sayfa", "")] + items
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": t, "item": BASE + u} for i, (t, u) in enumerate(L)]}
+
+def svc_faq(sid):
+    s = SVC_BY_ID[sid]
+    sehir = ', '.join(srt(s['cities']))
+    return [(q, a.replace('{sehirler}', sehir)) for q, a in HIZMET_METIN[sid]['faq']]
+
+def svc_body(sid):
+    s, m = SVC_BY_ID[sid], HIZMET_METIN[sid]
+    def body(R):
+        kad, durs = KADRO[sid]
+        parts = ''.join(f'<h2>{E(h)}</h2>' + ''.join(f'<p>{E(x)}</p>' for x in ps) for h, ps in m['parts'])
+        media = (vids(s['ph'], R, 'margin:24px 0 0') + shots(s['ph'], R, style='margin-top:12px')) if s.get('ph') else ''
+        faqs = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in svc_faq(sid))
+        diger = ''.join(f'<a class="card" href="{svc_url(x["id"], R)}"><h3>{E(x["n"])}</h3><p>{E(x["s"])}</p></a>' for x in SVC if x['id'] != sid)
+        return f'''<section>
+  <div class="band ph"><div class="wrap">{crumbs(R, [("Hizmetler", "hizmetler/"), (s["n"], None)])}<h1>{E(m["h1"])}</h1><p>{E(m["lead"])}</p>
+    <div class="cta"><a class="btn brass" href="{R}iletisim/?hizmet={sid}">Hızlı teklif al</a>{btn_wa("WhatsApp'tan yazın", f"Merhaba, {s['n']} için teklif almak istiyorum.")}</div></div></div>
+  <div class="band"><div class="wrap sv">
+    <article class="svtext">{parts}{media}</article>
+    <aside class="side">
+      <div class="card"><h3>Kadro seçenekleri</h3><ul class="lst">{''.join(f'<li>{E(k)}</li>' for k in kad)}</ul>
+        <h3>Süre</h3><p>{E(', '.join(sure_lab(sid, x) for x in durs))}</p>
+        <h3>Hizmet verdiğimiz şehirler</h3>{city_links(s["cities"], R)}
+        <a class="btn brass" style="margin-top:16px;width:100%;justify-content:center" href="{R}iletisim/?hizmet={sid}">Hızlı teklif al</a></div>
+    </aside>
+  </div></div>
+  <div class="band" style="background:var(--soft)"><div class="wrap faq" style="max-width:820px"><h2>{E(s["n"])} hakkında sık sorulanlar</h2>{faqs}</div></div>
+  <div class="band"><div class="wrap"><h2>Diğer hizmetlerimiz</h2><div class="grid">{diger}</div></div></div>
+</section>'''
+    return body
+
+def svc_ld(sid):
+    s, m = SVC_BY_ID[sid], HIZMET_METIN[sid]
+    return ld({"@context": "https://schema.org", "@type": "Service", "name": s['n'], "serviceType": s['n'],
+               "description": m['desc'], "url": BASE + svc_url(sid), "provider": {"@id": BASE + "#isletme", "@type": "EntertainmentBusiness", "name": NAME, "telephone": "+" + PHONE},
+               "areaServed": [{"@type": "City", "name": c} for c in srt(s['cities'])]}) + \
+           ld(crumbs_ld([("Hizmetler", "hizmetler/"), (s['n'], svc_url(sid))])) + \
+           ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+               {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in svc_faq(sid)]})
+
+def city_kind(c, kisa=False):
+    ids = {s['id'] for s in BY_CITY[c]}
+    k = []
+    if ids & {'gelin-alma-bandosu', 'dugun-bandosu', 'bando-ekibi'}: k.append('Bando')
+    if 'zaffe-davul-sov' in ids: k.append('Zaffe')
+    if 'interaktif-orkestra' in ids: k.append('Orkestra')
+    if 'duo-trio' in ids: k.append('Duo / Trio')
+    if 'davul-zurna' in ids: k.append('Davul Zurna')
+    if 'dj' in ids: k.append('DJ')
+    if kisa: k = k[:3]
+    return k[0] if len(k) == 1 else ', '.join(k[:-1]) + ' ve ' + k[-1]
+
+def city_body(c):
+    def body(R):
+        cards = ''.join(f'<a class="card" href="{svc_url(x["id"], R)}"><h3>{E(c)} {E(x["n"])}</h3><p>{E(x["s"])}</p>'
+                        + (f'<span class="t">{E(x["d"])}</span>' if x['d'] else '') + '</a>' for x in BY_CITY[c])
+        ilceler = ILCE.get(c, [])
+        return f'''<section>
+  <div class="band ph"><div class="wrap">{crumbs(R, [("Hizmetler", "hizmetler/"), (c, None)])}<h1>{E(c)} {E(city_kind(c))} Ekibi</h1><p>{E(SEHIR_METIN[c])}</p>
+    <div class="cta"><a class="btn brass" href="{R}iletisim/">Hızlı teklif al</a>{btn_wa("WhatsApp'tan yazın", f"Merhaba, {c} için teklif almak istiyorum.")}</div></div></div>
+  <div class="band"><div class="wrap"><h2>{E(c + EK_DE[c])} verdiğimiz hizmetler</h2><div class="grid">{cards}</div></div></div>
+  <div class="band" style="background:var(--soft)"><div class="wrap"><h2>{E(c)} ilçeleri</h2>
+    <p style="color:var(--mut)">{E(c + EK_IN[c])} şu ilçelerinde sahne alıyoruz. Teklif formunda ilçenizi seçtiğinizde size özel fiyat teklifiniz hızlıca gelir.</p>
+    <ul class="ilce">{''.join(f'<li>{E(x)}</li>' for x in ilceler)}</ul></div></div>
+  <div class="band"><div class="wrap"><h2>Diğer şehirler</h2>{city_links([x for x in ALL_CITIES if x != c], R)}</div></div>
+</section>'''
+    return body
+
+def city_meta(c):
+    ids = {x['id'] for x in BY_CITY[c]}
+    L = [n for i, n in [('gelin-alma-bandosu', 'gelin alma ve düğün bandosu'), ('zaffe-davul-sov', 'zaffe davul şov'),
+                        ('interaktif-orkestra', 'interaktif orkestra'), ('duo-trio', 'Duo / Trio'), ('davul-zurna', 'davul zurna'), ('dj', 'DJ')] if i in ids][:4]
+    if len(L) == 1: L = ['gelin alma bandosu', 'düğün bandosu', 'kurumsal etkinlik bandosu']
+    names = ', '.join(L[:-1]) + ' ve ' + L[-1]
+    return (f'{c} {city_kind(c, True)} Ekibi | Bando Show',
+            f'{c} ve ilçelerinde {names}. Düğün ve etkinlikleriniz için hızlı teklif alın.')
+
+
 PAGES = [
  ('', 'Bando Show & Zaffe Show | Gelin Alma ve Düğün Bandosu, Zaffe Şov',
   "Gelin alma bandosu, düğün bandosu, interaktif orkestra ve ışıklı zaffe davul şov. İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde. WhatsApp: 0551 881 11 50",
@@ -561,6 +665,8 @@ PAGES = [
   'Tarih, şehir ve etkinlik türünü yazın; WhatsApp üzerinden teklifinizi hazırlayalım. Telefon: 0551 881 11 50.',
   contact, ''),
 ]
+PAGES += [(svc_url(sid), HIZMET_METIN[sid]['title'], HIZMET_METIN[sid]['desc'], svc_body(sid), svc_ld(sid)) for sid in SVC_BY_ID]
+PAGES += [(city_url(c), *city_meta(c), city_body(c), ld(crumbs_ld([("Hizmetler", "hizmetler/"), (c, city_url(c))]))) for c in ALL_CITIES]
 
 
 def main():

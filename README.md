@@ -52,3 +52,9 @@ Fiyatlar yalnızca Google tablosundadır; bu depoda fiyat bulunmaz.
 2. `python3 build.py` çalıştırın.
 
 Alan adı bağlandığında `build.py` içindeki `BASE` adresini değiştirip yeniden çalıştırın.
+
+## SEO: hizmet ve şehir sayfaları
+
+- Her hizmetin kendi sayfası var: `hizmetler/<hizmet>/` (ör. `hizmetler/gelin-alma-bandosu/`).
+- Her şehrin kendi sayfası var: `bolgeler/<şehir>/` (ör. `bolgeler/istanbul/`), o şehirdeki hizmetler ve ilçelerle.
+- Bu sayfaların metinleri, başlıkları ve Google açıklamaları `seo_icerik.py` dosyasındadır. Metni değiştirip `python3 build.py` çalıştırmanız yeterli.
