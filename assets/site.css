@@ -153,7 +153,7 @@ footer>.wrap,.fcta .wrap{padding-inline:max(5vw,16px);box-sizing:content-box}
 .fbot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid #ffffff1f;margin-top:44px;padding:20px 0 28px;font-size:14px;color:#a99894}
 .fbot a{text-decoration:none}.fbot a:hover{color:#fff}
 .burger{display:none}
-@media(max-width:760px){
+@media(max-width:760px),(orientation:portrait) and (max-width:1100px){
 .burger{display:grid;place-content:center;gap:5px;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);cursor:pointer;padding:0}
 .burger span{display:block;width:22px;height:2.5px;border-radius:2px;background:#fff;transition:transform .25s,opacity .2s}
 header.open .burger span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
