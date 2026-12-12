@@ -58,3 +58,7 @@ Alan adı bağlandığında `build.py` içindeki `BASE` adresini değiştirip ye
 - Her hizmetin kendi sayfası var: `hizmetler/<hizmet>/` (ör. `hizmetler/gelin-alma-bandosu/`).
 - Her şehrin kendi sayfası var: `bolgeler/<şehir>/` (ör. `bolgeler/istanbul/`), o şehirdeki hizmetler ve ilçelerle.
 - Bu sayfaların metinleri, başlıkları ve Google açıklamaları `seo_icerik.py` dosyasındadır. Metni değiştirip `python3 build.py` çalıştırmanız yeterli.
+
+## Site içi arama
+
+Başlıktaki büyüteç düğmesi arama penceresini açar (bilgisayarda `/` tuşu da açar). `build.py` her derlemede tüm sayfaların ve SSS sorularının metnini `assets/ara.json` dosyasına yazar; arama tarayıcıda bu dosya üzerinden yapılır, Türkçe karakterler olmadan yazılsa da bulur (ör. "dugun" → "düğün").

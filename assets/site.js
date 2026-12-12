@@ -15,6 +15,58 @@ if(hd&&bg){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('open')){set(false);bg.focus()}});
 }
 
+/* Site içi arama */
+const ara=document.getElementById('ara'),arab=document.querySelector('.arab');
+if(ara&&arab){
+  const kok=new URL('../',document.currentScript.src).href;
+  const inp=ara.querySelector('input'),lst=ara.querySelector('.aral'),dur=ara.querySelector('.arad'),ono=ara.querySelector('.arao');
+  const TR={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'};
+  /* harf sayısı korunur: sonuçta eşleşen yeri asıl metinde bulabilmek için */
+  const nrm=t=>t.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>TR[c]).replace(/[^a-z0-9]/g,' ');
+  let veri=null,yuk=null,son=null;
+  const yukle=()=>yuk||(yuk=fetch(kok+'assets/ara.json').then(r=>r.json()).then(d=>{veri=d.map(e=>({...e,nt:nrm(e.t),nd:nrm(e.d),nx:nrm(e.x)}))}));
+  const kac=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const isaretle=(t,ks)=>{const n=nrm(t);const r=[];for(const k of ks){let i=n.indexOf(k);while(i>-1){r.push([i,i+k.length]);i=n.indexOf(k,i+k.length)}}
+    r.sort((a,b)=>a[0]-b[0]);let o='',p=0;for(const [a,b] of r){if(a<p)continue;o+=kac(t.slice(p,a))+'<mark>'+kac(t.slice(a,b))+'</mark>';p=b}return o+kac(t.slice(p))};
+  const kesit=(e,ks)=>{let t=e.d,n=e.nd;const ilk=ks.map(k=>n.indexOf(k)).filter(i=>i>-1);
+    if(!ilk.length&&e.x){const j=ks.map(k=>e.nx.indexOf(k)).filter(i=>i>-1);if(j.length){const m=Math.min(...j),b=Math.max(0,e.x.lastIndexOf(' ',Math.max(0,m-60))+1);t=(b?'…':'')+e.x.slice(b,b+190)+'…'}}
+    return isaretle(t,ks)};
+  const bul=()=>{
+    const q=inp.value.trim();const ks=nrm(q).split(/\s+/).filter(k=>k.length>1||/\d/.test(k));
+    ono.hidden=!!q;lst.innerHTML='';
+    if(!ks.length){dur.textContent='';return}
+    if(!veri){dur.textContent='Yükleniyor…';yukle().then(bul,()=>{dur.textContent='Arama şu an yüklenemedi. Lütfen sayfayı yenileyin.'});return}
+    const sonuc=[];
+    for(const e of veri){let p=0,tam=true;
+      for(const k of ks){const re=new RegExp('(^|\\s)'+k);let s=0;
+        if(e.nt.includes(k))s+=re.test(e.nt)?12:8;
+        if(e.nd.includes(k))s+=re.test(e.nd)?4:2;
+        if(e.nx.includes(k))s+=re.test(e.nx)?2:1;
+        if(!s){tam=false;break}p+=s}
+      if(tam)sonuc.push([p+(e.k?0:1),e])}
+    sonuc.sort((a,b)=>b[0]-a[0]);
+    dur.textContent=sonuc.length?`${sonuc.length} sonuç bulundu`:'';
+    if(!sonuc.length){lst.innerHTML=`<li class="yok">“${kac(q)}” için sonuç bulamadık. Başka bir kelime deneyebilir ya da bize <a href="${kok}iletisim/">hızlı teklif formundan</a> veya WhatsApp'tan ulaşabilirsiniz.</li>`;return}
+    lst.innerHTML=sonuc.slice(0,12).map(([,e])=>`<li><a href="${kok}${e.u}">${e.k?`<small>${e.k}</small>`:''}<b>${isaretle(e.t,ks)}</b><span>${kesit(e,ks)}</span></a></li>`).join('');
+  };
+  const ac=()=>{son=document.activeElement;if(hd)hd.classList.remove('open');ara.hidden=false;document.body.classList.add('arada');arab.setAttribute('aria-expanded','true');yukle();setTimeout(()=>inp.focus(),30);bul()};
+  const kapa=()=>{ara.hidden=true;document.body.classList.remove('arada');arab.setAttribute('aria-expanded','false');if(son)son.focus()};
+  arab.setAttribute('aria-expanded','false');
+  arab.addEventListener('click',ac);
+  ara.querySelector('.arax').addEventListener('click',kapa);
+  ara.addEventListener('click',e=>{if(e.target===ara)kapa()});
+  inp.addEventListener('input',bul);
+  ara.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const a=lst.querySelector('a');if(a)location.href=a.href});
+  ono.addEventListener('click',e=>{const b=e.target.closest('button');if(b){inp.value=b.textContent;bul();inp.focus()}});
+  lst.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash&&a.pathname===location.pathname){kapa();setTimeout(acSSS,0)}});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!ara.hidden){kapa();return}
+    if(e.key==='/'&&ara.hidden&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();ac()}});
+}
+/* SSS bağlantısıyla gelinince ilgili soru açık gelsin */
+function acSSS(){const d=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView({block:'center'})}}
+acSSS();addEventListener('hashchange',acSSS);
+
 /* Aynı anda tek video: biri başlayınca diğerleri durur */
 document.addEventListener('play',e=>{if(e.target.tagName!=='VIDEO')return;for(const v of document.querySelectorAll('video'))if(v!==e.target&&!v.paused)v.pause()},true);
 

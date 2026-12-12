@@ -190,6 +190,7 @@ NAV = [('', 'Ana sayfa'), ('hizmetler/', 'Hizmetler'), ('zaffe-show/', 'Zaffe Sh
 
 # ---------------------------------------------------------------- parçalar
 IG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
+SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>'
 PHONE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'
 FOOT_AD = {'bando-ekibi': 'Kurumsal Bando Ekibi', 'saksafon-performansi': 'Saksafon Performansı', 'perkusyon-performansi': 'Perküsyon Performansı', 'zaffe-davul-sov': 'Zaffe Davul Şov'}
 YEAR = __import__('datetime').date.today().year
@@ -263,6 +264,32 @@ ORG = {
 }
 
 
+ONERI = ''.join(f'<button type="button">{E(w)}</button>' for w in
+                ['Gelin alma bandosu', 'Zaffe', 'Orkestra', 'Düğün bandosu', 'DJ', 'Kapora', 'İstanbul'])
+
+
+def duz_metin(h):
+    import re
+    h = re.sub(r'(?is)<(script|style|svg|form|select)\b.*?</\1>', ' ', h)
+    h = re.sub(r'(?s)<[^>]+>', ' ', h)
+    return ' '.join(html.unescape(h).split())
+
+
+def arama_dizini(pages):
+    import re
+    out = []
+    for path, title, desc, body, _ in pages:
+        b = body('')
+        m = re.search(r'(?s)<h1[^>]*>(.*?)</h1>', b)
+        t = duz_metin(m.group(1)) if m else title.split(' | ')[0]
+        if not path:
+            t = 'Ana sayfa'
+        out.append({'u': path, 't': t, 'd': desc, 'x': duz_metin(b)})
+    for i, (q, a) in enumerate(FAQ, 1):
+        out.append({'u': f'sss/#s{i}', 't': q, 'd': a, 'x': '', 'k': 'Sık sorulan soru'})
+    return out
+
+
 def page(path, title, desc, body, extra_head=''):
     depth = path.count('/')
     R = '../' * depth
@@ -302,6 +329,7 @@ def page(path, title, desc, body, extra_head=''):
   <div class="top">
     <a class="logo" href="{R or './'}">BANDO SHOW<small>& Zaffe Show</small></a>
     <span class="sp"></span>
+    <button class="ico arab" type="button" aria-label="Sitede ara" aria-controls="ara">{SEARCH_ICON}</button>
     <a class="ico" href="{IG}" target="_blank" rel="noopener" aria-label="Instagram @bandoshow">{IG_ICON}</a>
     <a class="ico" style="background:#1f9d55" href="{E(wa())}" aria-label="WhatsApp">{WA_ICON}</a>
     <button class="burger" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
@@ -311,6 +339,12 @@ def page(path, title, desc, body, extra_head=''):
 <main>
 {body(R)}
 </main>
+<div id="ara" hidden role="dialog" aria-modal="true" aria-label="Sitede ara"><div class="arak">
+  <form class="araf" role="search">{SEARCH_ICON}<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Ne arıyorsunuz?" aria-label="Aranacak kelime"><button type="button" class="arax" aria-label="Aramayı kapat">✕</button></form>
+  <div class="arao"><span>Sık arananlar:</span>{ONERI}</div>
+  <p class="arad" role="status" aria-live="polite"></p>
+  <ul class="aral"></ul>
+</div></div>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf"><img alt=""><button class="x" aria-label="Kapat">✕</button><button class="pv" aria-label="Önceki">‹</button><button class="nx" aria-label="Sonraki">›</button></div>
 <footer>
 <div class="fcta"><div class="wrap">
@@ -464,7 +498,7 @@ def how(R):
 
 
 def faq(R):
-    items = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in FAQ)
+    items = ''.join(f'<details id="s{i}"><summary>{E(q)}</summary><p>{E(a)}</p></details>' for i, (q, a) in enumerate(FAQ, 1))
     return f'''<section>
   {ph_band('Sık sorulan sorular', "Burada yanıtını bulamadığınız soruyu WhatsApp'tan sorabilirsiniz.")}
   <div class="band"><div class="wrap faq" style="max-width:820px">{items}</div></div>
@@ -719,6 +753,8 @@ def main():
         out = os.path.join(root, path, 'index.html')
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, 'w', encoding='utf-8').write(page(path, title, desc, body, extra))
+    json.dump(arama_dizini(PAGES), open(os.path.join(root, 'assets', 'ara.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
     # 404: GitHub Pages bunu her derinlikte gösterir, bu yüzden mutlak adresler kullanılır
     nf = page('', 'Sayfa bulunamadı | Bando Show', 'Aradığınız sayfa bulunamadı.', notfound)
     nf = nf.replace('href="assets/', f'href="{BASE}assets/').replace('src="assets/', f'src="{BASE}assets/') \
