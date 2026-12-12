@@ -276,17 +276,32 @@ function hesapla_(d, ayar) {
   const satirlar = [], eksik = [];
   d.hizmetler.forEach(x => {
     const ad = HIZMET[x.id];
-    const adlar = [ad, ESKI_AD[x.id]];
-    const r = v.find(r => adlar.indexOf(String(r[0]).trim()) >= 0 && String(r[1]).trim() === x.kadro && +r[2] === x.sure);
-    const fiyat = r && col >= 0 ? +r[col] : 0;
-    const sureAd = r ? String(r[3]) : (x.sure + ' dakika');
+    const adlar = [ad, ESKI_AD[x.id]].filter(Boolean).map(norm_);
+    const r = v.find(r => adlar.indexOf(norm_(r[0])) >= 0 && norm_(r[1]) === norm_(x.kadro) && +r[2] === x.sure);
+    const fiyat = r && col >= 0 ? sayi_(r[col]) : 0;
+    const sureAd = r ? String(r[3]) : (x.sure >= 60 && x.sure % 60 === 0 ? (x.sure / 60) + ' saat' : x.sure + ' dakika');
     if (fiyat > 0) satirlar.push({ id: x.id, ad: ad, kadro: x.kadro, sureAd: sureAd, fiyat: fiyat });
-    else eksik.push({ id: x.id, ad: ad, kadro: x.kadro, sureAd: sureAd });
+    else eksik.push({ id: x.id, ad: ad, kadro: x.kadro, sureAd: sureAd,
+      neden: col < 0 ? 'Fiyatlar sayfasında "' + d.sehir + '" sütunu yok' :
+        !r ? 'Fiyatlar sayfasında bu hizmet/kadro/süre satırı bulunamadı' :
+        '"' + d.sehir + '" sütunundaki hücre boş ya da sayı değil (' + (r[col] === '' ? 'boş' : String(r[col])) + ')' });
   });
   const toplam = satirlar.reduce((a, x) => a + x.fiyat, 0);
   const ork = d.hizmetler.some(x => x.id === 'interaktif-orkestra');
-  const kapora = Math.min(toplam, +(ork ? ayar['Kapora, orkestra varsa (₺)'] : ayar['Kapora (₺)']) || 0);
+  const kap = +(ork ? ayar['Kapora, orkestra varsa (₺)'] : ayar['Kapora (₺)']) || 0;
+  const kapora = eksik.length ? kap : Math.min(toplam, kap);
   return { satirlar: satirlar, eksik: eksik, toplam: toplam, kapora: kapora };
+}
+
+// Karşılaştırma için metni sadeleştirir (büyük/küçük harf, kesme işareti, fazla boşluk)
+function norm_(x) {
+  return String(x == null ? '' : x).replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr');
+}
+// "20.000", "20000 ₺" gibi yazılmış fiyatları da sayıya çevirir
+function sayi_(x) {
+  if (typeof x === 'number') return x;
+  const t = String(x || '').replace(/[^\d]/g, '');
+  return t ? +t : 0;
 }
 
 const TL = n => Math.round(n).toLocaleString('tr-TR') + ' ₺';
@@ -314,9 +329,11 @@ function teklifMetni_(d, h, ayar, no) {
   const ids = [];
   h.satirlar.concat(h.eksik).forEach(x => { if (ids.indexOf(x.id) < 0) ids.push(x.id); });
   ids.forEach(id => { s += '\nℹ️ *' + HIZMET[id] + ' hakkında*\n' + aciklama_(id) + '\n'; });
-  s += '\n*Teklif*\n' + h.satirlar.map(x => '▪️ ' + x.ad + ' – ' + x.kadro + ' – ' + x.sureAd + ': *' + TL(x.fiyat) + '*').join('\n\n') + '\n';
-  if (h.satirlar.length > 1) s += '\n💰 *Toplam:* ' + TL(h.toplam);
-  s += '\n✅ *Kapora:* ' + TL(h.kapora) + '\n🧾 *Kalan ödeme:* ' + TL(h.toplam - h.kapora) + '\n' + bar + '\n\n';
+  const bos = '……… ₺', tam = !h.eksik.length;
+  s += '\n*Teklif*\n' + h.satirlar.map(x => '▪️ ' + x.ad + ' – ' + x.kadro + ' – ' + x.sureAd + ': *' + TL(x.fiyat) + '*')
+    .concat(h.eksik.map(x => '▪️ ' + x.ad + ' – ' + x.kadro + ' – ' + x.sureAd + ': *' + bos + '*')).join('\n\n') + '\n';
+  if (h.satirlar.length + h.eksik.length > 1) s += '\n💰 *Toplam:* ' + (tam ? TL(h.toplam) : bos);
+  s += '\n✅ *Kapora:* ' + (tam || h.kapora ? TL(h.kapora) : bos) + '\n🧾 *Kalan ödeme:* ' + (tam ? TL(h.toplam - h.kapora) : bos) + '\n' + bar + '\n\n';
   if (d.not) s += '📝 *Özel istekleriniz:* ' + d.not + '\n' + (ayar['Özel istek notu'] || '') + '\n\n';
   s += '*Önemli bilgiler*\n' + bilgiler_(h, ayar).map(x => '• ' + x).join('\n') + '\n\n';
   s += '📲 *' + (ayar['Rezervasyon notu'] || '') + '*\nWhatsApp: https://wa.me/' + ayar['WhatsApp numarası'] + '\n\n';
@@ -375,15 +392,20 @@ function bildir_(no, durum, d, h, teklif, ayar) {
   if (!kime) return;
   const e = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const waMus = 'https://wa.me/' + telefon_(d.tel) + '?text=' + encodeURIComponent(teklif);
-  const waYaz = 'https://wa.me/' + telefon_(d.tel);
   const tablo = tablo_().getUrl();
   let ust;
   if (durum.indexOf('WhatsApp') === 0) ust = '<p style="font-size:16px"><b>Müşteri teklifini WhatsApp\'tan istiyor.</b> Aşağıdaki butona basın; WhatsApp müşterinin numarasıyla ve teklif metni yazılı açılır, Gönder\'e basmanız yeterli.</p>' +
     '<p><a href="' + waMus + '" style="display:inline-block;background:#1f9d55;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px">Teklifi WhatsApp\'tan gönder</a></p>';
   else if (durum.indexOf('e-postayla') > 0) ust = '<p style="font-size:16px"><b>Teklif müşteriye e-postayla otomatik gönderildi.</b></p>';
-  else ust = '<p style="font-size:16px;color:#a8102a"><b>Elle teklif gerekiyor: ' + e(durum) + '.</b>' +
-    (h.eksik.length ? '<br>Fiyatı olmayan kalemler: ' + e(h.eksik.map(x => x.ad + ' – ' + x.kadro + ' – ' + x.sureAd).join('; ')) : '') +
-    '</p><p><a href="' + waYaz + '">Müşteriye WhatsApp\'tan yaz</a></p>';
+  else {
+    const mail = d.eposta ? 'mailto:' + d.eposta + '?subject=' + encodeURIComponent('Etkinlik teklifiniz (' + no + ') – ' + ayar['Gönderen adı']) +
+      '&body=' + encodeURIComponent(teklif.replace(/\*/g, '')) : '';
+    const dugme = (href, renk, yazi) => '<a href="' + href + '" style="display:inline-block;background:' + renk + ';color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px;margin:0 8px 8px 0">' + yazi + '</a>';
+    ust = '<p style="font-size:16px;color:#a8102a"><b>Elle teklif gerekiyor: ' + e(durum) + '.</b></p>' +
+      (h.eksik.length ? '<p style="color:#a8102a">Fiyatı bulunamayan kalemler:<br>' + h.eksik.map(x => '• ' + e(x.ad + ' – ' + x.kadro + ' – ' + x.sureAd) + '<br><small>' + e(x.neden) + '</small>').join('<br>') + '</p>' : '') +
+      '<p>Teklif taslağı aşağıda hazır; boş fiyatlar <b>……… ₺</b> olarak duruyor. Butona basın, açılan mesajda boşlukları doldurup gönderin.</p><p>' +
+      dugme(waMus, '#1f9d55', 'Teklifi WhatsApp\'tan gönder') + (mail ? dugme(mail, '#a8102a', 'Teklifi e-postayla gönder') : '') + '</p>';
+  }
   MailApp.sendEmail({
     to: kime, name: 'Teklif programı',
     subject: (durum.indexOf('Elle') === 0 ? '⚠️ ' : '') + 'Yeni talep ' + no + ' – ' + d.ad + ' – ' + d.sehir + ' – ' + d.tarih,
