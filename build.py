@@ -331,7 +331,7 @@ def page(path, title, desc, body, extra_head=''):
     <div class="fcol fpages"><h2>Sayfalar</h2>{flinks_nav}</div>
     <div class="fcol"><h2>Hizmet bölgeleri</h2><ul class="fcities">{fcities}</ul></div>
   </div>
-  <div class="fbot"><span>© {YEAR} {E(NAME)}. Tüm hakları saklıdır.</span><a href="#top">Başa dön ↑</a></div>
+  <div class="fbot"><span>© 2018 {E(NAME)}. Tüm hakları saklıdır.</span><a href="#top">Başa dön ↑</a></div>
 </div></footer>
 <script src="{R}assets/site.js"></script>
 </body>
