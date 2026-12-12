@@ -42,7 +42,7 @@ HIZMET_METIN = {
  ),
 
  'dugun-bandosu': dict(
-  title='Düğün Bandosu | Salon Girişi ve Düğün Bando Ekibi | Bando Show',
+  title='Düğün Bandosu Kiralama | Salon Girişi Bando Ekibi | Bando Show',
   desc='Düğün bandosu ile salon girişi, çift karşılaması ve oyun anlarında canlı bando. 30, 45 dakika veya 1 saat. İstanbul, Ankara, İzmir, Bursa ve çevre illerde.',
   h1='Düğün Bandosu',
   lead='Düğün salonuna girişte, çiftin karşılanmasında ve misafirlerle oynanan anlarda canlı bando. Saksafon, trompet, davul ve trampetle düğününüzün enerjisini ilk dakikadan yükseltiyoruz.',
@@ -54,8 +54,8 @@ HIZMET_METIN = {
      'Sevilen Türkçe şarkılar, oyun havaları, Ankara ve Roman havaları, halaylar ve latin ezgileri çalıyoruz. Giriş şarkınız ya da özel bir parça isteğiniz varsa teklif formundaki özel istekler alanına yazabilirsiniz.']),
    ('Kadro ve süre seçenekleri', [
      'Düğün bando ekibimizi 4, 5 veya 6 müzisyenle sunuyoruz. Süre olarak 30 dakika, 45 dakika ve 1 saat seçenekleri var. Salon girişi ve kısa bir eğlence için 30 dakika, düğünün oyun bölümüne de eşlik etmesini istiyorsanız 45 dakika veya 1 saat uygun olur.']),
-   ('Düğün bandosu fiyatı', [
-     'Düğün bandosu fiyatı kadro, süre ve şehre göre belirlenir; ekibin ulaşımı fiyata dahildir. Hızlı teklif formundan size özel fiyatı öğrenebilirsiniz.']),
+   ('Düğün bandosu kiralama ve fiyat', [
+     'Düğün bandosu kiralarken fiyat kadro, süre ve şehre göre belirlenir; ekibin ulaşımı fiyata dahildir. Hızlı teklif formundan size özel fiyatı öğrenebilirsiniz.']),
   ],
   faq=[
    ('Düğün bandosu salonda nerede çalar?', 'Ekibimiz hareketli olduğu için salon girişinde, pistte ve masaların arasında dolaşarak çalabilir. Akışı salon görevlileriyle birlikte planlıyoruz.'),
@@ -66,7 +66,7 @@ HIZMET_METIN = {
  ),
 
  'bando-ekibi': dict(
-  title='Kurumsal Etkinlik Bandosu | Açılış ve Karşılama Bandosu | Bando Show',
+  title='Bando Ekibi Kiralama | Kurumsal, Açılış ve Karşılama | Bando Show',
   desc='Kurumsal etkinlik, açılış, lansman, festival ve karşılama için gezici bando ekibi. 1, 2 veya 3 saat. İstanbul, Ankara, İzmir, Bursa ve çevre illerde teklif alın.',
   h1='Kurumsal Etkinlikler İçin Bando Ekibi',
   lead='Mağaza açılışından şirket kutlamasına, festivalden okul törenine kadar kurumsal etkinliklerinize hareketli ve gezici bir bando ekibi getiriyoruz.',
@@ -78,8 +78,8 @@ HIZMET_METIN = {
      'Saksafon, trompet, davul ve trampetten oluşan ekibimizi 4, 5 veya 6 müzisyenle sunuyoruz; kalabalık kadrolarda trombon ve klarnet de yer alır. Sevilen Türkçe şarkılar, oyun havaları, Ankara ve Roman havaları, halaylar ve latin ezgileri çalıyoruz. Kurumsal etkinliğinize özel bir marş ya da parça isteğiniz varsa birlikte planlayabiliriz.']),
    ('Süre seçenekleri', [
      'Kurumsal etkinlikler için 1 saat, 2 saat ve 3 saatlik programlar sunuyoruz. Kısa bir açılış karşılaması için 1 saat, gün boyu süren fuar ve festival etkinlikleri için 2 veya 3 saat uygun olur.']),
-   ('Kurumsal teklif ve fatura', [
-     'Kurumsal etkinlik bandosu için teklif formunda etkinlik türünü, tarihi, şehri ve ilçeyi seçmeniz yeterli. Fiyatlarımıza ekibin ulaşımı dahildir, KDV ve stopaj ayrıca eklenir.']),
+   ('Bando ekibi kiralama ve kurumsal teklif', [
+     'Kurumsal etkinlik için bando ekibi kiralamak istiyorsanız teklif formunda etkinlik türünü, tarihi, şehri ve ilçeyi seçmeniz yeterli. Fiyatlarımıza ekibin ulaşımı dahildir, KDV ve stopaj ayrıca eklenir.']),
   ],
   faq=[
    ('Açılış için bando kiralayabilir miyim?', 'Elbette. Mağaza, şube ve işletme açılışlarında misafirleri karşılayan, kurdele kesimine eşlik eden bando ekibimizle hizmet veriyoruz.'),
@@ -90,7 +90,7 @@ HIZMET_METIN = {
  ),
 
  'interaktif-orkestra': dict(
-  title='Düğün Orkestrası | Solistli Canlı Müzik Orkestrası | Bando Show',
+  title='Düğün Orkestrası Kiralama | Solistli Canlı Müzik | Bando Show',
   desc='Solistli interaktif orkestra: Türkçe pop, yabancı hitler, oyun havaları ve halaylar. Düğün, nişan, kına ve davetlerde canlı müzik. 4 ile 7 kişilik kadrolar.',
   h1='İnteraktif Orkestra – Düğün ve Davetler İçin Canlı Müzik',
   lead='Solist eşliğinde saksafon, trompet ve perküsyonla sahnede olan, davetlilerinizi de şarkılara ortak eden canlı müzik orkestrası.',
@@ -113,7 +113,7 @@ HIZMET_METIN = {
  ),
 
  'zaffe-davul-sov': dict(
-  title='Zaffe Ekibi | Işıklı Davul Show ile Düğün Girişi | Bando Show',
+  title='Zaffe Ekibi Kiralama | Işıklı Davul Show | Bando Show',
   desc='Zaffe ekibi: ışıklı davullarla gelin damat ve sünnet girişi, koreografi ve eğlence. 4, 5 ya da 6 ışıklı davul, isteğe göre darbuka. 30 dakikalık zaffe davul şov.',
   h1='Zaffe Davul Şov – Işıklı Davullarla Düğün Girişi',
   lead='Işıklı davullar, ritim ve koreografiyle gelin ve damadın salona girişini unutulmaz bir gösteriye dönüştüren zaffe ekibi.',
@@ -124,7 +124,7 @@ HIZMET_METIN = {
      'Zaffe ekibimiz önde, çiftimiz ya da sünnet ailesi arkada olacak şekilde enerjik ve gösterişli bir girişle salona giriyoruz. Sahneye birlikte çıkarak özel koreografimizi sergiliyor, ardından tüm misafirlerin katılımıyla popüler müzikler ve oyun havaları eşliğinde coşkulu bir eğlenceye geçiyoruz.',
      'Zaffe girişi düğün, nişan, kına gecesi ve sünnet düğünlerinde tercih ediliyor.']),
    ('Işıklı davul ekibi kadroları', [
-     '4, 5 veya 6 ışıklı davulla sahne alıyoruz. Her kadroya isteğe bağlı olarak 1 darbuka ekleyerek ritme ayrı bir renk katabiliyoruz. Zaffe davul şov 30 dakika sürüyor.']),
+     'Zaffe ekibi kiralarken 4, 5 veya 6 ışıklı davullu kadrolardan birini seçebilirsiniz. Her kadroya isteğe bağlı olarak 1 darbuka ekleyerek ritme ayrı bir renk katabiliyoruz. Zaffe davul şov 30 dakika sürüyor.']),
    ('Zaffe müzikleri', [
      'Gösterimizde giriş şarkısı olarak Bride and Groom ile başlayıp Misket, Kesik Çayır – Eywallah – İlvanlım, Para Bizde, Güzeller İçinden, Şaşkın Remix ve son parça olarak Lebanese Entry ile devam eden bir müzik akışı kullanıyoruz.']),
   ],
@@ -133,11 +133,11 @@ HIZMET_METIN = {
    ('Sünnet düğünü için zaffe yapıyor musunuz?', 'Evet. Sünnet düğünlerinde ekibimiz önde, sünnet çocuğu ve ailesi arkada olacak şekilde girişi yapıyoruz.'),
    ('Hangi şehirlerde zaffe hizmeti veriyorsunuz?', '{sehirler} illerinde zaffe davul şov hizmeti veriyoruz.'),
   ],
-  aranan=['zaffe', 'zaffe ekibi', 'ışıklı davul', 'ışıklı davul show', 'zaffe davul', 'düğün girişi zaffe', 'sünnet düğünü zaffe'],
+  aranan=['zaffe', 'zaffe ekibi', 'zaffe ekibi kiralama', 'davul show', 'ışıklı davul', 'ışıklı davul show', 'zaffe davul', 'düğün girişi zaffe', 'sünnet düğünü zaffe'],
  ),
 
  'duo-trio': dict(
-  title='Keman Çello Düo ve Trio | Nikah ve Kokteyl Müziği | Bando Show',
+  title='Keman Çello Düo ve Trio Kiralama | Nikah Müziği | Bando Show',
   desc='Çello, keman ve yan flütle düo ve trio: nikah töreni, kokteyl, nişan ve kurumsal davetler için zarif canlı müzik. 1, 2 veya 3 saat. Hızlı teklif alın.',
   h1='Duo / Trio Ekibi – Nikah ve Kokteyl İçin Canlı Müzik',
   lead='Çello, keman ve yan flütle nikah töreninize, kokteylinize ya da davetinize zarif ve kulağa hoş bir atmosfer getiren canlı müzik ekibi.',
@@ -216,7 +216,7 @@ HIZMET_METIN = {
  ),
 
  'davul-zurna': dict(
-  title="Davul Zurna Ekibi İstanbul | Gelin Alma ve Karşılama | Bando Show",
+  title="Davul Zurna Kiralama İstanbul | Davul Zurna Ekibi | Bando Show",
   desc="İstanbul'da davul zurna ekibi: gelin alma, karşılama, kına, sünnet ve asker uğurlama için geleneksel davul zurna. 30 dakika, 1 veya 2 saat.",
   h1="Davul Zurna Ekibi – İstanbul",
   lead="Geleneksel davul ve zurnayla karşılama, yürüyüş ve oyun anlarına eşlik eden canlı ekip. Gelin almadan sünnete, kınadan asker uğurlamaya kadar.",
