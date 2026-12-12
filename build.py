@@ -152,7 +152,7 @@ FAQ = [
  ('Hangi şehirlerde hizmet veriyorsunuz?', city_answer()),
  ('Teklifimi ne kadar sürede alırım?', "Formu gönderdiğinizde teklifiniz şehrinize ve seçtiğiniz hizmetlere göre hemen hazırlanır. E-postayı seçtiyseniz genellikle birkaç dakika içinde gelir, WhatsApp'ı seçtiyseniz ekibimiz kısa sürede size iletir. Özel istekleriniz varsa teklifinizi ayrıca değerlendirip size dönüş yaparız."),
  ('Teklife neler dahil?', 'Fiyatlarımıza ekibimiz, enstrümanlar ve ekibin etkinlik yerine ulaşımı dahildir. KDV ve stopaj fiyatlara dahil değildir. Ses ve ışık sistemi mekana aittir.'),
- ('Ne kadar önceden rezervasyon yapmalıyım?', "Hafta sonları ve düğün sezonu tarihleri erken dolar. Tarihiniz belli olduğunda teklif alıp rezervasyonu yapmanızı öneririz. Yakın tarihli talepleriniz için WhatsApp'tan yazarak uygunluğu sorabilirsiniz."),
+ ('Ne kadar önceden rezervasyon yapmalıyım?', "Hafta sonları ve düğün sezonundaki tarihlere yoğun talep geliyor. Etkinlik tarihiniz belli olduğunda ne kadar erken rezervasyon yaparsanız, istediğiniz ekibi ve saati ayırmak sizin için o kadar kolay olur. Yakın bir tarih için de çekinmeden WhatsApp'tan yazın; uygunluğumuza bakıp size hemen dönüş yapalım."),
  ('Rezervasyon nasıl kesinleşir?', "Teklifi aldıktan sonra WhatsApp'tan bize yazın. Tarih uygunluğunu onayladıktan sonra rezervasyonunuz kapora ile kesinleşir. Onayımız ve kapora olmadan rezervasyon yapılmış sayılmaz."),
  ('Kapora nasıl ödenir, iade edilir mi?', 'Kapora Havale/EFT ile alınır; tutarı teklifinizde yazar. Kapora iadesi yapılmamaktadır, bu yüzden tarihinizi netleştirdikten sonra rezervasyon yapmanızı öneririz.'),
  ('Ses ve ışık sistemi getiriyor musunuz?', 'Ses ve ışık sistemi mekana aittir. İstenirse ücretli olarak temin edilebilir.'),
