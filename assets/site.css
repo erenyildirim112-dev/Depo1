@@ -165,3 +165,12 @@ nav a{padding:13px 14px;border-radius:12px;font-size:17px;opacity:1}
 nav a:not([aria-current]):hover{background:rgba(255,255,255,.1)}
 nav a[href$="iletisim/"]{order:99;margin-top:8px;text-align:center}
 }
+.fcall{display:none}
+@media(max-width:760px),(pointer:coarse) and (max-height:500px){
+.fcall{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 16px;border-radius:999px;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:0 6px 20px rgba(26,115,232,.45),0 2px 6px rgba(0,0,0,.25)}
+.fcall svg{width:24px;height:24px;animation:fring 2.4s ease-in-out infinite}
+.fcall:active{transform:scale(.96)}
+footer .fbot{padding-bottom:96px}
+}
+@keyframes fring{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(-14deg)}88%{transform:rotate(14deg)}92%{transform:rotate(-10deg)}96%{transform:rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.fcall svg{animation:none}}

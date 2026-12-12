@@ -334,6 +334,7 @@ def page(path, title, desc, body, extra_head=''):
   </div>
   <div class="fbot"><span>© 2018 {E(NAME)}. Tüm hakları saklıdır.</span><a href="#top">Başa dön ↑</a></div>
 </div></footer>
+<a class="fcall" href="tel:+{PHONE}" aria-label="Bizi arayın: {PHONE_TXT}">{PHONE_ICON}<span>Ara</span></a>
 <script src="{R}assets/site.js"></script>
 </body>
 </html>
