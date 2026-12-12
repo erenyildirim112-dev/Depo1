@@ -24,7 +24,7 @@ header{position:sticky;top:0;z-index:5;background:var(--red);color:var(--on);bor
 nav{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 8px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:15px;color:#fff;opacity:.88}
 nav a[aria-current=page]{background:#fff;color:var(--red);opacity:1}
-@media(min-width:900px){.top{padding-block:14px}nav{position:absolute;inset:auto 0 auto 0;top:14px;justify-content:center;pointer-events:none}nav a{pointer-events:auto}}
+@media(min-width:1180px){.top{padding-block:14px}nav{position:absolute;inset:auto 0 auto 0;top:14px;justify-content:center;pointer-events:none}nav a{pointer-events:auto}}
 @media(min-width:900px) and (max-width:1180px){nav{justify-content:flex-start;padding-left:260px}}
 .hero{background:var(--red);color:var(--on)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
@@ -125,3 +125,6 @@ button:disabled{opacity:.6;cursor:wait}
 .fld{display:grid;gap:8px;align-content:start}
 .req{color:light-dark(#c0001b,#ff6b7d);font-weight:700;font-size:14px}
 .form .bad{border-color:light-dark(#c0001b,#ff6b7d);box-shadow:0 0 0 2px light-dark(#c0001b33,#ff6b7d44)}
+nav a[href$="iletisim/"]{background:var(--brass);color:#1b1214;opacity:1}
+nav a[href$="iletisim/"][aria-current=page]{background:#fff;color:var(--red)}
+@media(max-width:1179px){nav a[href$="iletisim/"]{order:-1}}
