@@ -62,3 +62,7 @@ Alan adı bağlandığında `build.py` içindeki `BASE` adresini değiştirip ye
 ## Site içi arama
 
 Başlıktaki büyüteç düğmesi arama penceresini açar (bilgisayarda `/` tuşu da açar). `build.py` her derlemede tüm sayfaların ve SSS sorularının metnini `assets/ara.json` dosyasına yazar; arama tarayıcıda bu dosya üzerinden yapılır, Türkçe karakterler olmadan yazılsa da bulur (ör. "dugun" → "düğün").
+
+## Ana sayfa kayan görseller
+
+Görseller, sloganlar ve alt başlıklar `build.py` içindeki `SLAYT` listesindedir. Yeni bir görsel eklemek için dosyayı `img/slayt/` klasörüne koyup listeye bir satır eklemek yeterlidir. Dikey ya da kare görseller masaüstünde sağda çerçeveli, arkada bulanık zeminle gösterilir.

@@ -407,20 +407,49 @@ def steps_li():
     return ''.join(f'<li><b>{E(a)}</b><span>{E(b)}</span></li>' for a, b in STEPS)
 
 # ---------------------------------------------------------------- sayfalar
+# Ana sayfa kayan görselleri: (görsel, en, boy, slogan, alt başlık, bağlantı, bağlantı metni)
+SLAYT = [
+ ('img/slayt/zaffe-sis.webp', 720, 1280, 'En mutlu gününüze canlı müzik ve gösteri',
+  "Gelin alma bandosundan zaffe davul şova, interaktif orkestradan Duo / Trio ekibine; 2018'den beri düğün, nişan, kına ve kurumsal etkinliklerde yanınızdayız.",
+  'hizmetler/', 'Hizmetlerimiz', 'Işıklı davullar, sis ve kıvılcımlar eşliğinde zaffe davul şov girişi'),
+ ('img/duo-1.webp', 1400, 934, 'Nikâhınıza zarif bir canlı müzik eşliği',
+  'Çello, keman ve yan flütten oluşan Duo / Trio ekibimiz nikâh, kokteyl ve yemek anlarınızı müzikle süslüyor.',
+  'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Bahçe düğününde çello, keman ve yan flüt çalan trio'),
+ ('img/slayt/davul-zurna.webp', 720, 720, 'Kapıda davul zurna, gönüllerde coşku',
+  'Gelin almadan kınaya, karşılamadan halaya; geleneksel ekiplerimizle düğününüze yöresel bir renk katıyoruz.',
+  'hizmetler/davul-zurna/', 'Davul zurna', 'Gelin alma sırasında davul zurna eşliğinde oynayan gelin ve davetliler'),
+ ('img/duo-6.webp', 1320, 729, 'Kır düğününden salona, her mekânda sahnedeyiz',
+  "İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde düğün salonlarında, otellerde ve kır bahçelerinde canlı müzik ve gösteri.",
+  'bolgeler/istanbul/', 'Hizmet bölgeleri', 'Bağ evinde açık havada çalan trio ekibi'),
+]
+
+
+def slider(R):
+    sl = ''
+    for i, (src, w, h, bas, alt, link, ltxt, aciklama) in enumerate(SLAYT):
+        dik = h >= w
+        yuk = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
+        etiket = 'h1' if i == 0 else 'h2'
+        sl += (f'<div class="sl{" dik" if dik else ""}{" on" if i == 0 else ""}" role="group" aria-roledescription="slayt" aria-label="{i + 1} / {len(SLAYT)}"'
+               + ('' if i == 0 else ' aria-hidden="true"') + '>'
+               + f'<img class="bg" src="{R}{src}" width="{w}" height="{h}" alt="{E(aciklama)}" {yuk} decoding="async">'
+               + (f'<img class="fg" src="{R}{src}" width="{w}" height="{h}" alt="" {yuk} decoding="async">' if dik else '')
+               + f'<div class="ic"><div class="tx"><{etiket}>{E(bas)}</{etiket}><p>{E(alt)}</p>'
+               + f'<div class="cta"><a class="btn brass" href="{R}iletisim/">Hızlı teklif al</a><a class="btn ghost" href="{R}{link}">{E(ltxt)} →</a></div></div></div></div>')
+    dots = ''.join(f'<button type="button" aria-label="{i + 1}. görsel"{" aria-current=\"true\"" if i == 0 else ""}><i></i></button>' for i in range(len(SLAYT)))
+    return f'''<div class="slider" role="region" aria-roledescription="kayan görseller" aria-label="Öne çıkanlar">
+    {sl}
+    <div class="slalt"><div class="sldots">{dots}</div><button class="slpause" type="button" aria-label="Kaydırmayı durdur">❚❚</button><span class="slsp"></span><button class="slok sol" type="button" aria-label="Önceki görsel">‹</button><button class="slok sag" type="button" aria-label="Sonraki görsel">›</button></div>
+  </div>'''
+
+
 def home(R):
     mini = ''.join(f'<a class="card" href="{R}hizmetler/{s["id"]}/"><h3>{E(s["n"])}</h3><p>{E(s["s"])}</p>'
                    + (f'<span class="t">{E(s["d"])}</span>' if s['d'] else '') + '</a>' for s in SVC)
     citycards = ''.join(f'<a class="card" href="{R}bolgeler/{SLUG[c]}/"><h3>{E(c)}</h3><p>{E(", ".join(s["n"] for s in BY_CITY[c]))}</p></a>' for c in ALL_CITIES)
     return f'''<section>
-  <div class="band hero"><div class="wrap">
-    <div>
-      <h1>Kapıda bando, salonda orkestra, girişte zaffe</h1>
-      <p>Gelin almadan düğün girişine, nişandan kurumsal davete kadar etkinliğinize canlı müzik ve gösteri getiriyoruz. Saksafon, trompet, davul ve trampetle; isterseniz solistli orkestra ve ışıklı davullarla. İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde.</p>
-      <div class="cta">{btn_wa("WhatsApp'tan yazın")}<a class="btn ghost" href="{R}iletisim/">Hızlı teklif al</a></div>
-      <ul class="types">{''.join(f'<li>{E(t)}</li>' for t in TYPES)}</ul>
-    </div>
-    {DRUM}
-  </div></div>
+  {slider(R)}
+  <div class="tipler"><div class="wrap"><span>Etkinlikleriniz:</span><ul class="types">{''.join(f'<li>{E(t)}</li>' for t in TYPES)}</ul></div></div>
 
   <div class="band"><div class="wrap">
     <div class="head"><div><h2>Ne yapıyoruz</h2><p>Her hizmetin ekibini, repertuvarını, süresini ve şehirlerini Hizmetler sayfasında bulabilirsiniz.</p></div><a class="btn ghost" href="{R}hizmetler/">Tüm hizmetler</a></div>

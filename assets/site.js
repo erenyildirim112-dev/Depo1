@@ -15,6 +15,43 @@ if(hd&&bg){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('open')){set(false);bg.focus()}});
 }
 
+/* Ana sayfa kayan görseller */
+const sld=document.querySelector('.slider');
+if(sld){
+  const S=[...sld.querySelectorAll('.sl')],D=[...sld.querySelectorAll('.sldots button')],pz=sld.querySelector('.slpause');
+  const SURE=6500,az=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i=0,t=null,kalan=SURE,bas=0,durdu=az,elle=az;
+  sld.style.setProperty('--sure',SURE+'ms');
+  const goster=n=>{
+    i=(n+S.length)%S.length;
+    S.forEach((s,k)=>{s.classList.toggle('on',k===i);k===i?s.removeAttribute('aria-hidden'):s.setAttribute('aria-hidden','true');s.inert=k!==i});
+    D.forEach((d,k)=>{if(k===i){d.setAttribute('aria-current','true');const b=d.querySelector('i');b.style.animation='none';b.offsetWidth;b.style.animation=''}else d.removeAttribute('aria-current')});
+    kalan=SURE;zamanla();
+  };
+  const zamanla=()=>{clearTimeout(t);if(durdu)return;bas=Date.now();t=setTimeout(()=>goster(i+1),kalan)};
+  const dur=()=>{if(durdu)return;durdu=true;clearTimeout(t);kalan-=Date.now()-bas;sld.classList.add('dur')};
+  const devam=()=>{if(elle||!durdu)return;durdu=false;sld.classList.remove('dur');zamanla()};
+  S.forEach((s,k)=>{s.inert=k!==0});
+  sld.querySelector('.sol').addEventListener('click',()=>goster(i-1));
+  sld.querySelector('.sag').addEventListener('click',()=>goster(i+1));
+  D.forEach((d,k)=>d.addEventListener('click',()=>goster(k)));
+  const pzYaz=()=>{pz.textContent=elle?'▶':'❚❚';pz.setAttribute('aria-label',elle?'Kaydırmayı başlat':'Kaydırmayı durdur');sld.classList.toggle('sabit',elle)};
+  pz.addEventListener('click',()=>{elle=!elle;if(elle){dur()}else{durdu=true;devam()}pzYaz()});
+  pzYaz();
+  const fare=matchMedia('(hover:hover) and (pointer:fine)');
+  sld.addEventListener('mouseenter',()=>{if(fare.matches)dur()});
+  sld.addEventListener('mouseleave',()=>{if(fare.matches)devam()});
+  sld.addEventListener('focusin',dur);
+  sld.addEventListener('focusout',e=>{if(!sld.contains(e.relatedTarget))devam()});
+  document.addEventListener('visibilitychange',()=>document.hidden?dur():devam());
+  sld.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')goster(i-1);if(e.key==='ArrowRight')goster(i+1)});
+  let x0=null,y0=0;
+  sld.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  sld.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))goster(i+(dx<0?1:-1))});
+  if(az)sld.classList.add('dur','sabit');
+  zamanla();
+}
+
 /* Hizmetler açılır kanadı */
 const hzb=document.querySelector('.hzb'),hzm=document.getElementById('hzm');
 if(hd&&hzb&&hzm){
