@@ -28,7 +28,7 @@ const HIZMET = {
 const ESKI_AD = { 'bando-ekibi': 'Bando Ekibi', 'zeybek': 'Zeybek', 'horon': 'Horon' };
 // Yeni eklenen hizmetlerin Fiyatlar sayfasındaki satırları: [hizmet, kadro, dk, süre adı]
 const YENI_SATIRLAR = ['saksafon-performansi', 'perkusyon-performansi'].reduce((a, id) =>
-  a.concat([[60, '1 saat'], [120, '2 saat'], [180, '3 saat'], [240, '4 saat']]
+  a.concat([[60, '1 saat']]
     .map(x => [id, id === 'saksafon-performansi' ? 'Saksafon' : 'Perküsyon', x[0], x[1]])), []);
 
 const ACIKLAMA = {
