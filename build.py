@@ -191,6 +191,7 @@ NAV = [('', 'Ana sayfa'), ('hizmetler/', 'Hizmetler'), ('zaffe-show/', 'Zaffe Sh
 # ---------------------------------------------------------------- parçalar
 IG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
 PHONE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'
+FOOT_AD = {'bando-ekibi': 'Kurumsal Bando Ekibi', 'saksafon-performansi': 'Saksafon Performansı', 'perkusyon-performansi': 'Perküsyon Performansı', 'zaffe-davul-sov': 'Zaffe Davul Şov'}
 YEAR = __import__('datetime').date.today().year
 WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>'
 SPRITE = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -267,8 +268,9 @@ def page(path, title, desc, body, extra_head=''):
     R = '../' * depth
     url = BASE + path
     nav = ''.join(f'<a href="{(R + p) or "./"}"' + (' aria-current="page"' if p == path else '') + f'>{E(t)}</a>' for p, t in NAV)
-    flinks_nav = ''.join(f'<a href="{(R + p) or "./"}">{E(t)}</a>' for p, t in NAV)
-    flinks_svc = ''.join(f'<a href="{R}hizmetler/#{s["id"]}">{E(s["n"])}</a>' for s in SVC)
+    flinks_nav = ''.join(f'<a href="{(R + p) or "./"}">{E(t)}</a>' for p, t in NAV if p != 'iletisim/')
+    flinks_svc = ''.join(f'<a href="{R}hizmetler/#{s["id"]}">{E(FOOT_AD.get(s["id"], s["n"]))}</a>' for s in SVC)
+    fcities = ''.join(f'<li>{E(c)}</li>' for c in ALL_CITIES)
     return f'''<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -293,7 +295,7 @@ def page(path, title, desc, body, extra_head=''):
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{R}assets/site.css">
 {extra_head}</head>
-<body>
+<body id="top">
 {SPRITE}
 <header>
   <div class="top">
@@ -308,23 +310,28 @@ def page(path, title, desc, body, extra_head=''):
 {body(R)}
 </main>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf"><img alt=""><button class="x" aria-label="Kapat">✕</button><button class="pv" aria-label="Önceki">‹</button><button class="nx" aria-label="Sonraki">›</button></div>
-<footer><div class="wrap">
+<footer>
+<div class="fcta"><div class="wrap">
+  <div><h2>Etkinliğiniz için hızlı teklif alın</h2><p>Formu doldurun, şehrinize özel teklifiniz e-posta ya da WhatsApp ile size gelsin.</p></div>
+  <div class="fcta-b"><a class="btn brass" href="{R}iletisim/">Hızlı teklif al</a><a class="btn fline" href="tel:+{PHONE}">{PHONE_ICON}Hemen arayın</a><a class="btn wa" href="{E(wa())}" target="_blank" rel="noopener">{WA_ICON}WhatsApp</a></div>
+</div></div>
+<div class="wrap">
   <div class="fgrid">
     <div class="fbrand">
       <div class="logo">BANDO SHOW <span>&amp;</span> ZAFFE SHOW</div>
       <p>Gelin alma bandosundan zaffe girişine, interaktif orkestradan duo / trio ekibine kadar etkinliğinize canlı müzik ve gösteri getiriyoruz.</p>
-      <div class="fct">
-        <a class="fbtn" href="tel:+{PHONE}">{PHONE_ICON}<span><small>Telefon</small>{PHONE_TXT}</span></a>
-        <a class="fbtn wa" href="{E(wa())}" target="_blank" rel="noopener">{WA_ICON}<span><small>WhatsApp</small>Mesaj gönderin</span></a>
-        <a class="fbtn ig" href="{IG}" target="_blank" rel="noopener">{IG_ICON}<span><small>Instagram</small>@bandoshow</span></a>
+      <a class="ftel" href="tel:+{PHONE}">{PHONE_ICON}{PHONE_TXT}</a>
+      <div class="fsoc">
+        <a href="{IG}" target="_blank" rel="noopener" aria-label="Instagram @bandoshow">{IG_ICON}</a>
+        <a href="{E(wa())}" target="_blank" rel="noopener" aria-label="WhatsApp">{WA_ICON}</a>
+        <a href="tel:+{PHONE}" aria-label="Telefon {PHONE_TXT}">{PHONE_ICON}</a>
       </div>
     </div>
-    <div class="fcol"><h2>Hizmetler</h2>{flinks_svc}</div>
-    <div class="fcol"><h2>Sayfalar</h2>{flinks_nav}</div>
-    <div class="fcol"><h2>Hizmet bölgeleri</h2><p class="fcity">{E(', '.join(ALL_CITIES))}</p>
-      <a class="btn brass" href="{R}iletisim/">Hızlı teklif al</a></div>
+    <div class="fcol fsvc"><h2>Hizmetlerimiz</h2><div>{flinks_svc}</div></div>
+    <div class="fcol fpages"><h2>Sayfalar</h2>{flinks_nav}</div>
+    <div class="fcol"><h2>Hizmet bölgeleri</h2><ul class="fcities">{fcities}</ul></div>
   </div>
-  <div class="fbot"><span>© {YEAR} {E(NAME)}. Tüm hakları saklıdır.</span><span><a href="tel:+{PHONE}">{PHONE_TXT}</a> · <a href="{IG}" target="_blank" rel="noopener">@bandoshow</a></span></div>
+  <div class="fbot"><span>© {YEAR} {E(NAME)}. Tüm hakları saklıdır.</span><a href="#top">Başa dön ↑</a></div>
 </div></footer>
 <script src="{R}assets/site.js"></script>
 </body>

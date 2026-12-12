@@ -125,22 +125,30 @@ button:disabled{opacity:.6;cursor:wait}
 nav a[href$="iletisim/"]{background:var(--brass);color:#1b1214;opacity:1}
 nav a[href$="iletisim/"][aria-current=page]{background:#fff;color:var(--red)}
 @media(max-width:1179px){nav a[href$="iletisim/"]{order:-1}}
-footer{background:var(--night);color:#f5ede8;border-top:4px solid var(--brass);padding:56px max(5vw,16px) 0}
+footer{background:var(--night);color:#f5ede8;border-top:4px solid var(--brass)}
 footer a{color:inherit}
-.fgrid{display:grid;gap:36px;grid-template-columns:1.6fr 1fr 1fr 1.1fr}
-@media(max-width:980px){.fgrid{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
-@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
-.fbrand .logo{font-size:30px;color:#fff;line-height:1.05}.fbrand .logo span{color:var(--brass)}
-.fbrand p{margin:12px 0 20px;color:#cdbcb8;max-width:42ch;font-size:15px}
-.fct{display:grid;gap:10px;max-width:340px}
-.fbtn{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff22;text-decoration:none;color:#fff;transition:background .2s,transform .2s}
-.fbtn:hover{background:#ffffff22;transform:translateY(-1px)}
-.fbtn svg{width:22px;height:22px;flex:none}
-.fbtn span{display:grid;line-height:1.25;font-weight:700}.fbtn small{font-weight:500;font-size:12px;opacity:.75;letter-spacing:.3px}
-.fbtn.wa svg{color:#25d366}.fbtn.ig svg{color:#f58bb4}.fbtn:first-child svg{color:var(--brass)}
-.fcol h2{font-family:inherit;font-size:14px;line-height:1.2;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--brass);margin:4px 0 14px}
-.fcol a{display:block;text-decoration:none;color:#cdbcb8;padding:5px 0;font-size:15px}.fcol a:hover{color:#fff}
-.fcol .fcity{color:#cdbcb8;font-size:15px;margin:0 0 18px;line-height:1.7}
-.fcol .btn{color:#1b1214;display:inline-flex;padding:0 20px}
+footer>.wrap,.fcta .wrap{padding-inline:max(5vw,16px);box-sizing:content-box}
+.fcta{background:linear-gradient(135deg,#2a0a12,#4a0c1c);border-bottom:1px solid #ffffff14}
+.fcta .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px;padding-block:32px}
+.fcta h2{color:#fff;font-size:clamp(26px,3.2vw,36px);margin:0 0 6px}.fcta p{margin:0;color:#d9c8c4;max-width:52ch}
+.fcta-b{display:flex;flex-wrap:wrap;gap:10px}
+.fcta-b .btn svg{width:20px;height:20px}
+.btn.fline{border-color:#ffffff55;color:#fff;background:transparent}.btn.fline:hover{background:#ffffff14}
+.fgrid{display:grid;gap:40px 48px;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) minmax(0,.7fr) minmax(0,1fr);padding-top:48px}
+@media(max-width:1279px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:620px){.fgrid{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:36px}.fpages{display:none}.fcta-b .btn{flex:1 1 auto;justify-content:center}}
+.fbrand .logo{font-size:clamp(24px,1.9vw,28px);color:#fff;line-height:1.05;white-space:normal;display:block}.fbrand .logo span{color:var(--brass)}
+.fbrand p{margin:12px 0 18px;color:#cdbcb8;max-width:40ch;font-size:15px}
+.ftel{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:700;text-decoration:none;color:#fff;margin-bottom:16px}
+.ftel svg{width:22px;height:22px;color:var(--brass)}
+.fsoc{display:flex;gap:10px}
+.fsoc a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;border:1px solid #ffffff26;transition:background .2s,transform .2s}
+.fsoc a:hover{background:var(--brass);color:#1b1214;transform:translateY(-2px)}
+.fsoc svg{width:20px;height:20px}
+.fcol h2{font-family:inherit;font-size:13px;line-height:1.2;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--brass);margin:6px 0 16px}
+.fcol a{display:block;text-decoration:none;color:#cdbcb8;padding:4px 0;font-size:15px;transition:color .2s}.fcol a:hover{color:#fff}
+.fsvc a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fsvc>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.fcities{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.fcities li{padding:5px 12px;border-radius:999px;border:1px solid #ffffff26;font-size:14px;color:#e6d8d4}
 .fbot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid #ffffff1f;margin-top:44px;padding:20px 0 28px;font-size:14px;color:#a99894}
 .fbot a{text-decoration:none}.fbot a:hover{color:#fff}
