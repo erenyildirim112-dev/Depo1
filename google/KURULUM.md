@@ -2,14 +2,16 @@
 
 Bilgisayardan yapmak en kolayıdır; telefonda tarayıcıyı "masaüstü sitesi" moduna alın. Yaklaşık 10 dakika.
 
-1. Teklif e-postalarının gideceği Google hesabıyla **sheets.google.com** adresini açın ve **boş bir tablo** oluşturun. Adını `Bando Show Teklif Sistemi` yapın.
-2. Menüden **Uzantılar → Apps Script**'i açın.
-3. Açılan `Kod.gs` dosyasındaki her şeyi silin. Bu depodaki `google/teklif-programi.gs` dosyasının tamamını kopyalayıp yapıştırın. Kaydedin (💾).
+1. Teklif e-postalarının gideceği Google hesabıyla **script.google.com** adresini açın ve **Yeni proje**'ye basın. Proje adını `Bando Show Teklif Programı` yapın.
+   (Tabloyu önceden açmanız gerekmez; program kurulumda "Bando Show Teklif Sistemi" tablosunu kendisi oluşturur. İsterseniz bir tablonun **Uzantılar → Apps Script** menüsünden de açabilirsiniz.)
+2. Kodu kopyalamak için şu adresi açın, sayfadaki her şeyi seçip kopyalayın:
+   https://raw.githubusercontent.com/erenyildirim112-dev/Depo1/claude/blissful-cannon-qld2b4/google/teklif-programi.gs
+3. Açılan `Kod.gs` dosyasındaki her şeyi silin. Kopyaladığınız kodu yapıştırın. Kaydedin (💾).
 4. Soldaki ⚙️ **Proje Ayarları**'nda **Saat dilimi**'ni `(GMT+03:00) İstanbul` yapın.
 5. Fiyat verisi dosyası size verildiyse: **Dosyalar** yanındaki **+ → Komut dosyası** ile `FiyatVerisi` adında yeni bir dosya açın, içindekini silip size verilen metni yapıştırın, kaydedin.
 6. Üstteki işlev listesinden **kurulum**'u seçip **Çalıştır**'a basın.
    - Google izin isteyecek: hesabınızı seçin → **Gelişmiş** → **… (güvenli değil) sayfasına git** → **İzin ver**. Bu uyarı, programı Google değil sizin yazdığınız için çıkar.
-   - Tabloda **Ayarlar**, **Fiyatlar** ve **Talepler** sayfaları oluşur.
+   - **Ayarlar**, **Fiyatlar** ve **Talepler** sayfalarıyla tablo oluşur. Alttaki **Yürütme günlüğü**'nde tablonun adresi yazar; tablo ayrıca Sheets uygulamanızda "Bando Show Teklif Sistemi" adıyla görünür.
 7. Tablodaki **Ayarlar** sayfasında **Bildirim e-postası**'nı kontrol edin (yeni talepler buraya gelir).
 8. Apps Script'te sağ üstte **Dağıt → Yeni dağıtım** → ⚙️ **Web uygulaması**:
    - Yürütme: **Ben**

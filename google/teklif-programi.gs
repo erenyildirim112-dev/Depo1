@@ -65,9 +65,22 @@ const AYAR_VARSAYILAN = [
    'Müşteri özel istek yazdıysa teklife eklenir.']
 ];
 
+// --------------------------------------------------------------------- tablo
+// Program bir tabloya bağlı açıldıysa o tabloyu, script.google.com'dan ayrı açıldıysa
+// kurulumda kendi oluşturduğu "Bando Show Teklif Sistemi" tablosunu kullanır.
+function tablo_() {
+  const bagli = SpreadsheetApp.getActive();
+  if (bagli) return bagli;
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('TABLO_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const yeni = SpreadsheetApp.create('Bando Show Teklif Sistemi');
+  p.setProperty('TABLO_ID', yeni.getId());
+  return yeni;
+}
+
 // --------------------------------------------------------------------- kurulum
 function kurulum() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = tablo_();
   let a = ss.getSheetByName(S_AYAR);
   if (!a) {
     a = ss.insertSheet(S_AYAR);
@@ -93,6 +106,7 @@ function kurulum() {
   }
   const ilk = ss.getSheetByName('Sayfa1') || ss.getSheetByName('Sheet1');
   if (ilk && ss.getSheets().length > 1 && ilk.getLastRow() === 0) ss.deleteSheet(ilk);
+  console.log('Kurulum tamam. Tablo: ' + ss.getUrl());
   return 'Kurulum tamam.';
 }
 
@@ -106,7 +120,7 @@ function fiyatlariYukle_(sh, veri) {
 
 /** Fiyat verisi dosyası değiştiyse Fiyatlar sayfasını yeniden doldurur (eski fiyatlar silinir). */
 function fiyatlariYenidenYukle() {
-  fiyatlariYukle_(SpreadsheetApp.getActive().getSheetByName(S_FIYAT), FIYAT_VERISI);
+  fiyatlariYukle_(tablo_().getSheetByName(S_FIYAT), FIYAT_VERISI);
 }
 
 // --------------------------------------------------------------------- web uygulaması
@@ -189,7 +203,7 @@ function dogrula_(d) {
 }
 
 function ayarlar_() {
-  const v = SpreadsheetApp.getActive().getSheetByName(S_AYAR).getDataRange().getValues();
+  const v = tablo_().getSheetByName(S_AYAR).getDataRange().getValues();
   const o = {};
   v.slice(1).forEach(r => { if (r[0]) o[String(r[0]).trim()] = typeof r[1] === 'string' ? r[1].trim() : r[1]; });
   o['WhatsApp numarası'] = String(o['WhatsApp numarası'] || '').replace(/\D/g, '');
@@ -198,13 +212,13 @@ function ayarlar_() {
 
 function talepNo_() {
   const z = Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyMMdd');
-  const t = SpreadsheetApp.getActive().getSheetByName(S_TALEP);
+  const t = tablo_().getSheetByName(S_TALEP);
   return 'BS-' + z + '-' + String(t.getLastRow()).padStart(3, '0');
 }
 
 function sinir_(d, ayar) {
   const n = +ayar['Kişi başı günlük talep sınırı'] || 3;
-  const t = SpreadsheetApp.getActive().getSheetByName(S_TALEP);
+  const t = tablo_().getSheetByName(S_TALEP);
   if (t.getLastRow() < 2) return false;
   const bas = Math.max(2, t.getLastRow() - 300);
   const v = t.getRange(bas, 2, t.getLastRow() - bas + 1, 6).getValues(); // Zaman..E-posta
@@ -215,7 +229,7 @@ function sinir_(d, ayar) {
 }
 
 function hesapla_(d, ayar) {
-  const v = SpreadsheetApp.getActive().getSheetByName(S_FIYAT).getDataRange().getValues();
+  const v = tablo_().getSheetByName(S_FIYAT).getDataRange().getValues();
   const bas = v[0].map(x => String(x).trim()), col = bas.indexOf(d.sehir);
   const satirlar = [], eksik = [];
   d.hizmetler.forEach(x => {
@@ -300,7 +314,7 @@ function teklifHtml_(d, h, ayar, no) {
 
 function kaydet_(no, durum, d, h, teklif) {
   const hz = d.hizmetler.map(x => HIZMET[x.id] + ' – ' + x.kadro + ' – ' + x.sure + ' dk').join('\n');
-  SpreadsheetApp.getActive().getSheetByName(S_TALEP).appendRow([no, new Date(), durum, d.kanal === 'eposta' ? 'E-posta' : 'WhatsApp',
+  tablo_().getSheetByName(S_TALEP).appendRow([no, new Date(), durum, d.kanal === 'eposta' ? 'E-posta' : 'WhatsApp',
     d.ad, "'" + d.tel, d.eposta, d.tur, d.tarih, d.saat, d.sehir, d.yer, hz, d.not, h.toplam, h.kapora, teklif]);
 }
 
@@ -319,7 +333,7 @@ function bildir_(no, durum, d, h, teklif, ayar) {
   const e = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const waMus = 'https://wa.me/' + telefon_(d.tel) + '?text=' + encodeURIComponent(teklif);
   const waYaz = 'https://wa.me/' + telefon_(d.tel);
-  const tablo = SpreadsheetApp.getActive().getUrl();
+  const tablo = tablo_().getUrl();
   let ust;
   if (durum.indexOf('WhatsApp') === 0) ust = '<p style="font-size:16px"><b>Müşteri teklifini WhatsApp\'tan istiyor.</b> Aşağıdaki butona basın; WhatsApp müşterinin numarasıyla ve teklif metni yazılı açılır, Gönder\'e basmanız yeterli.</p>' +
     '<p><a href="' + waMus + '" style="display:inline-block;background:#1f9d55;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px">Teklifi WhatsApp\'tan gönder</a></p>';
