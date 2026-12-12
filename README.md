@@ -4,43 +4,45 @@ Bando Show ve Zaffe Show için tanıtım web sitesi. Düğün, gelin alma, nişa
 
 ## Sayfalar
 
-Site tek bir `index.html` dosyasıdır; sayfalar adres çubuğundaki `#` ile açılır:
+Her bölüm ayrı bir sayfadır (Google her birini ayrı görebilsin diye):
 
 | Sayfa | Adres |
 |---|---|
-| Ana sayfa | `#ana-sayfa` |
-| Hizmetler | `#hizmetler` |
-| Zaffe Show | `#zaffe-show` |
-| Galeri | `#galeri` |
-| Nasıl çalışıyoruz | `#nasil-calisiyoruz` |
-| Sık sorulan sorular | `#sss` |
-| Teklif al | `#iletisim` |
+| Ana sayfa | `/` |
+| Hizmetler (şehirlere göre hizmetler dahil) | `/hizmetler/` |
+| Zaffe Show | `/zaffe-show/` |
+| Galeri | `/galeri/` |
+| Nasıl çalışıyoruz | `/nasil-calisiyoruz/` |
+| Sık sorulan sorular | `/sss/` |
+| Teklif al | `/iletisim/` |
 
+Eski `#hizmetler` gibi adresler yeni sayfalara kendiliğinden yönlenir.
 Teklif formu, doldurulan bilgilerle WhatsApp'ta hazır bir mesaj açar.
 
 ## Dosya Yapısı
 
 ```
-├── index.html     # Sitenin tamamı (HTML, CSS, JavaScript)
-├── img/           # Galeri fotoğrafları (duo-1 … duo-7.webp)
-└── vid/           # Videolar ve kapak görselleri (.mp4 / .jpg)
+├── build.py          # Tüm içerik burada; sayfaları bu betik üretir
+├── index.html        # Üretilen sayfalar (elle düzenlemeyin)
+├── hizmetler/ …      #   "
+├── assets/site.css   # Tasarım
+├── assets/site.js    # Form, fotoğraf büyütme, tek video kuralı
+├── img/              # Fotoğraflar, paylaşım görseli (og.jpg), site simgesi
+├── vid/              # Videolar ve kapak görselleri
+├── sitemap.xml       # Google için site haritası (üretilir)
+└── robots.txt        # (üretilir)
 ```
 
 ## İçerik Nasıl Güncellenir
 
-Metinlerin çoğu `index.html` içindeki `<script>` bölümünde, listeler hâlinde durur:
+1. `build.py` içindeki listeleri düzenleyin:
+   - `SVC` — hizmetler ve her hizmetin şehirleri
+   - `BANDO`, `ZAFFE`, `DUO`, `ORK`, `IST` — şehir listeleri
+   - `FAQ` — sık sorulan sorular
+   - `STEPS` — rezervasyon adımları
+   - `TYPES` — etkinlik türleri
+   - `PH` / `VID` / `GAL` — fotoğraflar, videolar, galeri bölümleri
+   - `PHONE`, `IG` — iletişim bilgileri
+2. `python3 build.py` çalıştırın.
 
-- `SVC` — hizmetler
-- `FAQ` — sık sorulan sorular
-- `STEPS` — rezervasyon adımları
-- `TYPES` — etkinlik türleri
-- `PH` / `VID` — galeri fotoğrafları ve videolar
-- `WA` — WhatsApp numarası
-
-## Bilgisayarda Açma
-
-Depoyu indirip `index.html` dosyasını tarayıcıda açmanız yeterli:
-
-```bash
-git clone https://github.com/erenyildirim112-dev/Depo1.git
-```
+Alan adı bağlandığında `build.py` içindeki `BASE` adresini değiştirip yeniden çalıştırın.

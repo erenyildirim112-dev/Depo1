@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://erenyildirim112-dev.github.io/Depo1/sitemap.xml

@@ -1,0 +1,468 @@
+#!/usr/bin/env python3
+"""Bando Show & Zaffe Show sitesini üretir.
+
+İçerik (hizmetler, şehirler, SSS, videolar, fotoğraflar) bu dosyadadır.
+Değiştirdikten sonra çalıştırın:  python3 build.py
+Çıktı: index.html, alt klasörlerdeki index.html dosyaları, sitemap.xml, robots.txt, 404.html
+"""
+import html, json, os
+from urllib.parse import quote
+
+# Site yayın adresi (sonunda / olsun). Alan adı bağlanınca burayı değiştirin.
+BASE = "https://erenyildirim112-dev.github.io/Depo1/"
+PHONE = "905518811150"
+PHONE_TXT = "0551 881 11 50"
+IG = "https://www.instagram.com/bandoshow"
+NAME = "Bando Show & Zaffe Show"
+
+E = lambda s: html.escape(str(s), quote=True)
+def wa(msg="Merhaba, etkinliğim için teklif almak istiyorum."):
+    return f"https://wa.me/{PHONE}?text={quote(msg)}"
+
+# ---------------------------------------------------------------- şehirler
+CITY_ORDER = ["İstanbul", "Ankara", "İzmir", "Bursa", "Kocaeli", "Sakarya", "Tekirdağ", "Yalova", "Manisa"]
+BANDO = ["İstanbul", "Ankara", "İzmir", "Kocaeli", "Tekirdağ", "Manisa", "Bursa", "Sakarya", "Yalova"]
+ZAFFE = ["İstanbul", "Ankara", "İzmir", "Bursa", "Kocaeli", "Tekirdağ", "Sakarya", "Yalova"]
+DUO = ["İstanbul", "İzmir", "Ankara", "Bursa", "Kocaeli", "Sakarya", "Yalova"]
+ORK = ["İstanbul", "Kocaeli", "Tekirdağ", "Sakarya", "Bursa", "Yalova", "İzmir", "Ankara"]
+IST = ["İstanbul"]
+srt = lambda L: [c for c in CITY_ORDER if c in L]
+
+TYPES = ['Düğün', 'Gelin alma', 'Nişan / kına', 'Sünnet', 'Doğum günü', 'Kurumsal', 'Okul / mezuniyet', 'Festival / açık hava', 'Özel parti']
+
+SVC = [
+ dict(id='gelin-alma-bandosu', n='Gelin Alma Bandosu', d='1 saat', cities=BANDO,
+  s='Gelin evinin önünde damadı karşılayan, çifti müzikle uğurlayan bando.',
+  rows=[('Repertuvar', 'Sevilen Türkçe şarkılar, oyun havaları, Ankara ve Roman havaları, halaylar, latin ezgileri.')],
+  flow=['Gelin evi önünde damat bey karşılanır, damat tarafı ile eğlence yapılır.',
+        'Damat bey gelin evine müziklerle uğurlanır ve çift birlikte çıkışta müziklerle karşılanır.',
+        'Hep birlikte kapı önünde eğlence yapılır, ardından müziklerle uğurlanır.'],
+  note='En çok tercih edilen: 4 kişilik ekip (trampet, davul, saksafon, trompet).'),
+ dict(id='dugun-bandosu', n='Düğün Bandosu', d='1 saat', cities=BANDO,
+  s='Salon girişi, çift karşılaması ve oyun anları için canlı bando.',
+  rows=[('Repertuvar', 'Sevilen Türkçe şarkılar, oyun havaları, Ankara ve Roman havaları, halaylar ve latin ezgileri.'),
+        ('Ekip', 'Saksafon, trompet, davul ve trampet gibi canlı enstrümanlarla düğün girişi, karşılama ve eğlence akışına eşlik eden bando ekibi.')],
+  note='Salon girişi, çift karşılaması ve misafirlerle birlikte yapılan oyun anlarında canlı ve yüksek enerjili bir sunum sağlar.'),
+ dict(id='bando-ekibi', n='Bando Ekibi', d='1 saat', cities=BANDO,
+  s='Kurumsal etkinlik, karşılama ve açık hava için hareketli, gezici bando.',
+  rows=[('Repertuvar', 'Sevilen Türkçe şarkılar, oyun havaları, Ankara ve Roman havaları, halaylar ve latin ezgileri.'),
+        ('Ekip', 'Saksafon, trompet, davul ve trampet gibi canlı enstrümanlarla, hareketli ve gezici sunuma uygun bando ekibi.')],
+  note='Kurumsal etkinlik, karşılama, gelin alma ve açık hava organizasyonlarında enerjiyi yükselten canlı bir sunum sağlar.'),
+ dict(id='interaktif-orkestra', n='İnteraktif Orkestra', d='45 dk set', cities=ORK,
+  s='Solistli, davetlilerin eşlik ettiği canlı orkestra.',
+  rows=[('Repertuvar', 'Türkçe pop, yabancı hit parçalar, oyun havaları ve halaylar.'),
+        ('Ekip', 'Solist eşliğinde saksafon, trompet ve perküsyonlu (7 kişilik kadroda gitarlı) canlı orkestra.'),
+        ('Süre', 'Standart set 45 dakika. 30 dk, 45 dk ve 1 saat seçenekleri; 2 saat = 45 dk × 2 set, düğün boyu = 45 dk × 3 set.')],
+  note='Davetlilerin eşlik ettiği, yüksek enerjili ve interaktif bir sahne sunumudur.'),
+ dict(id='zaffe-davul-sov', n='Zaffe Davul Şov', d='30 dk', ph='zaffe', cities=ZAFFE,
+  s='Işıklı davullarla gelin damat girişi.',
+  rows=[('Gösteri', 'Işıklı davullarla ritim, ışık ve hareketin birleştiği görsel zaffe şovu.')],
+  note='Gelin ve damadın girişinde özel bir karşılama sunar. Darbukalı seçenekte ritme ek bir renk katılır.'),
+ dict(id='duo-trio', n='Duo / Trio Ekibi', d='', ph='duo', cities=DUO,
+  s='Çello, keman ve yan flütle zarif canlı müzik.',
+  rows=[('Ekip', 'Çello, keman ve yan flüt ile sunulan zarif canlı müzik.')],
+  note='Nikâh, nişan, kokteyl ve kurumsal davet gibi sakin ve şık ortamlara uygun, kulağa hoş bir atmosfer yaratır.'),
+ dict(id='dj', n='DJ', d='', cities=IST,
+  s='DJ, DJ + saksafon ve DJ + perküsyon seçenekleriyle dansı canlı tutan performans.',
+  rows=[('Hizmet', 'Etkinliğin akışına göre hazırlanan, dans ve eğlenceyi canlı tutan profesyonel DJ performansı.'),
+        ('Seçenek', 'DJ, DJ + saksafon veya DJ + perküsyon. Eşlikli seçeneklerle sahne enerjisi artırılır.')]),
+ dict(id='davul-zurna', n='Davul Zurna', d='', ph='dz', cities=IST,
+  s='Geleneksel karşılama, yürüyüş ve oyun anları.',
+  rows=[('Ekip', 'Geleneksel davul ve zurna ile karşılama, yürüyüş ve oyun anlarına eşlik eden canlı sunum.')]),
+ dict(id='zeybek', n='Zeybek', d='', cities=IST,
+  s='Yöresel ve görsel sahne gösterisi.',
+  rows=[('Gösteri', 'Zeybek ekibi, etkinliğe yöresel ve görsel bir sahne sunumu getirir.')]),
+ dict(id='horon', n='Horon', d='', cities=IST,
+  s='Hareketli, katılımı yüksek halk oyunu gösterisi.',
+  rows=[('Gösteri', 'Horon ekibi, hareketli ve katılımı yüksek bir halk oyunu gösterisiyle etkinliğe enerji katar.')]),
+]
+ALL_CITIES = srt({c for s in SVC for c in s['cities']})
+BY_CITY = {c: [s for s in SVC if c in s['cities']] for c in ALL_CITIES}
+
+STEPS = [
+ ('Bize yazın', "Tarih, şehir/mekan, etkinlik türü ve istediğiniz hizmeti WhatsApp'tan ya da teklif formundan iletin."),
+ ('Teklifinizi alın', "Kadro, süre ve program akışına göre hazırlanan teklif size WhatsApp'tan gönderilir."),
+ ('Kapora ile kesinleştirin', 'Tarihiniz kapora ile ayrılır; tutar teklifte yazılıdır.'),
+ ('Etkinlik günü', 'Program akışı önceden konuşulur, ekip planlanan saatte yerinde olur.'),
+]
+
+def city_answer():
+    return ('Bando hizmetlerimiz (gelin alma bandosu, düğün bandosu, bando ekibi) ' + ', '.join(srt(BANDO)) + '; '
+            'zaffe davul şov ' + ', '.join(srt(ZAFFE)) + '; '
+            'interaktif orkestra ' + ', '.join(srt(ORK)) + '; '
+            'Duo / Trio ekibi ' + ', '.join(srt(DUO)) + ' illerinde hizmet verir. '
+            'DJ, davul zurna, zeybek ve horon ekiplerimiz İstanbul\'da hizmet verir.')
+
+FAQ = [
+ ('Hangi şehirlerde hizmet veriyorsunuz?', city_answer()),
+ ('Fiyatlar neden sitede yok?', 'Ücret; etkinlik türüne, kadroya, süreye ve şehre göre değişir. Bu yüzden her etkinlik için ayrı teklif hazırlıyoruz. Tarih ve şehri yazmanız yeterli.'),
+ ('Rezervasyon nasıl kesinleşir?', 'Teklifi onayladığınızda tarihiniz kapora ile ayrılır. Kapora tutarı teklifte belirtilir.'),
+ ('Ses ve ışık sistemi getiriyor musunuz?', 'Ses ve ışık sistemi mekana aittir. İstenirse ücretli olarak temin edilebilir.'),
+ ('Gösteriler ne kadar sürüyor?', 'Bando hizmetleri 1 saat, zaffe gösterisi 30 dakikadır. Orkestrada standart set 45 dakikadır; 30 dk, 45 dk ve 1 saat seçenekleri vardır. 2 saatlik program 45 dakikalık 2 set, düğün boyu program 45 dakikalık 3 set olarak planlanır.'),
+ ('Hangi etkinliklerde çalışıyorsunuz?', 'Düğün, gelin alma, nişan ve kına, sünnet, doğum günü, kurumsal etkinlik, okul ve mezuniyet, festival ve açık hava etkinlikleri, özel partiler.'),
+ ('Birden fazla hizmeti birlikte alabilir miyim?', 'Evet. Örneğin gelin alma bandosu, zaffe girişi ve orkestrayı aynı teklifte birleştirebiliriz.'),
+ ('Repertuvara şarkı isteği ekleyebilir miyim?', 'Özel isteklerinizi teklif aşamasında iletin; program akışı konuşulurken birlikte değerlendirilir.'),
+]
+
+PH = {'duo': [
+ ('img/duo-7.webp', 'Keman, çello ve yan flüt üçlüsü bağ bahçesinde gün batımında', 1400, 1050),
+ ('img/duo-1.webp', 'Duo / Trio ekibi bahçe davetinde yan flüt, çello ve keman çalıyor', 1400, 934),
+ ('img/duo-2.webp', 'Siyah kıyafetli trio, çello, yan flüt ve kemanla davet bahçesinde', 1400, 1050),
+ ('img/duo-3.webp', 'Beyaz kıyafetli duo, keman ve çello ile kır düğününde', 1400, 788),
+ ('img/duo-4.webp', 'Keman ve çello ikilisi restoran terasında', 893, 1400),
+ ('img/duo-5.webp', 'Trio havuz başında bulutlu bir akşam davetinde', 802, 1400),
+ ('img/duo-6.webp', 'Beyaz kıyafetli trio çimenlerde açık hava etkinliğinde', 1320, 729)]}
+VID = {
+ 'zaffe': [('vid/zaffe-1.mp4', 'vid/zaffe-1.jpg', 'Işıklı davullarla zaffe ekibi merdivenlerden salona giriş yapıyor', 720, 1280)],
+ 'duo': [('vid/duo-1.mp4?v=2', 'vid/duo-1.jpg?v=2', 'Keman ve çello ikilisi kır düğününde canlı çalıyor', 1280, 720),
+         ('vid/duo-2.mp4?v=2', 'vid/duo-2.jpg?v=2', 'Yan flüt, çello ve keman üçlüsü havuz başında davette çalıyor', 720, 1280),
+         ('vid/duo-3.mp4?v=2', 'vid/duo-3.jpg?v=2', 'Beyaz kıyafetli üçlü kır davetinde güneşli bir öğleden sonra çalıyor', 1280, 720)],
+ 'dz': [('vid/dz-1.mp4?v=2', 'vid/dz-1.jpg?v=2', 'Davul zurna ekibi gelin almada gelin, damat ve misafirlerle oynuyor', 720, 720)],
+}
+GAL = [('zaffe', 'Zaffe Show', 'Işıklı davullarla gelin ve damat girişi.'),
+       ('duo', 'Duo / Trio Ekibi', 'Çello, keman ve yan flüt; bahçe davetleri, nikâh ve kokteyller.'),
+       ('dz', 'Davul Zurna', 'Gelin alma, karşılama ve oyun anlarında geleneksel davul zurna.')]
+
+NAV = [('', 'Ana sayfa'), ('hizmetler/', 'Hizmetler'), ('zaffe-show/', 'Zaffe Show'), ('galeri/', 'Galeri'),
+       ('nasil-calisiyoruz/', 'Nasıl çalışıyoruz'), ('sss/', 'SSS'), ('iletisim/', 'Teklif al')]
+
+# ---------------------------------------------------------------- parçalar
+WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>'
+SPRITE = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="gl" r=".5"><stop offset="0" stop-color="#ffcf4d" stop-opacity=".9"/><stop offset="1" stop-color="#ff2d55" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#3a0a14"/><stop offset=".5" stop-color="#8a1730"/><stop offset="1" stop-color="#3a0a14"/></linearGradient>
+  <g id="zd"><circle r="90" fill="url(#gl)"/><rect x="-46" y="-6" width="92" height="70" rx="8" fill="url(#sh)"/><ellipse cy="-6" rx="46" ry="14" fill="#ffe9a8"/><ellipse cy="-6" rx="46" ry="14" fill="none" stroke="#f0bd3c" stroke-width="4"/><ellipse cy="64" rx="46" ry="12" fill="#2a0710"/></g>
+</defs></svg>'''
+GLOW = '<svg class="glow" viewBox="0 0 480 300" {a}><use class="p" href="#zd" x="110" y="150"/><use class="p" href="#zd" x="240" y="120"/><use class="p" href="#zd" x="370" y="150"/><g fill="#ffcf4d"><circle cx="40" cy="40" r="3"/><circle cx="440" cy="60" r="2"/><circle cx="300" cy="30" r="2.5"/><circle cx="170" cy="50" r="2"/></g></svg>'
+RODS = ''.join(f'<use href="#rod" transform="rotate({i*30})"/>' for i in range(12))
+DRUM = f'''<svg class="drum" viewBox="0 0 400 400" role="img" aria-label="Bas davul ve bagetler">
+      <defs>
+        <radialGradient id="head" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eadfd6"/></radialGradient>
+        <linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#d9a21b"/><stop offset="1" stop-color="#8a5f08"/></linearGradient>
+        <g id="rod"><rect x="-7" y="-178" width="14" height="30" rx="4" fill="url(#br)"/></g>
+      </defs>
+      <ellipse cx="200" cy="378" rx="150" ry="14" fill="#000" opacity=".22"/>
+      <g class="sw">
+        <circle cx="200" cy="200" r="168" fill="#5c0716"/>
+        <circle cx="200" cy="200" r="160" fill="none" stroke="url(#br)" stroke-width="16"/>
+        <circle cx="200" cy="200" r="140" fill="url(#head)"/>
+        <circle cx="200" cy="200" r="140" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+        <g transform="translate(200 200)">{RODS}</g>
+        <circle cx="200" cy="200" r="82" fill="none" stroke="#a8102a" stroke-width="10"/>
+        <text x="200" y="192" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="46" fill="#a8102a">BANDO</text>
+        <text x="200" y="238" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="40" fill="#1b1214">SHOW</text>
+      </g>
+      <g stroke-linecap="round">
+        <line x1="40" y1="40" x2="190" y2="150" stroke="#f3e6d0" stroke-width="12"/><circle cx="190" cy="150" r="13" fill="#fff"/>
+        <line x1="370" y1="60" x2="250" y2="160" stroke="#f3e6d0" stroke-width="12"/><circle cx="250" cy="160" r="13" fill="#fff"/>
+      </g>
+      <g fill="#f0bd3c"><circle cx="350" cy="300" r="7"/><rect x="40" y="290" width="12" height="12" transform="rotate(30 46 296)"/><circle cx="70" cy="190" r="5"/><rect x="330" y="200" width="10" height="10" transform="rotate(15 335 205)"/></g>
+    </svg>'''
+
+
+def cities_ul(L, cls='cities'):
+    return f'<ul class="{cls}">' + ''.join(f'<li>{E(c)}</li>' for c in srt(L)) + '</ul>'
+
+def vids(key, R, style=''):
+    L = VID.get(key, [])
+    if not L: return ''
+    tot = sum(v[3] / v[4] for v in L)
+    out = ''.join(
+        f'<video controls playsinline preload="none" width="{w}" height="{h}" style="aspect-ratio:{w}/{h};--ar:{w/h:.3f}" '
+        f'poster="{R}{p}" aria-label="{E(a)}"><source src="{R}{s}" type="video/mp4"></video>' for s, p, a, w, h in L)
+    return f'<div class="vids" style="--sum:{tot:.3f};{style}">{out}</div>'
+
+def shots(key, R, cls='shots', style=''):
+    L = PH.get(key, [])
+    if not L: return ''
+    out = ''.join(f'<button type="button" data-k="{key}" aria-label="Büyüt: {E(a)}"><img src="{R}{p}" alt="{E(a)}" width="{w}" height="{h}" loading="lazy"></button>' for p, a, w, h in L)
+    return f'<div class="{cls}" style="{style}">{out}</div>'
+
+def btn_wa(text, msg=None, cls='btn wa'):
+    return f'<a class="{cls}" href="{E(wa(msg) if msg else wa())}">{E(text)}</a>'
+
+def ld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
+ORG = {
+ "@context": "https://schema.org", "@type": "EntertainmentBusiness", "@id": BASE + "#isletme",
+ "name": NAME, "url": BASE, "telephone": "+" + PHONE, "image": BASE + "img/og.jpg", "logo": BASE + "img/og.jpg",
+ "description": "Düğün, gelin alma, nişan, kına, sünnet, kurumsal ve açık hava etkinlikleri için canlı bando, interaktif orkestra, ışıklı zaffe davul şov, Duo / Trio, DJ, davul zurna, zeybek ve horon ekipleri.",
+ "sameAs": [IG],
+ "areaServed": [{"@type": "City", "name": c} for c in ALL_CITIES],
+ "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Hizmetler", "itemListElement": [
+   {"@type": "Offer", "itemOffered": {"@type": "Service", "name": s['n'], "description": s['s'],
+     "url": BASE + "hizmetler/#" + s['id'],
+     "areaServed": [{"@type": "City", "name": c} for c in srt(s['cities'])]}} for s in SVC]},
+}
+
+
+def page(path, title, desc, body, extra_head=''):
+    depth = path.count('/')
+    R = '../' * depth
+    url = BASE + path
+    nav = ''.join(f'<a href="{(R + p) or "./"}"' + (' aria-current="page"' if p == path else '') + f'>{E(t)}</a>' for p, t in NAV)
+    return f'''<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="{E(NAME)}">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#a8102a">
+<link rel="icon" href="{R}img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{R}assets/site.css">
+{extra_head}</head>
+<body>
+{SPRITE}
+<header>
+  <div class="top">
+    <a class="logo" href="{R or './'}">BANDO SHOW<small>& Zaffe Show</small></a>
+    <span class="sp"></span>
+    <a class="ico" href="{IG}" aria-label="Instagram @bandoshow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+    <a class="ico" style="background:#1f9d55" href="{E(wa())}" aria-label="WhatsApp">{WA_ICON}</a>
+  </div>
+  <nav aria-label="Sayfalar">{nav}</nav>
+</header>
+<main>
+{body(R)}
+</main>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf"><img alt=""><button class="x" aria-label="Kapat">✕</button><button class="pv" aria-label="Önceki">‹</button><button class="nx" aria-label="Sonraki">›</button></div>
+<footer class="band"><div class="wrap">
+  <div><div class="logo" style="font-size:28px">BANDO SHOW <span style="color:var(--brass)">&</span> ZAFFE SHOW</div>
+  <p>{PHONE_TXT} · @bandoshow</p>
+  <p class="fcity">{E(', '.join(ALL_CITIES))}</p></div>
+  {btn_wa("WhatsApp'tan yazın", cls='btn brass')}
+</div></footer>
+<script src="{R}assets/site.js"></script>
+</body>
+</html>
+'''
+
+
+def ph_band(h1, p):
+    return f'<div class="band ph"><div class="wrap"><h1>{h1}</h1><p>{p}</p></div></div>'
+
+def steps_li():
+    return ''.join(f'<li><b>{E(a)}</b><span>{E(b)}</span></li>' for a, b in STEPS)
+
+# ---------------------------------------------------------------- sayfalar
+def home(R):
+    mini = ''.join(f'<a class="card" href="{R}hizmetler/#{s["id"]}"><h3>{E(s["n"])}</h3><p>{E(s["s"])}</p>'
+                   + (f'<span class="t">{E(s["d"])}</span>' if s['d'] else '') + '</a>' for s in SVC)
+    citycards = ''.join(f'<div class="card"><h3>{E(c)}</h3><p>{E(", ".join(s["n"] for s in BY_CITY[c]))}</p></div>' for c in ALL_CITIES)
+    return f'''<section>
+  <div class="band hero"><div class="wrap">
+    <div>
+      <h1>Kapıda bando, salonda orkestra, girişte zaffe</h1>
+      <p>Gelin almadan düğün girişine, nişandan kurumsal davete kadar etkinliğinize canlı müzik ve gösteri getiriyoruz. Saksafon, trompet, davul ve trampetle; isterseniz solistli orkestra ve ışıklı davullarla. İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde.</p>
+      <div class="cta">{btn_wa("WhatsApp'tan yazın")}<a class="btn ghost" href="{R}iletisim/">Teklif formu</a></div>
+      <ul class="types">{''.join(f'<li>{E(t)}</li>' for t in TYPES)}</ul>
+    </div>
+    {DRUM}
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="head"><div><h2>Ne yapıyoruz</h2><p>Her hizmetin ekibini, repertuvarını, süresini ve şehirlerini Hizmetler sayfasında bulabilirsiniz.</p></div><a class="btn ghost" href="{R}hizmetler/">Tüm hizmetler</a></div>
+    <div class="grid">{mini}</div>
+  </div></div>
+
+  <div class="band" style="padding-top:0"><div class="wrap">
+    <div class="head"><div><h2>Sahneden kareler</h2><p>Duo / Trio ekibimiz davetlerde.</p></div><a class="btn ghost" href="{R}galeri/">Galeri</a></div>
+    {shots('duo', R)}
+  </div></div>
+
+  <div class="band nightband"><div class="wrap">
+    {GLOW.format(a='role="img" aria-label="Işıklı zaffe davulları"')}
+    <div>
+      <h2>Zaffe Show</h2>
+      <p>Işıklı davullarla ritim, ışık ve hareketin birleştiği görsel bir giriş. Gelin ve damadın salona girdiği an için hazırlanır; darbukalı seçenekte ritme ek bir renk katılır.</p>
+      <a class="btn brass" href="{R}zaffe-show/">Zaffe Show'u inceleyin</a>
+    </div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="head"><div><h2>Hizmet verdiğimiz şehirler</h2><p>Her şehirde verdiğimiz hizmetler. Şehrinizi göremiyorsanız WhatsApp'tan sorabilirsiniz.</p></div><a class="btn ghost" href="{R}hizmetler/#sehirler">Ayrıntılar</a></div>
+    <div class="grid">{citycards}</div>
+  </div></div>
+
+  <div class="band" style="background:var(--soft)"><div class="wrap">
+    <div class="head"><h2>Rezervasyon dört adımda</h2><a class="btn ghost" href="{R}nasil-calisiyoruz/">Ayrıntılar</a></div>
+    <ol class="steps">{steps_li()}</ol>
+  </div></div>
+</section>'''
+
+
+def services(R):
+    arts = []
+    for s in SVC:
+        dl = ''.join(f'<dt>{E(a)}</dt><dd>{E(b)}</dd>' for a, b in s['rows'])
+        if s.get('flow'):
+            dl += '<dt>Program akışı</dt><dd><ul>' + ''.join(f'<li>{E(x)}</li>' for x in s['flow']) + '</ul></dd>'
+        dl += f'<dt>Şehirler</dt><dd>{cities_ul(s["cities"])}</dd>'
+        media = ''
+        if s.get('ph'):
+            media = vids(s['ph'], R, 'margin:14px 0 0') + shots(s['ph'], R, style='margin-top:10px')
+        arts.append(f'''<article class="s" id="{s['id']}"><div><h2 class="h3">{E(s['n'])}</h2>{f'<span class="dur">{E(s["d"])}</span>' if s['d'] else ''}</div><div><dl>{dl}</dl>{f'<p style="margin:12px 0 0">{E(s["note"])}</p>' if s.get('note') else ''}{media}<a class="ask" href="{E(wa('Merhaba, ' + s['n'] + ' için teklif almak istiyorum.'))}">{E(s['n'])} için teklif isteyin →</a></div></article>''')
+    citylist = ''.join(f'<div class="card"><h3>{E(c)}</h3><ul class="clist">' + ''.join(f'<li><a href="#{s["id"]}">{E(s["n"])}</a></li>' for s in BY_CITY[c]) + '</ul></div>' for c in ALL_CITIES)
+    return f'''<section>
+  {ph_band('Hizmetler', 'Gelin alma bandosu, düğün bandosu, interaktif orkestra, zaffe davul şov ve daha fazlası. Etkinliğinize göre birkaç hizmeti aynı teklifte birleştirebiliriz.')}
+  <div class="band"><div class="wrap svc">{''.join(arts)}</div></div>
+  <div class="band" id="sehirler" style="background:var(--soft)"><div class="wrap">
+    <h2>Şehirlere göre hizmetler</h2>
+    <p style="color:var(--mut)">Etkinliğinizin yapılacağı şehirde verdiğimiz hizmetler.</p>
+    <div class="grid">{citylist}</div>
+  </div></div>
+</section>'''
+
+
+def zaffe(R):
+    return f'''<section>
+  <div class="band nightband"><div class="wrap">
+    <div>
+      <h1>Zaffe Show</h1>
+      <p style="font-size:18px">Işıklı davullarla ritim, ışık ve hareketin birleştiği görsel zaffe şovu. Gelin ve damadın girişinde özel bir karşılama sunar.</p>
+      <div class="cta">{btn_wa('Zaffe için yazın', 'Merhaba, Zaffe Show için teklif almak istiyorum.')}</div>
+    </div>
+    {GLOW.format(a='aria-hidden="true"')}
+  </div></div>
+  <div class="band" style="padding-bottom:0"><div class="wrap">
+    <h2>Sahneden</h2>
+    {vids('zaffe', R)}
+  </div></div>
+  <div class="band"><div class="wrap grid">
+    <div class="card"><h3>Ne oluyor?</h3><p>Salonun ışıkları kısılır, ışıklı davullar ritmi başlatır ve çift bu ritimle karşılanır. Ritim, ışık ve hareket tek bir giriş anında birleşir.</p></div>
+    <div class="card"><h3>Süre</h3><p>Zaffe gösterisi 30 dakikadır. Giriş anına ve program akışına göre planlanır.</p></div>
+    <div class="card"><h3>Darbukalı seçenek</h3><p>Darbuka eklenen seçenekte ritme ek bir renk katılır.</p></div>
+    <div class="card"><h3>Hangi etkinlikler?</h3><p>Düğün, nişan, kına ve gelin damat girişi olan her davet. Bando ya da orkestra ile aynı gece birleştirilebilir.</p></div>
+    <div class="card"><h3>Hangi şehirler?</h3><p>Zaffe davul şov ekibimiz şu illerde hizmet verir:</p>{cities_ul(ZAFFE)}</div>
+  </div></div>
+</section>'''
+
+
+def gallery(R):
+    parts = ''.join(f'<h2 style="margin-top:8px">{E(t)}</h2><p style="color:var(--mut)">{E(d)}</p>{vids(k, R, "margin:0 0 14px")}{shots(k, R, cls="gal")}' for k, t, d in GAL)
+    return f'''<section>
+  {ph_band('Galeri', "Etkinliklerden fotoğraf ve videolar. Daha fazlası Instagram'da: @bandoshow")}
+  <div class="band"><div class="wrap">
+    {parts}
+    <a class="btn ghost" href="{IG}" style="margin-top:12px">Daha fazlası Instagram'da</a>
+  </div></div>
+</section>'''
+
+
+def how(R):
+    flow = ''.join(f'<li><span class="n">{i+1}</span><div><h2 class="h3">{E(a)}</h2><p>{E(b)}</p></div></li>' for i, (a, b) in enumerate(STEPS))
+    return f'''<section>
+  {ph_band('Nasıl çalışıyoruz', 'Teklif almak birkaç mesaj sürer.')}
+  <div class="band"><div class="wrap"><ol class="flow">{flow}</ol>
+    <div class="cta">{btn_wa("WhatsApp'tan başlayın")}<a class="btn ghost" href="{R}iletisim/">Teklif formu</a></div>
+  </div></div>
+</section>'''
+
+
+def faq(R):
+    items = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in FAQ)
+    return f'''<section>
+  {ph_band('Sık sorulan sorular', "Burada yanıtını bulamadığınız soruyu WhatsApp'tan sorabilirsiniz.")}
+  <div class="band"><div class="wrap faq" style="max-width:820px">{items}</div></div>
+</section>'''
+
+
+def contact(R):
+    opts = '<option value="">Seçin</option>' + ''.join(f'<option>{E(t)}</option>' for t in TYPES)
+    copts = '<option value="">Seçin</option>' + ''.join(f'<option>{E(c)}</option>' for c in ALL_CITIES) + '<option>Diğer</option>'
+    chips = ''.join(f'<label><input type="checkbox" value="{E(s["n"])}">{E(s["n"])}</label>' for s in SVC)
+    return f'''<section>
+  {ph_band('Teklif alın', "Formu doldurun, mesajınız WhatsApp'ta hazır açılsın. Göndermeden önce düzenleyebilirsiniz.")}
+  <div class="band"><div class="wrap">
+    <form class="form" id="f" novalidate>
+      <label>Adınız<input id="ad" autocomplete="name"></label>
+      <div class="two">
+        <label>Etkinlik türü<select id="tur">{opts}</select></label>
+        <label>Tarih<input id="tarih" type="date"></label>
+      </div>
+      <div class="two">
+        <label>Şehir<select id="sehir">{copts}</select></label>
+        <label>Mekan / ilçe<input id="yer" placeholder="Örn. salon adı, ilçe"></label>
+      </div>
+      <fieldset class="chips" id="hz"><legend>İstediğiniz hizmetler</legend>{chips}</fieldset>
+      <label>Not<textarea id="not" rows="3" placeholder="Saat, misafir sayısı, özel istek…"></textarea></label>
+      <div class="prev" id="prev" aria-live="polite"></div>
+      <div class="cta" style="margin-top:0"><a class="btn wa" id="send" href="{E(wa())}">WhatsApp'ta aç</a><button class="btn ghost" type="button" id="copy">Mesajı kopyala</button></div>
+    </form>
+    <div class="contact">
+      <div>WhatsApp ve telefon: <b><a href="tel:+{PHONE}">{PHONE_TXT}</a></b></div>
+      <div>Instagram: <b><a href="{IG}">@bandoshow</a></b></div>
+    </div>
+  </div></div>
+</section>'''
+
+
+def notfound(R):
+    return f'''<section>{ph_band('Sayfa bulunamadı', 'Aradığınız sayfa taşınmış ya da kaldırılmış olabilir.')}
+  <div class="band"><div class="wrap cta"><a class="btn ghost" href="{BASE}">Ana sayfaya dönün</a>{btn_wa("WhatsApp'tan yazın")}</div></div></section>'''
+
+
+PAGES = [
+ ('', 'Bando Show & Zaffe Show | Gelin Alma ve Düğün Bandosu, Zaffe Şov',
+  "Gelin alma bandosu, düğün bandosu, interaktif orkestra ve ışıklı zaffe davul şov. İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde. WhatsApp: 0551 881 11 50",
+  home, ld(ORG)),
+ ('hizmetler/', 'Hizmetler | Gelin Alma Bandosu, Düğün Bandosu, Orkestra | Bando Show',
+  'Gelin alma bandosu, düğün bandosu, kurumsal bando ekibi, interaktif orkestra, zaffe davul şov, Duo / Trio, DJ, davul zurna, zeybek ve horon. Şehirlere göre hizmetler.',
+  services, ''),
+ ('zaffe-show/', 'Zaffe Show | Işıklı Davul Şov ile Gelin Damat Girişi | Bando Show',
+  'Işıklı davullarla 30 dakikalık zaffe davul şov. İstanbul, Ankara, İzmir, Bursa, Kocaeli, Sakarya, Tekirdağ ve Yalova\'da gelin damat girişi.',
+  zaffe, ''),
+ ('galeri/', 'Galeri | Zaffe, Duo / Trio ve Davul Zurna Videoları | Bando Show',
+  'Bando Show ekiplerinin düğün, nişan ve davetlerden fotoğraf ve videoları: zaffe davul şov, Duo / Trio ekibi ve gelin almada davul zurna.',
+  gallery, ''),
+ ('nasil-calisiyoruz/', 'Nasıl Çalışıyoruz | Teklif, Kapora, Rezervasyon | Bando Show',
+  'Teklif almadan etkinlik gününe kadar süreç: bilgi, teklif, kapora ile rezervasyon ve etkinlik günü.',
+  how, ''),
+ ('sss/', 'Sık Sorulan Sorular | Şehirler, Kapora, Süreler | Bando Show',
+  'Hizmet verdiğimiz şehirler, fiyat, kapora, ses ve ışık, gösteri süreleri ve etkinlik türleri hakkında sık sorulan sorular.',
+  faq, ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+      {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]})),
+ ('iletisim/', 'Teklif Al ve İletişim | Bando Show & Zaffe Show',
+  'Tarih, şehir ve etkinlik türünü yazın; WhatsApp üzerinden teklifinizi hazırlayalım. Telefon: 0551 881 11 50.',
+  contact, ''),
+]
+
+
+def main():
+    root = os.path.dirname(os.path.abspath(__file__))
+    for path, title, desc, body, extra in PAGES:
+        out = os.path.join(root, path, 'index.html')
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, 'w', encoding='utf-8').write(page(path, title, desc, body, extra))
+    # 404: GitHub Pages bunu her derinlikte gösterir, bu yüzden mutlak adresler kullanılır
+    nf = page('', 'Sayfa bulunamadı | Bando Show', 'Aradığınız sayfa bulunamadı.', notfound)
+    nf = nf.replace('href="assets/', f'href="{BASE}assets/').replace('src="assets/', f'src="{BASE}assets/') \
+           .replace('href="img/', f'href="{BASE}img/').replace('href="./"', f'href="{BASE}"')
+    for p, _ in NAV[1:]:
+        nf = nf.replace(f'href="{p}"', f'href="{BASE}{p}"')
+    nf = nf.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="x-canonical"')
+    open(os.path.join(root, '404.html'), 'w', encoding='utf-8').write(nf)
+    urls = ''.join(f'  <url><loc>{BASE}{p}</loc></url>\n' for p, *_ in PAGES)
+    open(os.path.join(root, 'sitemap.xml'), 'w', encoding='utf-8').write(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    open(os.path.join(root, 'robots.txt'), 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n')
+    print('Üretilen sayfalar:', ', '.join('/' + p for p, *_ in PAGES))
+
+
+if __name__ == '__main__':
+    main()
