@@ -649,7 +649,7 @@ def about(R):
     <ul class="stats"><li><b>2018</b><span>yılından beri sahnedeyiz</span></li><li><b>{len(ALL_CITIES)}</b><span>şehirde hizmet veriyoruz</span></li><li><b>{len(SVC)}</b><span>farklı hizmet sunuyoruz</span></li></ul>
     <div class="sv" style="margin-top:clamp(28px,4vw,48px)"><article class="svtext">
       <h2>Biz kimiz?</h2>
-      <p>Bando Show &amp; Zaffe Show, 2018 yılında gelin alma bandosu ve düğün bandosuyla yola çıktı. Yıllar içinde ailelerimizden ve misafirlerimizden gelen istekleri dinleyerek ekibimizi büyüttük; bugün ışıklı davullarla zaffe davul şovdan solistli interaktif orkestraya, çello, keman ve yan flütlü Duo / Trio ekibinden DJ, davul zurna, zeybek ve horon ekiplerine kadar geniş bir yelpazede hizmet veriyoruz.</p>
+      <p>Bando Show &amp; Zaffe Show, 2018'den bu yana düğün, nişan, kına, sünnet ve kurumsal etkinliklerde canlı müzik ve gösteri hizmeti veriyor. Yıllar içinde ailelerimizden ve misafirlerimizden gelen istekleri dinleyerek ekibimizi ve hizmetlerimizi geliştirdik; bugün ışıklı davullarla zaffe davul şovdan solistli interaktif orkestraya, çello, keman ve yan flütlü Duo / Trio ekibinden DJ, davul zurna, zeybek ve horon ekiplerine kadar geniş bir yelpazede hizmet veriyoruz.</p>
       <p>Amacımız hep aynı: Kapıda karşılamadan salona girişe, ilk danstan son halaya kadar etkinliğinizin her anını canlı müzikle daha coşkulu ve unutulmaz kılmak.</p>
       <h2>Nelere önem veriyoruz?</h2>
       <p><b>Sizi dinlemek.</b> Her etkinlik farklı. Program akışını, süreyi ve şarkı isteklerinizi sizinle birlikte planlıyor, repertuvarımızı davetinize göre şekillendiriyoruz.</p>
