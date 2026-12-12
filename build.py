@@ -48,6 +48,8 @@ KADRO = {
  'zaffe-davul-sov': ([x for n in (4, 5, 6) for x in (f'{n} Işıklı Davul', f'{n} Işıklı Davul + 1 Darbuka')], [30]),
  'duo-trio': (['Duo (Çello & Keman)', 'Duo (Çello & Yan Flüt)', 'Trio (Çello & Keman & Yan Flüt)'], [60, 120, 180]),
  'dj': (['DJ', 'DJ + Saksafon', 'DJ + Perküsyon'], [60, 120, 180, 240]),
+ 'saksafon-performansi': (['Saksafon'], [60, 120, 180, 240]),
+ 'perkusyon-performansi': (['Perküsyon'], [60, 120, 180, 240]),
  'davul-zurna': (['Davul Zurna ekibi'], [30, 60, 120]),
  'zeybek': (['Zeybek ekibi'], [15]),
  'horon': (['Horon ekibi'], [30]),
@@ -59,6 +61,21 @@ def sure_lab(sid, m):
         if m == 180: return 'Düğün boyu (45 dk × 3 set)'
     if m < 60: return f'{m} dakika'
     return f'{m // 60} saat' if m % 60 == 0 else f'{m / 60:.1f} saat'.replace('.', ',')
+
+ILCE = {
+ 'İstanbul': 'Adalar Arnavutköy Ataşehir Avcılar Bağcılar Bahçelievler Bakırköy Başakşehir Bayrampaşa Beşiktaş Beykoz Beylikdüzü Beyoğlu Büyükçekmece Çatalca Çekmeköy Esenler Esenyurt Eyüpsultan Fatih Gaziosmanpaşa Güngören Kadıköy Kağıthane Kartal Küçükçekmece Maltepe Pendik Sancaktepe Sarıyer Silivri Sultanbeyli Sultangazi Şile Şişli Tuzla Ümraniye Üsküdar Zeytinburnu',
+ 'Ankara': 'Akyurt Altındağ Ayaş Bala Beypazarı Çamlıdere Çankaya Çubuk Elmadağ Etimesgut Evren Gölbaşı Güdül Haymana Kahramankazan Kalecik Keçiören Kızılcahamam Mamak Nallıhan Polatlı Pursaklar Sincan Şereflikoçhisar Yenimahalle',
+ 'İzmir': 'Aliağa Balçova Bayındır Bayraklı Bergama Beydağ Bornova Buca Çeşme Çiğli Dikili Foça Gaziemir Güzelbahçe Karabağlar Karaburun Karşıyaka Kemalpaşa Kınık Kiraz Konak Menderes Menemen Narlıdere Ödemiş Seferihisar Selçuk Tire Torbalı Urla',
+ 'Bursa': 'Büyükorhan Gemlik Gürsu Harmancık İnegöl İznik Karacabey Keles Kestel Mudanya Mustafakemalpaşa Nilüfer Orhaneli Orhangazi Osmangazi Yenişehir Yıldırım',
+ 'Kocaeli': 'Başiskele Çayırova Darıca Derince Dilovası Gebze Gölcük İzmit Kandıra Karamürsel Kartepe Körfez',
+ 'Tekirdağ': 'Çerkezköy Çorlu Ergene Hayrabolu Kapaklı Malkara Marmaraereğlisi Muratlı Saray Süleymanpaşa Şarköy',
+ 'Manisa': 'Ahmetli Akhisar Alaşehir Demirci Gölmarmara Gördes Kırkağaç Köprübaşı Kula Salihli Sarıgöl Saruhanlı Selendi Soma Şehzadeler Turgutlu Yunusemre',
+ 'Sakarya': 'Adapazarı Akyazı Arifiye Erenler Ferizli Geyve Hendek Karapürçek Karasu Kaynarca Kocaali Pamukova Sapanca Serdivan Söğütlü Taraklı',
+ 'Yalova': 'Altınova Armutlu Çınarcık Çiftlikköy Merkez Termal',
+}
+_TR = 'abcçdefgğhıijklmnoöprsştuüvyz'
+_trk = lambda w: [_TR.find(ch) for ch in w.replace('I', 'ı').replace('İ', 'i').lower()]
+ILCE = {k: sorted(v.split(), key=_trk) for k, v in ILCE.items()}
 
 TYPES = ['Düğün', 'Gelin alma', 'Nişan / kına', 'Sünnet', 'Doğum günü', 'Kurumsal', 'Okul / mezuniyet', 'Festival / açık hava', 'Özel parti']
 
@@ -75,7 +92,7 @@ SVC = [
   rows=[('Repertuvar', 'Sevilen Türkçe şarkılar, oyun havaları, Ankara ve Roman havaları, halaylar ve latin ezgileri.'),
         ('Ekip', 'Saksafon, trompet, davul ve trampet gibi canlı enstrümanlarla düğün girişi, karşılama ve eğlence akışına eşlik eden bando ekibi.')],
   note='Salon girişi, çift karşılaması ve misafirlerle birlikte yapılan oyun anlarında canlı ve yüksek enerjili bir sunum sağlar.'),
- dict(id='bando-ekibi', n='Bando Ekibi', d='1 saat', cities=BANDO,
+ dict(id='bando-ekibi', n='Kurumsal Etkinlikler İçin Bando Ekibi', d='1 saat', cities=BANDO,
   s='Kurumsal etkinlik, karşılama ve açık hava için hareketli, gezici bando.',
   rows=[('Repertuvar', 'Sevilen Türkçe şarkılar, oyun havaları, Ankara ve Roman havaları, halaylar ve latin ezgileri.'),
         ('Ekip', 'Saksafon, trompet, davul ve trampet gibi canlı enstrümanlarla, hareketli ve gezici sunuma uygun bando ekibi.')],
@@ -98,13 +115,19 @@ SVC = [
   s='DJ, DJ + saksafon ve DJ + perküsyon seçenekleriyle dansı canlı tutan performans.',
   rows=[('Hizmet', 'Etkinliğin akışına göre hazırlanan, dans ve eğlenceyi canlı tutan profesyonel DJ performansı.'),
         ('Seçenek', 'DJ, DJ + saksafon veya DJ + perküsyon. Eşlikli seçeneklerle sahne enerjisi artırılır.')]),
+ dict(id='saksafon-performansi', n="Saksafon Performansı (DJ'inize eşlik olarak)", d='', cities=IST,
+  s="Kendi DJ'inizin müziğine canlı saksafonla eşlik.",
+  rows=[('Hizmet', "Etkinliğinizdeki DJ'in çaldığı müziğe canlı saksafonla eşlik eden performans; dans anlarının enerjisini yükseltir.")]),
+ dict(id='perkusyon-performansi', n="Perküsyon Performansı (DJ'inize eşlik olarak)", d='', cities=IST,
+  s="Kendi DJ'inizin müziğine canlı perküsyonla eşlik.",
+  rows=[('Hizmet', "Etkinliğinizdeki DJ'in çaldığı müziğe canlı perküsyonla eşlik eden ritim performansı; dans pistini hareketlendirir.")]),
  dict(id='davul-zurna', n='Davul Zurna', d='', ph='dz', cities=IST,
   s='Geleneksel karşılama, yürüyüş ve oyun anları.',
   rows=[('Ekip', 'Geleneksel davul ve zurna ile karşılama, yürüyüş ve oyun anlarına eşlik eden canlı sunum.')]),
- dict(id='zeybek', n='Zeybek', d='', cities=IST,
+ dict(id='zeybek', n='Zeybek Ekibi', d='', cities=IST,
   s='Yöresel ve görsel sahne gösterisi.',
   rows=[('Gösteri', 'Zeybek ekibi, etkinliğe yöresel ve görsel bir sahne sunumu getirir.')]),
- dict(id='horon', n='Horon', d='', cities=IST,
+ dict(id='horon', n='Horon Ekibi', d='', cities=IST,
   s='Hareketli, katılımı yüksek halk oyunu gösterisi.',
   rows=[('Gösteri', 'Horon ekibi, hareketli ve katılımı yüksek bir halk oyunu gösterisiyle etkinliğe enerji katar.')]),
 ]
@@ -415,7 +438,9 @@ def faq(R):
 
 
 def contact(R):
-    opts = '<option value="">Seçin</option>' + ''.join(f'<option>{E(t)}</option>' for t in TYPES)
+    opts = '<option value="">Seçin</option>' + ''.join(f'<option>{E(t)}</option>' for t in TYPES) + '<option value="__x">Diğer (kendiniz yazın)</option>'
+    assert set(ALL_CITIES) <= set(ILCE), set(ALL_CITIES) - set(ILCE)
+    ilce_json = json.dumps({c: ILCE[c] for c in ALL_CITIES}, ensure_ascii=False)
     copts = '<option value="">Seçin</option>' + ''.join(f'<option>{E(c)}</option>' for c in ALL_CITIES) + '<option>Diğer</option>'
     picks = []
     for s in SVC:
@@ -435,14 +460,20 @@ def contact(R):
         <label>Telefon (WhatsApp) *<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required></label>
       </div>
       <div class="two">
-        <label>Etkinlik türü *<select id="tur" required>{opts}</select></label>
-        <label>Tarih *<input id="tarih" type="date" required></label>
+        <div class="fld"><label>Etkinlik türü *<select id="tur" required>{opts}</select></label>
+          <label id="turxw" hidden>Etkinlik türünüz *<input id="turx" maxlength="80" placeholder="Örn. açılış, yıl dönümü"></label>
+          <small class="req" data-for="tur" hidden>Etkinlik türünü seçmeden teklif oluşturulamaz.</small></div>
+        <div class="fld"><label>Tarih *<input id="tarih" type="date" required></label>
+          <small class="req" data-for="tarih" hidden>Tarih seçmeden teklif oluşturulamaz.</small></div>
       </div>
       <div class="two">
-        <label>Şehir *<select id="sehir" required>{copts}</select></label>
-        <label>Başlangıç saati<input id="saat" type="time"></label>
+        <div class="fld"><label>Şehir *<select id="sehir" required>{copts}</select></label>
+          <small class="req" data-for="sehir" hidden>Şehir seçmeden teklif oluşturulamaz.</small></div>
+        <div class="fld"><label id="ilcew">İlçe *<select id="ilce" required data-ilce="{E(ilce_json)}"><option value="">Önce şehri seçin</option></select></label>
+          <label id="ilcexw" hidden>Şehir ve ilçe *<input id="ilcex" maxlength="80" placeholder="Örn. Eskişehir, Odunpazarı"></label>
+          <small class="req" data-for="ilce" hidden>İlçe seçmeden teklif oluşturulamaz.</small></div>
       </div>
-      <label>Mekan / ilçe<input id="yer" placeholder="Örn. salon adı, ilçe"></label>
+      <label>Başlangıç saati (isteğe bağlı)<input id="saat" type="time"></label>
       <fieldset class="picks" id="hz"><legend>İstediğiniz hizmetler *</legend>
       {''.join(picks)}
       </fieldset>

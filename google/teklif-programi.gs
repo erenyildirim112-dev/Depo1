@@ -17,10 +17,19 @@ const SEHIRLER = ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Kocaeli', 'Sakarya'
 
 // Sitedeki hizmet kimlikleri ve adları (build.py ile aynı)
 const HIZMET = {
-  'gelin-alma-bandosu': 'Gelin Alma Bandosu', 'dugun-bandosu': 'Düğün Bandosu', 'bando-ekibi': 'Bando Ekibi',
+  'gelin-alma-bandosu': 'Gelin Alma Bandosu', 'dugun-bandosu': 'Düğün Bandosu',
+  'bando-ekibi': 'Kurumsal Etkinlikler İçin Bando Ekibi',
   'interaktif-orkestra': 'İnteraktif Orkestra', 'zaffe-davul-sov': 'Zaffe Davul Şov', 'duo-trio': 'Duo / Trio Ekibi',
-  'dj': 'DJ', 'davul-zurna': 'Davul Zurna', 'zeybek': 'Zeybek', 'horon': 'Horon'
+  'dj': 'DJ', 'saksafon-performansi': "Saksafon Performansı (DJ'inize eşlik olarak)",
+  'perkusyon-performansi': "Perküsyon Performansı (DJ'inize eşlik olarak)",
+  'davul-zurna': 'Davul Zurna', 'zeybek': 'Zeybek Ekibi', 'horon': 'Horon Ekibi'
 };
+// Fiyatlar sayfasında hizmetin eski adı kaldıysa o da tanınır
+const ESKI_AD = { 'bando-ekibi': 'Bando Ekibi', 'zeybek': 'Zeybek', 'horon': 'Horon' };
+// Yeni eklenen hizmetlerin Fiyatlar sayfasındaki satırları: [hizmet, kadro, dk, süre adı]
+const YENI_SATIRLAR = ['saksafon-performansi', 'perkusyon-performansi'].reduce((a, id) =>
+  a.concat([[60, '1 saat'], [120, '2 saat'], [180, '3 saat'], [240, '4 saat']]
+    .map(x => [id, id === 'saksafon-performansi' ? 'Saksafon' : 'Perküsyon', x[0], x[1]])), []);
 
 const ACIKLAMA = {
   'gelin-alma-bandosu': 'Repertuvar: Sevilen Türkçe şarkılar, oyun havaları, Ankara ve Roman havaları, halaylar, latin ezgileri.\n\nProgram akışı:\n• Gelin evi önünde damat bey karşılanır, damat tarafı ile eğlence yapılır.\n• Damat bey gelin evine müziklerle uğurlanır ve çift birlikte çıkışta müziklerle karşılanır.\n• Hep birlikte kapı önünde eğlence yapılır, ardından müziklerle uğurlanır.',
@@ -31,6 +40,8 @@ const ACIKLAMA = {
   'duo-trio': 'Çello, keman ve yan flüt ile sunulan zarif canlı müzik. Nikâh, nişan, kokteyl ve kurumsal davet gibi sakin ve şık ortamlara uygundur.',
   'dj': 'Etkinliğin akışına göre hazırlanan, dans ve eğlenceyi canlı tutan profesyonel DJ performansı. Saksafon veya perküsyon eşlikli seçeneklerle sahne enerjisi artırılır.',
   'davul-zurna': 'Geleneksel davul ve zurna ile karşılama, yürüyüş ve oyun anlarına eşlik eden canlı sunum.',
+  'saksafon-performansi': "Etkinliğinizdeki DJ'in çaldığı müziğe canlı saksafonla eşlik eden performans; dans anlarının enerjisini yükseltir.",
+  'perkusyon-performansi': "Etkinliğinizdeki DJ'in çaldığı müziğe canlı perküsyonla eşlik eden ritim performansı; dans pistini hareketlendirir.",
   'zeybek': 'Zeybek ekibi, etkinliğe yöresel ve görsel bir sahne sunumu getirir.',
   'horon': 'Horon ekibi, hareketli ve katılımı yüksek bir halk oyunu gösterisiyle etkinliğe enerji katar.'
 };
@@ -123,6 +134,28 @@ function fiyatlariYenidenYukle() {
   fiyatlariYukle_(tablo_().getSheetByName(S_FIYAT), FIYAT_VERISI);
 }
 
+/**
+ * Fiyatlar sayfasını yeni hizmet adlarına göre günceller (fiyatlar silinmez):
+ * eski adları yenileriyle değiştirir, yeni hizmetlerin satırlarını boş fiyatla ekler.
+ */
+function fiyatTablosunuGuncelle() {
+  const sh = tablo_().getSheetByName(S_FIYAT);
+  const v = sh.getDataRange().getValues();
+  let degisen = 0;
+  for (let i = 1; i < v.length; i++) {
+    for (const id in ESKI_AD) if (String(v[i][0]).trim() === ESKI_AD[id]) { sh.getRange(i + 1, 1).setValue(HIZMET[id]); degisen++; }
+  }
+  const var_ = v.slice(1).map(r => String(r[0]).trim() + '|' + String(r[1]).trim() + '|' + r[2]);
+  const ekle = YENI_SATIRLAR.filter(r => var_.indexOf(HIZMET[r[0]] + '|' + r[1] + '|' + r[2]) < 0)
+    .map(r => [HIZMET[r[0]], r[1], r[2], r[3]].concat(new Array(sh.getLastColumn() - 4).fill('')));
+  if (ekle.length) {
+    const bas = sh.getLastRow() + 1;
+    sh.getRange(bas, 1, ekle.length, ekle[0].length).setValues(ekle);
+    sh.getRange(bas, 5, ekle.length, sh.getLastColumn() - 4).setNumberFormat('#,##0" ₺"');
+  }
+  console.log('Fiyatlar güncellendi: ' + degisen + ' ad değişti, ' + ekle.length + ' yeni satır eklendi.');
+}
+
 // --------------------------------------------------------------------- web uygulaması
 function yerMetni_(d) {
   const y = String(d.yer || '').trim(), c = String(d.sehir || '').trim();
@@ -201,7 +234,9 @@ function dogrula_(d) {
   if (['eposta', 'whatsapp'].indexOf(d.kanal) < 0) return 'Gönderim kanalı seçilmemiş.';
   if (d.kanal === 'eposta' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.eposta)) return 'E-posta adresi geçersiz.';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.tarih)) return 'Tarih eksik.';
+  if (!d.tur) return 'Etkinlik türü eksik.';
   if (!d.sehir) return 'Şehir eksik.';
+  if (!d.yer) return 'İlçe seçilmeden teklif oluşturulamaz.';
   if (!Array.isArray(d.hizmetler) || !d.hizmetler.length || d.hizmetler.length > 12) return 'Hizmet seçilmemiş.';
   d.hizmetler = d.hizmetler.map(x => ({ id: s(x.id), kadro: s(x.kadro).slice(0, 150), sure: Math.round(+x.sure) || 0 }))
     .filter(x => HIZMET[x.id]);
@@ -241,7 +276,8 @@ function hesapla_(d, ayar) {
   const satirlar = [], eksik = [];
   d.hizmetler.forEach(x => {
     const ad = HIZMET[x.id];
-    const r = v.find(r => String(r[0]).trim() === ad && String(r[1]).trim() === x.kadro && +r[2] === x.sure);
+    const adlar = [ad, ESKI_AD[x.id]];
+    const r = v.find(r => adlar.indexOf(String(r[0]).trim()) >= 0 && String(r[1]).trim() === x.kadro && +r[2] === x.sure);
     const fiyat = r && col >= 0 ? +r[col] : 0;
     const sureAd = r ? String(r[3]) : (x.sure + ' dakika');
     if (fiyat > 0) satirlar.push({ id: x.id, ad: ad, kadro: x.kadro, sureAd: sureAd, fiyat: fiyat });

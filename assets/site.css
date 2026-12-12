@@ -122,3 +122,6 @@ footer a{color:#fff}footer p{margin:0;opacity:.9}
 .fine{font-size:14px;color:var(--mut);margin:0}
 .done{max-width:640px;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:22px}.done h2 small{font:600 16px "Instrument Sans",sans-serif;color:var(--mut)}
 button:disabled{opacity:.6;cursor:wait}
+.fld{display:grid;gap:8px;align-content:start}
+.req{color:light-dark(#c0001b,#ff6b7d);font-weight:700;font-size:14px}
+.form .bad{border-color:light-dark(#c0001b,#ff6b7d);box-shadow:0 0 0 2px light-dark(#c0001b33,#ff6b7d44)}

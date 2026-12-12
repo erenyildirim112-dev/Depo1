@@ -31,30 +31,47 @@ const f=document.getElementById('f');
 if(f){
   const WA='905518811150',wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
   const $=id=>document.getElementById(id),hz=$('hz'),picks=[...hz.querySelectorAll('.pick')];
-  const KEYS=['ad','tel','eposta','tur','tarih','saat','sehir','yer','not'];
+  const KEYS=['ad','tel','eposta','tur','turx','tarih','saat','sehir','ilce','ilcex','not'];
+  const ILCE=JSON.parse($('ilce').dataset.ilce||'{}');
   const kanal=()=>(f.querySelector('input[name=kanal]:checked')||{}).value||'eposta';
   const fmt=d=>{if(!d)return'';const[y,m,g]=d.split('-');return`${g}.${m}.${y}`};
   const secili=()=>picks.filter(p=>p.querySelector('.pk input').checked&&!p.classList.contains('off')).map(p=>({
     id:p.dataset.sid,ad:p.querySelector('.pk span').textContent,kadro:p.querySelector('[data-k]').value,
     sure:+p.querySelector('[data-s]').value,sureAd:p.querySelector('[data-s]').selectedOptions[0].textContent}));
+  const ilceDoldur=()=>{const c=$('sehir').value,sel=$('ilce'),eski=sel.value,diger=c==='Diğer';
+    $('ilcew').hidden=diger;$('ilcexw').hidden=!diger;
+    const L=ILCE[c]||[];sel.innerHTML='';
+    const o0=document.createElement('option');o0.value='';o0.textContent=c?'İlçe seçin':'Önce şehri seçin';sel.appendChild(o0);
+    for(const x of L){const o=document.createElement('option');o.textContent=x;sel.appendChild(o)}
+    sel.value=L.includes(eski)?eski:''};
   const sehirUygula=()=>{const c=$('sehir').value;for(const p of picks){const off=!!c&&c!=='Diğer'&&!p.dataset.cities.split('|').includes(c);
-    p.classList.toggle('off',off);const cb=p.querySelector('.pk input');cb.disabled=off;p.querySelector('.po').hidden=off||!cb.checked}};
+    p.classList.toggle('off',off);const cb=p.querySelector('.pk input');cb.disabled=off;p.querySelector('.po').hidden=off||!cb.checked}ilceDoldur()};
+  const turUygula=()=>{$('turxw').hidden=$('tur').value!=='__x'};
   const kanalUygula=()=>{$('epw').hidden=kanal()!=='eposta'};
   const kaydet=()=>{try{const o={kanal:kanal(),hz:picks.map(p=>({c:p.querySelector('.pk input').checked,k:p.querySelector('[data-k]').value,s:p.querySelector('[data-s]').value}))};
     for(const k of KEYS)o[k]=$(k).value;localStorage.setItem('bs-talep',JSON.stringify(o))}catch(e){}};
-  try{const o=JSON.parse(localStorage.getItem('bs-talep')||'null');if(o){for(const k of KEYS)if(o[k])$(k).value=o[k];
+  try{const o=JSON.parse(localStorage.getItem('bs-talep')||'null');if(o){for(const k of KEYS)if(o[k]&&k!=='ilce')$(k).value=o[k];
+    ilceDoldur();if(o.ilce)$('ilce').value=o.ilce;
     const r=f.querySelector(`input[name=kanal][value="${o.kanal}"]`);if(r)r.checked=true;
     (o.hz||[]).forEach((x,i)=>{const p=picks[i];if(!p)return;p.querySelector('.pk input').checked=!!x.c;p.querySelector('[data-k]').value=x.k;p.querySelector('[data-s]').value=x.s;p.querySelector('.po').hidden=!x.c})}}catch(e){}
   const q=new URLSearchParams(location.search).get('hizmet');
   if(q){const p=picks.find(x=>x.dataset.sid===q);if(p){p.querySelector('.pk input').checked=true;p.querySelector('.po').hidden=false}}
   hz.addEventListener('change',e=>{const p=e.target.closest('.pick');if(p&&e.target.matches('.pk input'))p.querySelector('.po').hidden=!e.target.checked});
   $('sehir').addEventListener('change',sehirUygula);
+  $('tur').addEventListener('change',turUygula);
   $('kanal').addEventListener('change',kanalUygula);
   f.addEventListener('input',kaydet);f.addEventListener('change',kaydet);
-  sehirUygula();kanalUygula();
+  sehirUygula();turUygula();kanalUygula();
+
+  /* Zorunlu alanların altındaki kırmızı uyarılar */
+  const uyar=(key,el,on)=>{const m=f.querySelector(`.req[data-for="${key}"]`);if(m)m.hidden=!on;if(el)el.classList.toggle('bad',on)};
+  const ALAN={tur:()=>$('tur').value==='__x'?$('turx'):$('tur'),tarih:()=>$('tarih'),sehir:()=>$('sehir'),ilce:()=>$('sehir').value==='Diğer'?$('ilcex'):$('ilce')};
+  const IKI={tur:['tur','turx'],tarih:['tarih'],sehir:['sehir'],ilce:['ilce','ilcex']};
+  const temizle=()=>{for(const k in ALAN)if(ALAN[k]().value.trim()){uyar(k,null,false);for(const id of IKI[k])$(id).classList.remove('bad')}};
+  f.addEventListener('change',temizle);f.addEventListener('input',temizle);
 
   const metin=d=>{const L=['Merhaba, etkinliğim için teklif almak istiyorum.','Ad: '+d.ad,'Telefon: '+d.tel,'Etkinlik: '+d.tur,'Tarih: '+fmt(d.tarih)+(d.saat?' '+d.saat:''),
-    'Şehir / mekan: '+[d.sehir,d.yer].filter(Boolean).join(', ')];
+    'Yer: '+[d.yer,d.sehir].filter(Boolean).join(', ')];
     for(const h of d.hizmetler)L.push('• '+h.ad+': '+h.kadro+' – '+h.sureAd);
     if(d.not)L.push('Not: '+d.not);return L.join('\n')};
   const hata=t=>{const e=$('hata');e.textContent=t;e.hidden=!t;if(t)e.scrollIntoView({block:'center'})};
@@ -63,14 +80,16 @@ if(f){
 
   f.addEventListener('submit',async e=>{
     e.preventDefault();hata('');
-    const d={kanal:kanal(),hizmetler:secili(),web:$('web').value};for(const k of KEYS)d[k]=$(k).value.trim();
+    const v={};for(const k of KEYS)v[k]=$(k).value.trim();
+    const d={kanal:kanal(),hizmetler:secili(),web:$('web').value,ad:v.ad,tel:v.tel,eposta:v.eposta,tarih:v.tarih,saat:v.saat,sehir:v.sehir,not:v.not,
+      tur:v.tur==='__x'?v.turx:v.tur,yer:v.sehir==='Diğer'?v.ilcex:v.ilce};
     const tel=d.tel.replace(/\D/g,'');
     if(!d.ad)return hata('Lütfen adınızı yazın.');
     if(tel.length<10)return hata('Lütfen WhatsApp numaranızı yazın.');
-    if(!d.tur)return hata('Lütfen etkinlik türünü seçin.');
-    if(!d.tarih)return hata('Lütfen etkinlik tarihini seçin.');
-    if(d.tarih<new Date().toISOString().slice(0,10))return hata('Etkinlik tarihi geçmiş bir gün olamaz.');
-    if(!d.sehir)return hata('Lütfen şehri seçin.');
+    const eksik=[['tur',!d.tur],['tarih',!d.tarih],['sehir',!d.sehir],['ilce',!d.yer]].filter(x=>{uyar(x[0],ALAN[x[0]](),x[1]);return x[1]});
+    if(eksik.length){const ilk=ALAN[eksik[0][0]]();hata('Etkinlik türü, tarih, şehir ve ilçe seçilmeden teklif oluşturulamaz. Lütfen kırmızı işaretli alanları doldurun.');
+      ilk.scrollIntoView({block:'center'});ilk.focus({preventScroll:true});return}
+    if(d.tarih<new Date().toISOString().slice(0,10)){uyar('tarih',$('tarih'),true);return hata('Etkinlik tarihi geçmiş bir gün olamaz.')}
     if(!d.hizmetler.length)return hata('Lütfen en az bir hizmet seçin.');
     if(d.kanal==='eposta'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.eposta))return hata('Lütfen geçerli bir e-posta adresi yazın.');
     if(!$('kvkk').checked)return hata('Devam etmek için kişisel verilerle ilgili onay kutusunu işaretleyin.');
