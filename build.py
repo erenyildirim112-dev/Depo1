@@ -16,7 +16,7 @@ IG = "https://www.instagram.com/bandoshow"
 NAME = "Bando Show & Zaffe Show"
 # Google Apps Script teklif programının web uygulaması adresi (…/exec).
 # Boşken teklif formu eskisi gibi WhatsApp mesajı hazırlar.
-ENDPOINT = ""
+ENDPOINT = "https://script.google.com/macros/s/AKfycbzkVVl89GbYWpRhp6XeEWxuOmRTK3IxLNZhRc1ZAnkHpbDPseHNqnzsexUfTK7yQ6GS/exec"
 
 E = lambda s: html.escape(str(s), quote=True)
 def wa(msg="Merhaba, etkinliğim için teklif almak istiyorum."):
