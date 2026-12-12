@@ -124,6 +124,13 @@ function fiyatlariYenidenYukle() {
 }
 
 // --------------------------------------------------------------------- web uygulaması
+function yerMetni_(d) {
+  const y = String(d.yer || '').trim(), c = String(d.sehir || '').trim();
+  if (!y) return c;
+  if (!c || y.toLocaleLowerCase('tr').indexOf(c.toLocaleLowerCase('tr')) >= 0) return y;
+  return y + ', ' + c;
+}
+
 function doGet() {
   return ContentService.createTextOutput('Bando Show teklif programı çalışıyor.');
 }
@@ -267,7 +274,7 @@ function teklifMetni_(d, h, ayar, no) {
   s += 'Sayın ' + d.ad + ',\n\nEtkinliğiniz için hazırladığımız teklifi bilgilerinize sunarız.\n\n';
   s += '🎤 *Etkinlik:* ' + d.tur + '\n📅 *Tarih:* ' + TARIH(d.tarih) + '\n';
   if (d.saat) s += '🕒 *Saat:* ' + d.saat + '\n';
-  s += '📍 *Yer:* ' + [d.yer, d.sehir].filter(Boolean).join(', ') + '\n';
+  s += '📍 *Yer:* ' + yerMetni_(d) + '\n';
   const ids = [];
   h.satirlar.concat(h.eksik).forEach(x => { if (ids.indexOf(x.id) < 0) ids.push(x.id); });
   ids.forEach(id => { s += '\nℹ️ *' + HIZMET[id] + ' hakkında*\n' + aciklama_(id) + '\n'; });
@@ -294,13 +301,13 @@ function teklifHtml_(d, h, ayar, no) {
   return '<div style="background:#f7f0ec;padding:16px;font-family:Arial,Helvetica,sans-serif;color:#1b1214">' +
     '<div style="max-width:600px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden">' +
     '<div style="background:#a8102a;color:#fff;padding:22px 24px;border-bottom:4px solid #f0bd3c">' +
-    '<div style="font-size:22px;font-weight:700;letter-spacing:.5px">' + e(ayar['Gönderen adı']).toUpperCase() + '</div>' +
+    '<div style="font-size:22px;font-weight:700;letter-spacing:.5px">' + e(String(ayar['Gönderen adı']).toLocaleUpperCase('tr')) + '</div>' +
     '<div style="opacity:.9;margin-top:4px">Etkinlik teklifi · ' + e(no) + '</div></div>' +
     '<div style="padding:22px 24px;font-size:15px;line-height:1.55">' +
     '<p>Sayın ' + e(d.ad) + ',</p><p>Etkinliğiniz için hazırladığımız teklifi bilgilerinize sunarız.</p>' +
     '<table style="width:100%;border-collapse:collapse;background:#f7f0ec;border-radius:10px;margin:12px 0"><tr><td style="padding:12px 14px">' +
     '<b>Etkinlik:</b> ' + e(d.tur) + '<br><b>Tarih:</b> ' + e(TARIH(d.tarih)) + (d.saat ? '<br><b>Saat:</b> ' + e(d.saat) : '') +
-    '<br><b>Yer:</b> ' + e([d.yer, d.sehir].filter(Boolean).join(', ')) + '</td></tr></table>' +
+    '<br><b>Yer:</b> ' + e(yerMetni_(d)) + '</td></tr></table>' +
     '<h3 style="color:#a8102a;margin:18px 0 6px">Teklif</h3><table style="width:100%;border-collapse:collapse">' + tablo + '</table>' +
     (d.not ? '<p style="margin-top:16px"><b>Özel istekleriniz:</b> ' + br(d.not) + '<br><span style="color:#5e4e51">' + e(ayar['Özel istek notu'] || '') + '</span></p>' : '') +
     ids.map(id => '<h3 style="color:#a8102a;margin:18px 0 6px">' + e(HIZMET[id]) + ' hakkında</h3><p style="margin:0;color:#3d3133">' + br(aciklama_(id)) + '</p>').join('') +
@@ -347,7 +354,7 @@ function bildir_(no, durum, d, h, teklif, ayar) {
     htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">' + ust +
       '<p><b>Durum:</b> ' + e(durum) + '<br><b>Ad:</b> ' + e(d.ad) + '<br><b>Telefon:</b> ' + e(d.tel) +
       (d.eposta ? '<br><b>E-posta:</b> ' + e(d.eposta) : '') + '<br><b>Etkinlik:</b> ' + e(d.tur) + ' – ' + e(d.tarih) + ' ' + e(d.saat) +
-      '<br><b>Yer:</b> ' + e([d.yer, d.sehir].filter(Boolean).join(', ')) + '</p>' +
+      '<br><b>Yer:</b> ' + e(yerMetni_(d)) + '</p>' +
       '<pre style="white-space:pre-wrap;font-family:inherit;background:#f7f0ec;padding:12px;border-radius:8px">' + e(teklif) + '</pre>' +
       '<p><a href="' + tablo + '">Talepler tablosunu aç</a></p></div>'
   });
