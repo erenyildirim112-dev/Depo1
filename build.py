@@ -14,6 +14,9 @@ PHONE = "905518811150"
 PHONE_TXT = "0551 881 11 50"
 IG = "https://www.instagram.com/bandoshow"
 NAME = "Bando Show & Zaffe Show"
+# Google Apps Script teklif programının web uygulaması adresi (…/exec).
+# Boşken teklif formu eskisi gibi WhatsApp mesajı hazırlar.
+ENDPOINT = ""
 
 E = lambda s: html.escape(str(s), quote=True)
 def wa(msg="Merhaba, etkinliğim için teklif almak istiyorum."):
@@ -27,6 +30,35 @@ DUO = ["İstanbul", "İzmir", "Ankara", "Bursa", "Kocaeli", "Sakarya", "Yalova"]
 ORK = ["İstanbul", "Kocaeli", "Tekirdağ", "Sakarya", "Bursa", "Yalova", "İzmir", "Ankara"]
 IST = ["İstanbul"]
 srt = lambda L: [c for c in CITY_ORDER if c in L]
+
+# Teklif formunda seçilebilen kadrolar ve süreler (dakika).
+# Google tablosundaki "Fiyatlar" sayfasının satırları bu adlarla aynı olmalı.
+BANDO_K = ['3 Müzisyen (Saksafon - Trompet - Davul)', '4 Müzisyen (Saksafon - Trompet - Davul - Trampet)',
+           '5 Müzisyen (Saksafon - Trompet - Trombon/Klarnet - Davul - Trampet)',
+           '6 Müzisyen (Saksafon - Trompet - Trombon - Klarnet - Davul - Trampet)']
+KADRO = {
+ 'gelin-alma-bandosu': (BANDO_K, [60]),
+ 'dugun-bandosu': (BANDO_K[1:], [60]),
+ 'bando-ekibi': (BANDO_K[1:], [60]),
+ 'interaktif-orkestra': (['4 Müzisyen (1 Erkek solist - Saksafon - Trompet - Perküsyon)',
+                          '5 Müzisyen (1 Bayan solist/1 Erkek solist - Saksafon - Trompet - Perküsyon)',
+                          '6 Müzisyen (2 Bayan solist/1 Erkek solist - Saksafon - Trompet - Perküsyon)',
+                          '7 Müzisyen (2 Bayan solist/1 Erkek solist - Saksafon - Trompet - Gitar - Perküsyon)'],
+                         [30, 45, 60, 120, 180]),
+ 'zaffe-davul-sov': ([x for n in (4, 5, 6) for x in (f'{n} Işıklı Davul', f'{n} Işıklı Davul + 1 Darbuka')], [30]),
+ 'duo-trio': (['Duo (Çello & Keman)', 'Duo (Çello & Yan Flüt)', 'Trio (Çello & Keman & Yan Flüt)'], [60, 120]),
+ 'dj': (['DJ', 'DJ + Saksafon', 'DJ + Perküsyon'], [60, 120, 180, 240]),
+ 'davul-zurna': (['Davul Zurna ekibi'], [30, 60]),
+ 'zeybek': (['Zeybek ekibi'], [30]),
+ 'horon': (['Horon ekibi'], [30]),
+}
+
+def sure_lab(sid, m):
+    if sid == 'interaktif-orkestra':
+        if m == 120: return '2 saat (45 dk × 2 set)'
+        if m == 180: return 'Düğün boyu (45 dk × 3 set)'
+    if m < 60: return f'{m} dakika'
+    return f'{m // 60} saat' if m % 60 == 0 else f'{m / 60:.1f} saat'.replace('.', ',')
 
 TYPES = ['Düğün', 'Gelin alma', 'Nişan / kına', 'Sünnet', 'Doğum günü', 'Kurumsal', 'Okul / mezuniyet', 'Festival / açık hava', 'Özel parti']
 
@@ -80,9 +112,9 @@ ALL_CITIES = srt({c for s in SVC for c in s['cities']})
 BY_CITY = {c: [s for s in SVC if c in s['cities']] for c in ALL_CITIES}
 
 STEPS = [
- ('Bize yazın', "Tarih, şehir/mekan, etkinlik türü ve istediğiniz hizmeti WhatsApp'tan ya da teklif formundan iletin."),
- ('Teklifinizi alın', "Kadro, süre ve program akışına göre hazırlanan teklif size WhatsApp'tan gönderilir."),
- ('Kapora ile kesinleştirin', 'Tarihiniz kapora ile ayrılır; tutar teklifte yazılıdır.'),
+ ('Talebinizi iletin', 'Teklif formunda tarih, şehir, etkinlik türü, istediğiniz hizmetleri ve özel isteklerinizi yazın.'),
+ ('Teklifiniz gelsin', 'Şehrinize özel teklifiniz seçtiğiniz yoldan, e-posta ya da WhatsApp ile size ulaşır.'),
+ ("WhatsApp'tan onaylayın", "Kesin rezervasyon için WhatsApp'tan bize yazın. Tarih uygunluğunu onaylarız; rezervasyon kapora ile kesinleşir."),
  ('Etkinlik günü', 'Program akışı önceden konuşulur, ekip planlanan saatte yerinde olur.'),
 ]
 
@@ -95,8 +127,8 @@ def city_answer():
 
 FAQ = [
  ('Hangi şehirlerde hizmet veriyorsunuz?', city_answer()),
- ('Fiyatlar neden sitede yok?', 'Ücret; etkinlik türüne, kadroya, süreye ve şehre göre değişir. Bu yüzden her etkinlik için ayrı teklif hazırlıyoruz. Tarih ve şehri yazmanız yeterli.'),
- ('Rezervasyon nasıl kesinleşir?', 'Teklifi onayladığınızda tarihiniz kapora ile ayrılır. Kapora tutarı teklifte belirtilir.'),
+ ('Fiyatlar neden sitede yok?', 'Ücret; etkinlik türüne, kadroya, süreye ve şehre göre değişir. Bu yüzden her talep için ayrı teklif hazırlıyoruz. Teklif formunu doldurmanız yeterli; teklifiniz e-posta ya da WhatsApp ile size ulaşır.'),
+ ('Rezervasyon nasıl kesinleşir?', "Teklifi aldıktan sonra WhatsApp'tan bize yazın. Tarih uygunluğunu onayladıktan sonra rezervasyonunuz kapora ile kesinleşir. Onayımız ve kapora olmadan rezervasyon yapılmış sayılmaz."),
  ('Ses ve ışık sistemi getiriyor musunuz?', 'Ses ve ışık sistemi mekana aittir. İstenirse ücretli olarak temin edilebilir.'),
  ('Gösteriler ne kadar sürüyor?', 'Bando hizmetleri 1 saat, zaffe gösterisi 30 dakikadır. Orkestrada standart set 45 dakikadır; 30 dk, 45 dk ve 1 saat seçenekleri vardır. 2 saatlik program 45 dakikalık 2 set, düğün boyu program 45 dakikalık 3 set olarak planlanır.'),
  ('Hangi etkinliklerde çalışıyorsunuz?', 'Düğün, gelin alma, nişan ve kına, sünnet, doğum günü, kurumsal etkinlik, okul ve mezuniyet, festival ve açık hava etkinlikleri, özel partiler.'),
@@ -316,7 +348,7 @@ def services(R):
         media = ''
         if s.get('ph'):
             media = vids(s['ph'], R, 'margin:14px 0 0') + shots(s['ph'], R, style='margin-top:10px')
-        arts.append(f'''<article class="s" id="{s['id']}"><div><h2 class="h3">{E(s['n'])}</h2>{f'<span class="dur">{E(s["d"])}</span>' if s['d'] else ''}</div><div><dl>{dl}</dl>{f'<p style="margin:12px 0 0">{E(s["note"])}</p>' if s.get('note') else ''}{media}<a class="ask" href="{E(wa('Merhaba, ' + s['n'] + ' için teklif almak istiyorum.'))}">{E(s['n'])} için teklif isteyin →</a></div></article>''')
+        arts.append(f'''<article class="s" id="{s['id']}"><div><h2 class="h3">{E(s['n'])}</h2>{f'<span class="dur">{E(s["d"])}</span>' if s['d'] else ''}</div><div><dl>{dl}</dl>{f'<p style="margin:12px 0 0">{E(s["note"])}</p>' if s.get('note') else ''}{media}<a class="ask" href="{R}iletisim/?hizmet={s['id']}">{E(s['n'])} için teklif isteyin →</a></div></article>''')
     citylist = ''.join(f'<div class="card"><h3>{E(c)}</h3><ul class="clist">' + ''.join(f'<li><a href="#{s["id"]}">{E(s["n"])}</a></li>' for s in BY_CITY[c]) + '</ul></div>' for c in ALL_CITIES)
     return f'''<section>
   {ph_band('Hizmetler', 'Gelin alma bandosu, düğün bandosu, interaktif orkestra, zaffe davul şov ve daha fazlası. Etkinliğinize göre birkaç hizmeti aynı teklifte birleştirebiliriz.')}
@@ -385,25 +417,49 @@ def faq(R):
 def contact(R):
     opts = '<option value="">Seçin</option>' + ''.join(f'<option>{E(t)}</option>' for t in TYPES)
     copts = '<option value="">Seçin</option>' + ''.join(f'<option>{E(c)}</option>' for c in ALL_CITIES) + '<option>Diğer</option>'
-    chips = ''.join(f'<label><input type="checkbox" value="{E(s["n"])}">{E(s["n"])}</label>' for s in SVC)
+    picks = []
+    for s in SVC:
+        kad, durs = KADRO[s['id']]
+        ko = ''.join(f'<option>{E(k)}</option>' for k in kad)
+        so = ''.join(f'<option value="{m}">{E(sure_lab(s["id"], m))}</option>' for m in durs)
+        picks.append(f'''<div class="pick" data-sid="{s['id']}" data-cities="{E('|'.join(s['cities']))}">
+        <label class="pk"><input type="checkbox" value="{s['id']}"><span>{E(s['n'])}</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k>{ko}</select></label><label>Süre<select data-s>{so}</select></label></div>
+      </div>''')
     return f'''<section>
-  {ph_band('Teklif alın', "Formu doldurun, mesajınız WhatsApp'ta hazır açılsın. Göndermeden önce düzenleyebilirsiniz.")}
+  {ph_band('Teklif alın', "İstediklerinizi seçin, şehrinize özel teklifiniz e-posta ya da WhatsApp ile size gelsin.")}
   <div class="band"><div class="wrap">
-    <form class="form" id="f" novalidate>
-      <label>Adınız<input id="ad" autocomplete="name"></label>
+    <form class="form" id="f" novalidate data-endpoint="{E(ENDPOINT)}">
       <div class="two">
-        <label>Etkinlik türü<select id="tur">{opts}</select></label>
-        <label>Tarih<input id="tarih" type="date"></label>
+        <label>Adınız soyadınız *<input id="ad" autocomplete="name" required></label>
+        <label>Telefon (WhatsApp) *<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required></label>
       </div>
       <div class="two">
-        <label>Şehir<select id="sehir">{copts}</select></label>
-        <label>Mekan / ilçe<input id="yer" placeholder="Örn. salon adı, ilçe"></label>
+        <label>Etkinlik türü *<select id="tur" required>{opts}</select></label>
+        <label>Tarih *<input id="tarih" type="date" required></label>
       </div>
-      <fieldset class="chips" id="hz"><legend>İstediğiniz hizmetler</legend>{chips}</fieldset>
-      <label>Not<textarea id="not" rows="3" placeholder="Saat, misafir sayısı, özel istek…"></textarea></label>
-      <div class="prev" id="prev" aria-live="polite"></div>
-      <div class="cta" style="margin-top:0"><a class="btn wa" id="send" href="{E(wa())}">WhatsApp'ta aç</a><button class="btn ghost" type="button" id="copy">Mesajı kopyala</button></div>
+      <div class="two">
+        <label>Şehir *<select id="sehir" required>{copts}</select></label>
+        <label>Başlangıç saati<input id="saat" type="time"></label>
+      </div>
+      <label>Mekan / ilçe<input id="yer" placeholder="Örn. salon adı, ilçe"></label>
+      <fieldset class="picks" id="hz"><legend>İstediğiniz hizmetler *</legend>
+      {''.join(picks)}
+      </fieldset>
+      <label>Özel istekleriniz<textarea id="not" rows="3" placeholder="Misafir sayısı, istediğiniz şarkılar, program akışı, diğer istekler…"></textarea></label>
+      <fieldset class="chips" id="kanal"><legend>Teklifiniz nereye gönderilsin? *</legend>
+        <label><input type="radio" name="kanal" value="eposta" checked>E-posta</label>
+        <label><input type="radio" name="kanal" value="whatsapp">WhatsApp</label>
+      </fieldset>
+      <label id="epw">E-posta adresiniz *<input id="eposta" type="email" inputmode="email" autocomplete="email" placeholder="ornek@mail.com"></label>
+      <label class="hp" aria-hidden="true">Web sitesi<input id="web" tabindex="-1" autocomplete="off"></label>
+      <label class="ok"><input type="checkbox" id="kvkk"><span>Teklif hazırlanması ve size ulaşılması için adımın, telefonumun ve e-postamın işlenmesini kabul ediyorum. *</span></label>
+      <details class="kv"><summary>Kişisel verileriniz hakkında</summary><p>Formda paylaştığınız ad, telefon, e-posta ve etkinlik bilgileri yalnızca teklifinizin hazırlanması, size iletilmesi ve rezervasyon süreciyle ilgili sizinle iletişim kurulması amacıyla kullanılır, üçüncü kişilerle paylaşılmaz. Bilgilerinizin silinmesini istediğinizde WhatsApp'tan ya da telefonla bize ulaşabilirsiniz.</p></details>
+      <p class="err" id="hata" role="alert" hidden></p>
+      <div class="cta" style="margin-top:0"><button class="btn wa" type="submit" id="gonder">Teklif iste</button></div>
+      <p class="fine">Teklif bilgilendirme amaçlıdır. Kesin rezervasyon için WhatsApp'tan bize yazmanız ve onayımız gerekir.</p>
     </form>
+    <div class="done" id="tamam" hidden tabindex="-1"></div>
     <div class="contact">
       <div>WhatsApp ve telefon: <b><a href="tel:+{PHONE}">{PHONE_TXT}</a></b></div>
       <div>Instagram: <b><a href="{IG}">@bandoshow</a></b></div>

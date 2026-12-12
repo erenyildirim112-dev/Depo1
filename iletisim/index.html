@@ -39,23 +39,69 @@
 </header>
 <main>
 <section>
-  <div class="band ph"><div class="wrap"><h1>Teklif alın</h1><p>Formu doldurun, mesajınız WhatsApp'ta hazır açılsın. Göndermeden önce düzenleyebilirsiniz.</p></div></div>
+  <div class="band ph"><div class="wrap"><h1>Teklif alın</h1><p>İstediklerinizi seçin, şehrinize özel teklifiniz e-posta ya da WhatsApp ile size gelsin.</p></div></div>
   <div class="band"><div class="wrap">
-    <form class="form" id="f" novalidate>
-      <label>Adınız<input id="ad" autocomplete="name"></label>
+    <form class="form" id="f" novalidate data-endpoint="">
       <div class="two">
-        <label>Etkinlik türü<select id="tur"><option value="">Seçin</option><option>Düğün</option><option>Gelin alma</option><option>Nişan / kına</option><option>Sünnet</option><option>Doğum günü</option><option>Kurumsal</option><option>Okul / mezuniyet</option><option>Festival / açık hava</option><option>Özel parti</option></select></label>
-        <label>Tarih<input id="tarih" type="date"></label>
+        <label>Adınız soyadınız *<input id="ad" autocomplete="name" required></label>
+        <label>Telefon (WhatsApp) *<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required></label>
       </div>
       <div class="two">
-        <label>Şehir<select id="sehir"><option value="">Seçin</option><option>İstanbul</option><option>Ankara</option><option>İzmir</option><option>Bursa</option><option>Kocaeli</option><option>Sakarya</option><option>Tekirdağ</option><option>Yalova</option><option>Manisa</option><option>Diğer</option></select></label>
-        <label>Mekan / ilçe<input id="yer" placeholder="Örn. salon adı, ilçe"></label>
+        <label>Etkinlik türü *<select id="tur" required><option value="">Seçin</option><option>Düğün</option><option>Gelin alma</option><option>Nişan / kına</option><option>Sünnet</option><option>Doğum günü</option><option>Kurumsal</option><option>Okul / mezuniyet</option><option>Festival / açık hava</option><option>Özel parti</option></select></label>
+        <label>Tarih *<input id="tarih" type="date" required></label>
       </div>
-      <fieldset class="chips" id="hz"><legend>İstediğiniz hizmetler</legend><label><input type="checkbox" value="Gelin Alma Bandosu">Gelin Alma Bandosu</label><label><input type="checkbox" value="Düğün Bandosu">Düğün Bandosu</label><label><input type="checkbox" value="Bando Ekibi">Bando Ekibi</label><label><input type="checkbox" value="İnteraktif Orkestra">İnteraktif Orkestra</label><label><input type="checkbox" value="Zaffe Davul Şov">Zaffe Davul Şov</label><label><input type="checkbox" value="Duo / Trio Ekibi">Duo / Trio Ekibi</label><label><input type="checkbox" value="DJ">DJ</label><label><input type="checkbox" value="Davul Zurna">Davul Zurna</label><label><input type="checkbox" value="Zeybek">Zeybek</label><label><input type="checkbox" value="Horon">Horon</label></fieldset>
-      <label>Not<textarea id="not" rows="3" placeholder="Saat, misafir sayısı, özel istek…"></textarea></label>
-      <div class="prev" id="prev" aria-live="polite"></div>
-      <div class="cta" style="margin-top:0"><a class="btn wa" id="send" href="https://wa.me/905518811150?text=Merhaba%2C%20etkinli%C4%9Fim%20i%C3%A7in%20teklif%20almak%20istiyorum.">WhatsApp'ta aç</a><button class="btn ghost" type="button" id="copy">Mesajı kopyala</button></div>
+      <div class="two">
+        <label>Şehir *<select id="sehir" required><option value="">Seçin</option><option>İstanbul</option><option>Ankara</option><option>İzmir</option><option>Bursa</option><option>Kocaeli</option><option>Sakarya</option><option>Tekirdağ</option><option>Yalova</option><option>Manisa</option><option>Diğer</option></select></label>
+        <label>Başlangıç saati<input id="saat" type="time"></label>
+      </div>
+      <label>Mekan / ilçe<input id="yer" placeholder="Örn. salon adı, ilçe"></label>
+      <fieldset class="picks" id="hz"><legend>İstediğiniz hizmetler *</legend>
+      <div class="pick" data-sid="gelin-alma-bandosu" data-cities="İstanbul|Ankara|İzmir|Kocaeli|Tekirdağ|Manisa|Bursa|Sakarya|Yalova">
+        <label class="pk"><input type="checkbox" value="gelin-alma-bandosu"><span>Gelin Alma Bandosu</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>3 Müzisyen (Saksafon - Trompet - Davul)</option><option>4 Müzisyen (Saksafon - Trompet - Davul - Trampet)</option><option>5 Müzisyen (Saksafon - Trompet - Trombon/Klarnet - Davul - Trampet)</option><option>6 Müzisyen (Saksafon - Trompet - Trombon - Klarnet - Davul - Trampet)</option></select></label><label>Süre<select data-s><option value="60">1 saat</option></select></label></div>
+      </div><div class="pick" data-sid="dugun-bandosu" data-cities="İstanbul|Ankara|İzmir|Kocaeli|Tekirdağ|Manisa|Bursa|Sakarya|Yalova">
+        <label class="pk"><input type="checkbox" value="dugun-bandosu"><span>Düğün Bandosu</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>4 Müzisyen (Saksafon - Trompet - Davul - Trampet)</option><option>5 Müzisyen (Saksafon - Trompet - Trombon/Klarnet - Davul - Trampet)</option><option>6 Müzisyen (Saksafon - Trompet - Trombon - Klarnet - Davul - Trampet)</option></select></label><label>Süre<select data-s><option value="60">1 saat</option></select></label></div>
+      </div><div class="pick" data-sid="bando-ekibi" data-cities="İstanbul|Ankara|İzmir|Kocaeli|Tekirdağ|Manisa|Bursa|Sakarya|Yalova">
+        <label class="pk"><input type="checkbox" value="bando-ekibi"><span>Bando Ekibi</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>4 Müzisyen (Saksafon - Trompet - Davul - Trampet)</option><option>5 Müzisyen (Saksafon - Trompet - Trombon/Klarnet - Davul - Trampet)</option><option>6 Müzisyen (Saksafon - Trompet - Trombon - Klarnet - Davul - Trampet)</option></select></label><label>Süre<select data-s><option value="60">1 saat</option></select></label></div>
+      </div><div class="pick" data-sid="interaktif-orkestra" data-cities="İstanbul|Kocaeli|Tekirdağ|Sakarya|Bursa|Yalova|İzmir|Ankara">
+        <label class="pk"><input type="checkbox" value="interaktif-orkestra"><span>İnteraktif Orkestra</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>4 Müzisyen (1 Erkek solist - Saksafon - Trompet - Perküsyon)</option><option>5 Müzisyen (1 Bayan solist/1 Erkek solist - Saksafon - Trompet - Perküsyon)</option><option>6 Müzisyen (2 Bayan solist/1 Erkek solist - Saksafon - Trompet - Perküsyon)</option><option>7 Müzisyen (2 Bayan solist/1 Erkek solist - Saksafon - Trompet - Gitar - Perküsyon)</option></select></label><label>Süre<select data-s><option value="30">30 dakika</option><option value="45">45 dakika</option><option value="60">1 saat</option><option value="120">2 saat (45 dk × 2 set)</option><option value="180">Düğün boyu (45 dk × 3 set)</option></select></label></div>
+      </div><div class="pick" data-sid="zaffe-davul-sov" data-cities="İstanbul|Ankara|İzmir|Bursa|Kocaeli|Tekirdağ|Sakarya|Yalova">
+        <label class="pk"><input type="checkbox" value="zaffe-davul-sov"><span>Zaffe Davul Şov</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>4 Işıklı Davul</option><option>4 Işıklı Davul + 1 Darbuka</option><option>5 Işıklı Davul</option><option>5 Işıklı Davul + 1 Darbuka</option><option>6 Işıklı Davul</option><option>6 Işıklı Davul + 1 Darbuka</option></select></label><label>Süre<select data-s><option value="30">30 dakika</option></select></label></div>
+      </div><div class="pick" data-sid="duo-trio" data-cities="İstanbul|İzmir|Ankara|Bursa|Kocaeli|Sakarya|Yalova">
+        <label class="pk"><input type="checkbox" value="duo-trio"><span>Duo / Trio Ekibi</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>Duo (Çello &amp; Keman)</option><option>Duo (Çello &amp; Yan Flüt)</option><option>Trio (Çello &amp; Keman &amp; Yan Flüt)</option></select></label><label>Süre<select data-s><option value="60">1 saat</option><option value="120">2 saat</option></select></label></div>
+      </div><div class="pick" data-sid="dj" data-cities="İstanbul">
+        <label class="pk"><input type="checkbox" value="dj"><span>DJ</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>DJ</option><option>DJ + Saksafon</option><option>DJ + Perküsyon</option></select></label><label>Süre<select data-s><option value="60">1 saat</option><option value="120">2 saat</option><option value="180">3 saat</option><option value="240">4 saat</option></select></label></div>
+      </div><div class="pick" data-sid="davul-zurna" data-cities="İstanbul">
+        <label class="pk"><input type="checkbox" value="davul-zurna"><span>Davul Zurna</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>Davul Zurna ekibi</option></select></label><label>Süre<select data-s><option value="30">30 dakika</option><option value="60">1 saat</option></select></label></div>
+      </div><div class="pick" data-sid="zeybek" data-cities="İstanbul">
+        <label class="pk"><input type="checkbox" value="zeybek"><span>Zeybek</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>Zeybek ekibi</option></select></label><label>Süre<select data-s><option value="30">30 dakika</option></select></label></div>
+      </div><div class="pick" data-sid="horon" data-cities="İstanbul">
+        <label class="pk"><input type="checkbox" value="horon"><span>Horon</span><small class="na">Bu şehirde yok</small></label>
+        <div class="po" hidden><label>Kadro<select data-k><option>Horon ekibi</option></select></label><label>Süre<select data-s><option value="30">30 dakika</option></select></label></div>
+      </div>
+      </fieldset>
+      <label>Özel istekleriniz<textarea id="not" rows="3" placeholder="Misafir sayısı, istediğiniz şarkılar, program akışı, diğer istekler…"></textarea></label>
+      <fieldset class="chips" id="kanal"><legend>Teklifiniz nereye gönderilsin? *</legend>
+        <label><input type="radio" name="kanal" value="eposta" checked>E-posta</label>
+        <label><input type="radio" name="kanal" value="whatsapp">WhatsApp</label>
+      </fieldset>
+      <label id="epw">E-posta adresiniz *<input id="eposta" type="email" inputmode="email" autocomplete="email" placeholder="ornek@mail.com"></label>
+      <label class="hp" aria-hidden="true">Web sitesi<input id="web" tabindex="-1" autocomplete="off"></label>
+      <label class="ok"><input type="checkbox" id="kvkk"><span>Teklif hazırlanması ve size ulaşılması için adımın, telefonumun ve e-postamın işlenmesini kabul ediyorum. *</span></label>
+      <details class="kv"><summary>Kişisel verileriniz hakkında</summary><p>Formda paylaştığınız ad, telefon, e-posta ve etkinlik bilgileri yalnızca teklifinizin hazırlanması, size iletilmesi ve rezervasyon süreciyle ilgili sizinle iletişim kurulması amacıyla kullanılır, üçüncü kişilerle paylaşılmaz. Bilgilerinizin silinmesini istediğinizde WhatsApp'tan ya da telefonla bize ulaşabilirsiniz.</p></details>
+      <p class="err" id="hata" role="alert" hidden></p>
+      <div class="cta" style="margin-top:0"><button class="btn wa" type="submit" id="gonder">Teklif iste</button></div>
+      <p class="fine">Teklif bilgilendirme amaçlıdır. Kesin rezervasyon için WhatsApp'tan bize yazmanız ve onayımız gerekir.</p>
     </form>
+    <div class="done" id="tamam" hidden tabindex="-1"></div>
     <div class="contact">
       <div>WhatsApp ve telefon: <b><a href="tel:+905518811150">0551 881 11 50</a></b></div>
       <div>Instagram: <b><a href="https://www.instagram.com/bandoshow">@bandoshow</a></b></div>

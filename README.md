@@ -31,7 +31,13 @@ Teklif formu, doldurulan bilgilerle WhatsApp'ta hazır bir mesaj açar.
 ├── vid/              # Videolar ve kapak görselleri
 ├── sitemap.xml       # Google için site haritası (üretilir)
 └── robots.txt        # (üretilir)
+google/
+├── teklif-programi.gs  # Otomatik teklif programı (Google Apps Script)
+└── KURULUM.md          # Kurulum adımları
 ```
+
+Teklif formu, `build.py` içindeki `ENDPOINT` adresine (Google Apps Script) talep gönderir.
+Fiyatlar yalnızca Google tablosundadır; bu depoda fiyat bulunmaz.
 
 ## İçerik Nasıl Güncellenir
 

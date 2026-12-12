@@ -105,3 +105,20 @@ footer a{color:#fff}footer p{margin:0;opacity:.9}
 .card .cities{margin-top:8px}
 .fcity{font-size:14px;opacity:.8!important;margin-top:4px!important}
 .s ul.cities{padding-left:0}
+.picks{border:0;padding:0;margin:0;display:grid;gap:8px}.picks legend{font-weight:600;margin-bottom:6px}
+.pick{border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:4px 14px}
+.pick .pk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
+.pick .pk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--red)}
+.pick .na{display:none;margin-left:auto;font-weight:500;color:var(--mut);font-size:13px}
+.pick.off{opacity:.55}.pick.off .na{display:inline}.pick.off .pk{cursor:not-allowed}
+.pick .po{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;padding:0 0 12px}
+.pick .po select{background:var(--bg)}
+@media(max-width:520px){.pick .po{grid-template-columns:1fr}}
+#kanal{border:0}.chips input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form .ok{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px}.form .ok input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--red)}
+.kv{font-size:14px;color:var(--mut)}.kv summary{cursor:pointer;padding:4px 0}.kv p{margin:6px 0 0}
+.err{background:#fde8ea;color:#7a0c1e;border-radius:12px;padding:12px 14px;margin:0;font-weight:600}
+.fine{font-size:14px;color:var(--mut);margin:0}
+.done{max-width:640px;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:22px}.done h2 small{font:600 16px "Instrument Sans",sans-serif;color:var(--mut)}
+button:disabled{opacity:.6;cursor:wait}
