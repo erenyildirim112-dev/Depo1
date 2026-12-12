@@ -290,12 +290,34 @@ def arama_dizini(pages):
     return out
 
 
+CARET = '<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+HZ_GRUP = [('Bando ekiplerimiz', ['gelin-alma-bandosu', 'dugun-bandosu', 'bando-ekibi']),
+           ('Gösteri ve orkestra', ['zaffe-davul-sov', 'interaktif-orkestra', 'duo-trio']),
+           ('DJ ve canlı eşlik', ['dj', 'saksafon-performansi', 'perkusyon-performansi']),
+           ('Geleneksel ekipler', ['davul-zurna', 'zeybek', 'horon'])]
+assert sorted(i for _, L in HZ_GRUP for i in L) == sorted(s['id'] for s in SVC)
+
+
+def hizmet_kanadi(R):
+    sv = {s['id']: s for s in SVC}
+    cols = ''.join(f'<div class="hzg"><h2>{E(g)}</h2>' + ''.join(
+        f'<a href="{R}hizmetler/{i}/"><b>{E(sv[i]["n"])}</b><span>{E(sv[i]["s"])}</span></a>' for i in L) + '</div>'
+        for g, L in HZ_GRUP)
+    return f'''<div id="hzm" class="hzm" role="region" aria-label="Hizmetlerimiz"><div class="hzw">
+    <button class="hzgeri" type="button">‹ Menüye dön</button>
+    <div class="hzgrid">{cols}</div>
+    <div class="hzalt"><a href="{R}hizmetler/">Tüm hizmetler ve hizmet bölgeleri →</a><a class="btn brass" href="{R}iletisim/">Hızlı teklif al</a></div>
+  </div></div>'''
+
+
 def page(path, title, desc, body, extra_head=''):
     depth = path.count('/')
     R = '../' * depth
     url = BASE + path
     cur = 'hizmetler/' if path.startswith(('hizmetler/', 'bolgeler/')) else path
-    nav = ''.join(f'<a href="{(R + p) or "./"}"' + (' aria-current="page"' if p == cur else '') + f'>{E(t)}</a>' for p, t in NAV)
+    nav = ''.join(f'<a href="{(R + p) or "./"}"' + (' aria-current="page"' if p == cur else '')
+                  + (' class="hzb" aria-expanded="false" aria-controls="hzm" aria-haspopup="true"' if p == 'hizmetler/' else '')
+                  + f'>{E(t)}' + (CARET if p == 'hizmetler/' else '') + '</a>' for p, t in NAV)
     flinks_nav = ''.join(f'<a href="{(R + p) or "./"}">{E(t)}</a>' for p, t in NAV if p != 'iletisim/')
     flinks_svc = ''.join(f'<a href="{R}hizmetler/{s["id"]}/">{E(FOOT_AD.get(s["id"], s["n"]))}</a>' for s in SVC)
     fcities = ''.join(f'<li><a href="{R}bolgeler/{SLUG[c]}/">{E(c)}</a></li>' for c in ALL_CITIES)
@@ -335,6 +357,7 @@ def page(path, title, desc, body, extra_head=''):
     <button class="burger" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </div>
   <nav id="menu" aria-label="Sayfalar">{nav}</nav>
+  {hizmet_kanadi(R)}
 </header>
 <main>
 {body(R)}
@@ -759,8 +782,8 @@ def main():
     nf = page('', 'Sayfa bulunamadı | Bando Show', 'Aradığınız sayfa bulunamadı.', notfound)
     nf = nf.replace('href="assets/', f'href="{BASE}assets/').replace('src="assets/', f'src="{BASE}assets/') \
            .replace('href="img/', f'href="{BASE}img/').replace('href="./"', f'href="{BASE}"')
-    for p, _ in NAV[1:]:
-        nf = nf.replace(f'href="{p}"', f'href="{BASE}{p}"')
+    import re
+    nf = re.sub(r'href="(?!https?:|#|tel:|mailto:|/|\{)', f'href="{BASE}', nf)
     nf = nf.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="x-canonical"')
     open(os.path.join(root, '404.html'), 'w', encoding='utf-8').write(nf)
     urls = ''.join(f'  <url><loc>{BASE}{p}</loc></url>\n' for p, *_ in PAGES)

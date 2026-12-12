@@ -15,6 +15,26 @@ if(hd&&bg){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('open')){set(false);bg.focus()}});
 }
 
+/* Hizmetler açılır kanadı */
+const hzb=document.querySelector('.hzb'),hzm=document.getElementById('hzm');
+if(hd&&hzb&&hzm){
+  const burgerModu=()=>bg&&getComputedStyle(bg).display!=='none';
+  const hz=o=>{hd.classList.toggle('hz',o);hzb.setAttribute('aria-expanded',o)};
+  let t=null;
+  hzb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();clearTimeout(t);hz(!hd.classList.contains('hz'));if(burgerModu()&&hd.classList.contains('hz'))hzm.querySelector('.hzgeri').focus()});
+  hzm.querySelector('.hzgeri').addEventListener('click',()=>{hz(false);hzb.focus()});
+  hzm.addEventListener('click',e=>{if(e.target.closest('a')){hz(false);if(hd.classList.contains('open'))bg.click()}});
+  /* Faresi olan ekranlarda üzerine gelince açılır */
+  const fare=matchMedia('(hover:hover) and (pointer:fine)');
+  hzb.addEventListener('mouseenter',()=>{if(fare.matches&&!burgerModu()){clearTimeout(t);t=setTimeout(()=>hz(true),120)}});
+  hd.addEventListener('mouseleave',()=>{if(fare.matches&&!burgerModu()){clearTimeout(t);t=setTimeout(()=>hz(false),250)}});
+  hd.addEventListener('mouseenter',()=>{if(hd.classList.contains('hz'))clearTimeout(t)});
+  document.addEventListener('click',e=>{if(hd.classList.contains('hz')&&!hd.contains(e.target))hz(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('hz')){hz(false);hzb.focus()}});
+  /* menü kapanınca kanat da kapansın */
+  new MutationObserver(()=>{if(!hd.classList.contains('open')&&burgerModu())hz(false)}).observe(hd,{attributes:true,attributeFilter:['class']});
+}
+
 /* Site içi arama */
 const ara=document.getElementById('ara'),arab=document.querySelector('.arab');
 if(ara&&arab){
@@ -49,7 +69,7 @@ if(ara&&arab){
     if(!sonuc.length){lst.innerHTML=`<li class="yok">“${kac(q)}” için sonuç bulamadık. Başka bir kelime deneyebilir ya da bize <a href="${kok}iletisim/">hızlı teklif formundan</a> veya WhatsApp'tan ulaşabilirsiniz.</li>`;return}
     lst.innerHTML=sonuc.slice(0,12).map(([,e])=>`<li><a href="${kok}${e.u}">${e.k?`<small>${e.k}</small>`:''}<b>${isaretle(e.t,ks)}</b><span>${kesit(e,ks)}</span></a></li>`).join('');
   };
-  const ac=()=>{son=document.activeElement;if(hd)hd.classList.remove('open');ara.hidden=false;document.body.classList.add('arada');arab.setAttribute('aria-expanded','true');yukle();setTimeout(()=>inp.focus(),30);bul()};
+  const ac=()=>{son=document.activeElement;if(hd)hd.classList.remove('open','hz');ara.hidden=false;document.body.classList.add('arada');arab.setAttribute('aria-expanded','true');yukle();setTimeout(()=>inp.focus(),30);bul()};
   const kapa=()=>{ara.hidden=true;document.body.classList.remove('arada');arab.setAttribute('aria-expanded','false');if(son)son.focus()};
   arab.setAttribute('aria-expanded','false');
   arab.addEventListener('click',ac);
