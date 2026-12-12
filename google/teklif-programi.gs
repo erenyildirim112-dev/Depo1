@@ -126,7 +126,7 @@ function fiyatlariYukle_(sh, veri) {
   const rows = veri.map(r => [HIZMET[r[0]] || r[0], r[1], r[2], r[3]].concat(SEHIRLER.map(c => r[4][c] || '')));
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
   sh.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
-  sh.getRange(2, 5, rows.length, SEHIRLER.length).setNumberFormat('#,##0" ₺"');
+  sh.getRange(2, 5, rows.length, SEHIRLER.length).setNumberFormat('#,##0"₺"');
 }
 
 /** Fiyat verisi dosyası değiştiyse Fiyatlar sayfasını yeniden doldurur (eski fiyatlar silinir). */
@@ -151,7 +151,7 @@ function fiyatTablosunuGuncelle() {
   if (ekle.length) {
     const bas = sh.getLastRow() + 1;
     sh.getRange(bas, 1, ekle.length, ekle[0].length).setValues(ekle);
-    sh.getRange(bas, 5, ekle.length, sh.getLastColumn() - 4).setNumberFormat('#,##0" ₺"');
+    sh.getRange(bas, 5, ekle.length, sh.getLastColumn() - 4).setNumberFormat('#,##0"₺"');
   }
   console.log('Fiyatlar güncellendi: ' + degisen + ' ad değişti, ' + ekle.length + ' yeni satır eklendi.');
 }
@@ -304,7 +304,7 @@ function sayi_(x) {
   return t ? +t : 0;
 }
 
-const TL = n => Math.round(n).toLocaleString('tr-TR') + ' ₺';
+const TL = n => Math.round(n).toLocaleString('tr-TR') + '₺';
 const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const TARIH = s => {
   const [y, m, g] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, g, 12));
@@ -314,9 +314,9 @@ function gecerlilik_(ayar) {
   const g = new Date(Date.now() + (+ayar['Teklif geçerlilik (gün)'] || 15) * 864e5);
   return Utilities.formatDate(g, 'Europe/Istanbul', 'dd.MM.yyyy');
 }
-function bilgiler_(h, ayar) {
+function bilgiler_(h, ayar, wa) {
   return String(ayar['Önemli bilgiler'] || '').split('\n').map(x => x.trim()).filter(Boolean)
-    .map(x => x.replace('{kapora}', TL(h.kapora)).replace('{gecerlilik}', gecerlilik_(ayar)));
+    .map(x => x.replace('{kapora}', wa ? '*' + TL(h.kapora) + '*' : TL(h.kapora)).replace('{gecerlilik}', gecerlilik_(ayar)));
 }
 
 function teklifMetni_(d, h, ayar, no) {
@@ -329,13 +329,13 @@ function teklifMetni_(d, h, ayar, no) {
   const ids = [];
   h.satirlar.concat(h.eksik).forEach(x => { if (ids.indexOf(x.id) < 0) ids.push(x.id); });
   ids.forEach(id => { s += '\nℹ️ *' + HIZMET[id] + ' hakkında*\n' + aciklama_(id) + '\n'; });
-  const bos = '……… ₺', tam = !h.eksik.length;
+  const bos = '………₺', tam = !h.eksik.length, k = x => '*' + x + '*';
   s += '\n*Teklif*\n' + h.satirlar.map(x => '▪️ ' + x.ad + ' – ' + x.kadro + ' – ' + x.sureAd + ': *' + TL(x.fiyat) + '*')
     .concat(h.eksik.map(x => '▪️ ' + x.ad + ' – ' + x.kadro + ' – ' + x.sureAd + ': *' + bos + '*')).join('\n\n') + '\n';
-  if (h.satirlar.length + h.eksik.length > 1) s += '\n💰 *Toplam:* ' + (tam ? TL(h.toplam) : bos);
-  s += '\n✅ *Kapora:* ' + (tam || h.kapora ? TL(h.kapora) : bos) + '\n🧾 *Kalan ödeme:* ' + (tam ? TL(h.toplam - h.kapora) : bos) + '\n' + bar + '\n\n';
+  if (h.satirlar.length + h.eksik.length > 1) s += '\n💰 ' + k('Toplam: ' + (tam ? TL(h.toplam) : bos));
+  s += '\n✅ ' + k('Kapora: ' + (tam || h.kapora ? TL(h.kapora) : bos)) + '\n🧾 ' + k('Kalan ödeme: ' + (tam ? TL(h.toplam - h.kapora) : bos)) + '\n' + bar + '\n\n';
   if (d.not) s += '📝 *Özel istekleriniz:* ' + d.not + '\n' + (ayar['Özel istek notu'] || '') + '\n\n';
-  s += '*Önemli bilgiler*\n' + bilgiler_(h, ayar).map(x => '• ' + x).join('\n') + '\n\n';
+  s += '*Önemli bilgiler*\n' + bilgiler_(h, ayar, true).map(x => '• ' + x).join('\n') + '\n\n';
   s += '📲 *' + (ayar['Rezervasyon notu'] || '') + '*\nWhatsApp: https://wa.me/' + ayar['WhatsApp numarası'] + '\n\n';
   s += 'Bilgilerinize sunar, güzel bir etkinlik dileriz.\n\nSaygılarımızla,\n*' + ayar['Gönderen adı'] + '*';
   return s;
@@ -403,7 +403,7 @@ function bildir_(no, durum, d, h, teklif, ayar) {
     const dugme = (href, renk, yazi) => '<a href="' + href + '" style="display:inline-block;background:' + renk + ';color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px;margin:0 8px 8px 0">' + yazi + '</a>';
     ust = '<p style="font-size:16px;color:#a8102a"><b>Elle teklif gerekiyor: ' + e(durum) + '.</b></p>' +
       (h.eksik.length ? '<p style="color:#a8102a">Fiyatı bulunamayan kalemler:<br>' + h.eksik.map(x => '• ' + e(x.ad + ' – ' + x.kadro + ' – ' + x.sureAd) + '<br><small>' + e(x.neden) + '</small>').join('<br>') + '</p>' : '') +
-      '<p>Teklif taslağı aşağıda hazır; boş fiyatlar <b>……… ₺</b> olarak duruyor. Butona basın, açılan mesajda boşlukları doldurup gönderin.</p><p>' +
+      '<p>Teklif taslağı aşağıda hazır; boş fiyatlar <b>………₺</b> olarak duruyor. Butona basın, açılan mesajda boşlukları doldurup gönderin.</p><p>' +
       dugme(waMus, '#1f9d55', 'Teklifi WhatsApp\'tan gönder') + (mail ? dugme(mail, '#a8102a', 'Teklifi e-postayla gönder') : '') + '</p>';
   }
   MailApp.sendEmail({
