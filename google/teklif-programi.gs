@@ -19,13 +19,13 @@ const SEHIRLER = ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Kocaeli', 'Sakarya'
 const HIZMET = {
   'gelin-alma-bandosu': 'Gelin Alma Bandosu', 'dugun-bandosu': 'Düğün Bandosu',
   'bando-ekibi': 'Kurumsal Etkinlikler İçin Bando Ekibi',
-  'interaktif-orkestra': 'İnteraktif Orkestra', 'zaffe-davul-sov': 'Zaffe Davul Şov', 'duo-trio': 'Duo / Trio Ekibi',
+  'interaktif-orkestra': 'İnteraktif Orkestra', 'zaffe-davul-sov': 'Zaffe Davul Şov', 'duo-trio': 'Duo ve Trio Ekibi',
   'dj': 'DJ', 'saksafon-performansi': "Saksafon Performansı (DJ'inize eşlik olarak)",
   'perkusyon-performansi': "Perküsyon Performansı (DJ'inize eşlik olarak)",
-  'davul-zurna': 'Davul Zurna', 'zeybek': 'Zeybek Ekibi', 'horon': 'Horon Ekibi'
+  'davul-zurna': 'Davul Zurna Ekibi', 'zeybek': 'Zeybek Ekibi', 'horon': 'Horon Ekibi'
 };
 // Fiyatlar sayfasında hizmetin eski adı kaldıysa o da tanınır
-const ESKI_AD = { 'bando-ekibi': 'Bando Ekibi', 'zeybek': 'Zeybek', 'horon': 'Horon' };
+const ESKI_AD = { 'bando-ekibi': 'Bando Ekibi', 'zeybek': 'Zeybek', 'horon': 'Horon', 'duo-trio': 'Duo / Trio Ekibi', 'davul-zurna': 'Davul Zurna' };
 // Yeni eklenen hizmetlerin Fiyatlar sayfasındaki satırları: [hizmet, kadro, dk, süre adı]
 const YENI_SATIRLAR = ['saksafon-performansi', 'perkusyon-performansi'].reduce((a, id) =>
   a.concat([[60, '1 saat']]
