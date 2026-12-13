@@ -107,7 +107,7 @@ SVC = [
   s='Işıklı davullarla gelin damat girişi.',
   rows=[('Gösteri', 'Işıklı davullarla ritim, ışık ve hareketin birleştiği görsel zaffe şovu.')],
   note='Gelin ve damadın girişinde özel bir karşılama sunar. Darbukalı seçenekte ritme ek bir renk katılır.'),
- dict(id='duo-trio', n='Duo / Trio Ekibi', d='', ph='duo', cities=DUO,
+ dict(id='duo-trio', n='Duo ve Trio Ekibi', d='', ph='duo', cities=DUO,
   s='Çello, keman ve yan flütle zarif canlı müzik.',
   rows=[('Ekip', 'Çello, keman ve yan flüt ile sunulan zarif canlı müzik.')],
   note='Nikâh, nişan, kokteyl ve kurumsal davet gibi sakin ve şık ortamlara uygun, kulağa hoş bir atmosfer yaratır.'),
@@ -121,7 +121,7 @@ SVC = [
  dict(id='perkusyon-performansi', n="Perküsyon Performansı (DJ'inize eşlik olarak)", d='1 saat', cities=IST,
   s="Kendi DJ'inizin müziğine canlı perküsyonla eşlik.",
   rows=[('Hizmet', "Etkinliğinizdeki DJ'in çaldığı müziğe canlı perküsyonla eşlik eden ritim performansı; dans pistini hareketlendirir.")]),
- dict(id='davul-zurna', n='Davul Zurna', d='', ph='dz', cities=IST,
+ dict(id='davul-zurna', n='Davul Zurna Ekibi', d='', ph='dz', cities=IST,
   s='Geleneksel karşılama, yürüyüş ve oyun anları.',
   rows=[('Ekip', 'Geleneksel davul ve zurna ile karşılama, yürüyüş ve oyun anlarına eşlik eden canlı sunum.')]),
  dict(id='zeybek', n='Zeybek Ekibi', d='', cities=IST,
@@ -145,7 +145,7 @@ def city_answer():
     return ('Bando ekiplerimizle (gelin alma bandosu, düğün bandosu ve kurumsal etkinlikler için bando ekibi) ' + ', '.join(srt(BANDO)) + '; '
             'zaffe davul şov ekibimizle ' + ', '.join(srt(ZAFFE)) + '; '
             'interaktif orkestramızla ' + ', '.join(srt(ORK)) + '; '
-            'Duo / Trio ekibimizle ' + ', '.join(srt(DUO)) + ' illerinde sizlerle buluşuyoruz. '
+            'Duo ve Trio ekibimizle ' + ', '.join(srt(DUO)) + ' illerinde sizlerle buluşuyoruz. '
             "DJ, saksafon ve perküsyon performansı, davul zurna, zeybek ve horon ekiplerimiz ise İstanbul'daki etkinliklerinize eşlik ediyor. "
             "Şehriniz listede yoksa WhatsApp'tan yazmanız yeterli; birlikte bir çözüm arayalım.")
 
@@ -172,7 +172,7 @@ PH = {'bando': [
  'duo': [
  ('img/duo-9.webp', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında', 1400, 1050),
  ('img/duo-7.webp', 'Keman, çello ve yan flüt üçlüsü bağ bahçesinde gün batımında', 1400, 1050),
- ('img/duo-1r.webp', 'Duo / Trio ekibi bahçe davetinde yan flüt, çello ve keman çalıyor', 1400, 934),
+ ('img/duo-1r.webp', 'Duo ve Trio ekibi bahçe davetinde yan flüt, çello ve keman çalıyor', 1400, 934),
  ('img/duo-2r.webp', 'Siyah kıyafetli trio, çello, yan flüt ve kemanla davet bahçesinde', 1400, 1050),
  ('img/duo-3r.webp', 'Beyaz kıyafetli duo, keman ve çello ile kır düğününde', 1400, 788),
  ('img/duo-4r.webp', 'Keman ve çello ikilisi restoran terasında', 893, 1400),
@@ -187,7 +187,7 @@ VID = {
 }
 GAL = [('bando', 'Bando Ekibi', 'Gelin alma, düğün girişi ve kurumsal etkinliklerde saksafon, trompet, trampet ve davulla.'),
        ('zaffe', 'Zaffe Show', 'Işıklı davullarla gelin ve damat girişi.'),
-       ('duo', 'Duo / Trio Ekibi', 'Çello, keman ve yan flüt; bahçe davetleri, nikâh ve kokteyller.'),
+       ('duo', 'Duo ve Trio Ekibi', 'Çello, keman ve yan flüt; bahçe davetleri, nikâh ve kokteyller.'),
        ('dz', 'Davul Zurna', 'Gelin alma, karşılama ve oyun anlarında geleneksel davul zurna.')]
 
 NAV = [('', 'Ana sayfa'), ('hizmetler/', 'Hizmetler'), ('zaffe-show/', 'Zaffe Show'), ('galeri/', 'Galeri'),
@@ -263,7 +263,7 @@ def ld(obj):
 ORG = {
  "@context": "https://schema.org", "@type": "EntertainmentBusiness", "@id": BASE + "#isletme",
  "name": NAME, "url": BASE, "telephone": "+" + PHONE, "foundingDate": "2018", "image": BASE + "img/og.jpg", "logo": BASE + "img/og.jpg",
- "description": "Düğün, gelin alma, nişan, kına, sünnet, kurumsal ve açık hava etkinlikleri için canlı bando, interaktif orkestra, ışıklı zaffe davul şov, Duo / Trio, DJ, davul zurna, zeybek ve horon ekipleri.",
+ "description": "Düğün, gelin alma, nişan, kına, sünnet, kurumsal ve açık hava etkinlikleri için canlı bando, interaktif orkestra, ışıklı zaffe davul şov, Duo ve Trio, DJ, davul zurna, zeybek ve horon ekipleri.",
  "sameAs": [IG],
  "areaServed": [{"@type": "City", "name": c} for c in ALL_CITIES],
  "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Hizmetler", "itemListElement": [
@@ -300,8 +300,9 @@ def arama_dizini(pages):
 
 
 CARET = '<svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+# Hizmet grupları (menüdeki kanat ve Hizmetler sayfası). Başlığı None olan grup başlıksız, öne çıkan gösteriler olarak ayrı durur.
 HZ_KOLON = [[('Bando ekiplerimiz', ['gelin-alma-bandosu', 'dugun-bandosu', 'bando-ekibi'])],
-            [('Zaffe davul şov', ['zaffe-davul-sov']), ('İnteraktif orkestra', ['interaktif-orkestra']), ('Duo / Trio ekibi', ['duo-trio'])],
+            [(None, ['zaffe-davul-sov', 'interaktif-orkestra', 'duo-trio'])],
             [('DJ ve canlı eşlik', ['dj', 'saksafon-performansi', 'perkusyon-performansi'])],
             [('Geleneksel ekipler', ['davul-zurna', 'zeybek', 'horon'])]]
 HZ_GRUP = [g for k in HZ_KOLON for g in k]
@@ -310,7 +311,7 @@ assert sorted(i for _, L in HZ_GRUP for i in L) == sorted(s['id'] for s in SVC)
 
 def hizmet_kanadi(R):
     sv = {s['id']: s for s in SVC}
-    cols = ''.join('<div class="hzk">' + ''.join(f'<div class="hzg"><h2>{E(g)}</h2>' + ''.join(
+    cols = ''.join('<div class="hzk">' + ''.join((f'<div class="hzg"><h2>{E(g)}</h2>' if g else '<div class="hzg one" aria-label="Öne çıkan gösteriler" role="group">') + ''.join(
         f'<a href="{R}hizmetler/{i}/"><b>{E(sv[i]["n"])}</b><span>{E(sv[i]["s"])}</span></a>' for i in L) + '</div>'
         for g, L in kol) + '</div>' for kol in HZ_KOLON)
     return f'''<div id="hzm" class="hzm" role="region" aria-label="Hizmetlerimiz"><div class="hzw">
@@ -419,14 +420,14 @@ def steps_li():
 # Ana sayfa kayan görselleri: (görsel, en, boy, slogan, alt başlık, bağlantı, bağlantı metni)
 SLAYT = [
  ('img/bando-2.webp', 1050, 1400, 'Gelin almadan düğün girişine bando coşkusu',
-  "Bando ekibimizden zaffe davul şova, interaktif orkestradan Duo / Trio ekibine; 2018'den beri düğün, nişan, kına ve kurumsal etkinliklerde yanınızdayız.",
+  "Bando ekibimizden zaffe davul şova, interaktif orkestradan Duo ve Trio ekibine; 2018'den beri düğün, nişan, kına ve kurumsal etkinliklerde yanınızdayız.",
   'hizmetler/', 'Hizmetlerimiz', 'Kırmızı ceketli bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla açık hava düğününde'),
  ('img/duo-9.webp', 1400, 1050, 'Nikâhınıza zarif bir canlı müzik eşliği',
-  'Çello, keman ve yan flütten oluşan Duo / Trio ekibimiz nikâh, kokteyl ve yemek anlarınızı müzikle süslüyor.',
-  'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında'),
+  'Çello, keman ve yan flütten oluşan Duo ve Trio ekibimiz nikâh, kokteyl ve yemek anlarınızı müzikle süslüyor.',
+  'hizmetler/duo-trio/', 'Duo ve Trio ekibi', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında'),
  ('img/duo-7.webp', 1400, 1050, 'Gün batımında, bağ bahçesinde canlı müzik',
   'Keman, çello ve yan flüt üçlümüz açık hava davetlerinde, kokteyl ve yemek saatlerinde zarif bir atmosfer yaratıyor.',
-  'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Keman, çello ve yan flüt üçlüsü bağ bahçesinde gün batımında'),
+  'hizmetler/duo-trio/', 'Duo ve Trio ekibi', 'Keman, çello ve yan flüt üçlüsü bağ bahçesinde gün batımında'),
  ('img/duo-1r.webp', 1400, 934, 'Kır düğününden salona, her mekânda sahnedeyiz',
   "İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde düğün salonlarında, otellerde ve kır bahçelerinde canlı müzik ve gösteri.",
   'bolgeler/istanbul/', 'Hizmet bölgeleri', 'Bahçe davetinde yan flüt, çello ve keman çalan trio'),
@@ -482,7 +483,7 @@ def home(R):
   </div></div>
 
   <div class="band" style="padding-top:0"><div class="wrap">
-    <div class="head"><div><h2>Sahneden kareler</h2><p>Duo / Trio ekibimiz davetlerde.</p></div><a class="btn ghost" href="{R}galeri/">Galeri</a></div>
+    <div class="head"><div><h2>Sahneden kareler</h2><p>Duo ve Trio ekibimiz davetlerde.</p></div><a class="btn ghost" href="{R}galeri/">Galeri</a></div>
     {shots('duo', R)}
   </div></div>
 
@@ -507,17 +508,23 @@ def home(R):
 </section>'''
 
 
+def hizmet_maddesi(s, R, et, ek=''):
+    dl = ''.join(f'<dt>{E(a)}</dt><dd>{E(b)}</dd>' for a, b in s['rows'])
+    if s.get('flow'):
+        dl += '<dt>Program akışı</dt><dd><ul>' + ''.join(f'<li>{E(x)}</li>' for x in s['flow']) + '</ul></dd>'
+    dl += f'<dt>Şehirler</dt><dd>{cities_ul(s["cities"])}</dd>'
+    media = ''
+    if s.get('ph'):
+        media = vids(s['ph'], R, 'margin:14px 0 0') + shots(s['ph'], R, style='margin-top:10px')
+    return (f'''<article class="s{ek}" id="{s['id']}"><div><{et} class="h3"><a href="{R}hizmetler/{s['id']}/">{E(s['n'])}</a></{et}>{f'<span class="dur">{E(s["d"])}</span>' if s['d'] else ''}</div><div><dl>{dl}</dl>{f'<p style="margin:12px 0 0">{E(s["note"])}</p>' if s.get('note') else ''}{media}<div class="asks"><a class="ask" href="{R}hizmetler/{s['id']}/">Ayrıntılı bilgi →</a><a class="ask" href="{R}iletisim/?hizmet={s['id']}">Teklif isteyin →</a></div></div></article>''')
+
+
 def services(R):
     arts = []
-    for s in SVC:
-        dl = ''.join(f'<dt>{E(a)}</dt><dd>{E(b)}</dd>' for a, b in s['rows'])
-        if s.get('flow'):
-            dl += '<dt>Program akışı</dt><dd><ul>' + ''.join(f'<li>{E(x)}</li>' for x in s['flow']) + '</ul></dd>'
-        dl += f'<dt>Şehirler</dt><dd>{cities_ul(s["cities"])}</dd>'
-        media = ''
-        if s.get('ph'):
-            media = vids(s['ph'], R, 'margin:14px 0 0') + shots(s['ph'], R, style='margin-top:10px')
-        arts.append(f'''<article class="s" id="{s['id']}"><div><h2 class="h3"><a href="{R}hizmetler/{s['id']}/">{E(s['n'])}</a></h2>{f'<span class="dur">{E(s["d"])}</span>' if s['d'] else ''}</div><div><dl>{dl}</dl>{f'<p style="margin:12px 0 0">{E(s["note"])}</p>' if s.get('note') else ''}{media}<div class="asks"><a class="ask" href="{R}hizmetler/{s['id']}/">Ayrıntılı bilgi →</a><a class="ask" href="{R}iletisim/?hizmet={s['id']}">Teklif isteyin →</a></div></div></article>''')
+    sv = {s['id']: s for s in SVC}
+    for g, L in HZ_GRUP:
+        arts.append(f'<div class="sgrup"><h2>{E(g)}</h2></div>' if g else '<div class="sgrup bos" aria-hidden="true"></div>')
+        arts.extend(hizmet_maddesi(sv[i], R, 'h3' if g else 'h2', '' if g else ' one') for i in L)
     citylist = ''.join(f'<div class="card"><h3><a href="{R}bolgeler/{SLUG[c]}/">{E(c)}</a></h3><ul class="clist">' + ''.join(f'<li><a href="{R}hizmetler/{s["id"]}/">{E(s["n"])}</a></li>' for s in BY_CITY[c]) + '</ul></div>' for c in ALL_CITIES)
     return f'''<section>
   {ph_band('Hizmetler', 'Gelin alma bandosu, düğün bandosu, interaktif orkestra, zaffe davul şov ve daha fazlası. Etkinliğinize göre birkaç hizmeti aynı teklifte birleştirebiliriz.')}
@@ -721,7 +728,7 @@ def city_kind(c, kisa=False):
     if ids & {'gelin-alma-bandosu', 'dugun-bandosu', 'bando-ekibi'}: k.append('Bando')
     if 'zaffe-davul-sov' in ids: k.append('Zaffe')
     if 'interaktif-orkestra' in ids: k.append('Orkestra')
-    if 'duo-trio' in ids: k.append('Duo / Trio')
+    if 'duo-trio' in ids: k.append('Duo ve Trio')
     if 'davul-zurna' in ids: k.append('Davul Zurna')
     if 'dj' in ids: k.append('DJ')
     if kisa: k = k[:3]
@@ -746,7 +753,7 @@ def city_body(c):
 def city_meta(c):
     ids = {x['id'] for x in BY_CITY[c]}
     L = [n for i, n in [('gelin-alma-bandosu', 'gelin alma ve düğün bandosu'), ('zaffe-davul-sov', 'zaffe davul şov'),
-                        ('interaktif-orkestra', 'interaktif orkestra'), ('duo-trio', 'Duo / Trio'), ('davul-zurna', 'davul zurna'), ('dj', 'DJ')] if i in ids][:4]
+                        ('interaktif-orkestra', 'interaktif orkestra'), ('duo-trio', 'Duo ve Trio'), ('davul-zurna', 'davul zurna'), ('dj', 'DJ')] if i in ids][:4]
     if len(L) == 1: L = ['gelin alma bandosu', 'düğün bandosu', 'kurumsal etkinlik bandosu']
     names = ', '.join(L[:-1]) + ' ve ' + L[-1]
     return (f'{c} {city_kind(c, True)} Ekibi | Bando Show',
@@ -770,8 +777,8 @@ def about(R):
       <p><a href="{su('zaffe-davul-sov')}">Zaffe davul şov</a> ekibimiz ışıklı davullarla gelin ve damadın salona girişini unutulmaz bir ana dönüştürüyor. Ritmi, ışıkları ve koreografisiyle salondaki herkesin gözünü çiftin üzerine topluyor.</p>
       <h3>İnteraktif orkestra</h3>
       <p><a href="{su('interaktif-orkestra')}">İnteraktif orkestramız</a> solistleriyle sevilen şarkıları canlı seslendiriyor, davetlilerinizi de şarkılara ve dansa katıyor. Repertuvarı davetinizin havasına göre birlikte belirliyoruz.</p>
-      <h3>Duo / Trio ekibi</h3>
-      <p>Çello, keman ve yan flütten oluşan <a href="{su('duo-trio')}">Duo / Trio ekibimiz</a> nikâh, kokteyl, yemek ve karşılama anlarına zarif bir canlı müzik eşliği katıyor.</p>
+      <h3>Duo ve Trio ekibi</h3>
+      <p>Çello, keman ve yan flütten oluşan <a href="{su('duo-trio')}">Duo ve Trio ekibimiz</a> nikâh, kokteyl, yemek ve karşılama anlarına zarif bir canlı müzik eşliği katıyor.</p>
       <h3>DJ ve canlı eşlik</h3>
       <p><a href="{su('dj')}">DJ</a> hizmetimizle dans pistini gece boyunca canlı tutuyoruz. Dilerseniz kendi DJ'inize eşlik eden <a href="{su('saksafon-performansi')}">saksafon performansı</a> ya da <a href="{su('perkusyon-performansi')}">perküsyon performansı</a> ile eğlenceye canlı bir renk katıyoruz.</p>
       <h3>Geleneksel ekipler</h3>
@@ -798,13 +805,13 @@ PAGES = [
   "Gelin alma bandosu, düğün bandosu, interaktif orkestra ve ışıklı zaffe davul şov. İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde. WhatsApp: 0551 881 11 50",
   home, ld(ORG)),
  ('hizmetler/', 'Hizmetler | Gelin Alma Bandosu, Düğün Bandosu, Orkestra | Bando Show',
-  'Gelin alma bandosu, düğün bandosu, kurumsal bando ekibi, interaktif orkestra, zaffe davul şov, Duo / Trio, DJ, davul zurna, zeybek ve horon. Şehirlere göre hizmetler.',
+  'Gelin alma bandosu, düğün bandosu, kurumsal bando ekibi, interaktif orkestra, zaffe davul şov, Duo ve Trio, DJ, davul zurna, zeybek ve horon. Şehirlere göre hizmetler.',
   services, ''),
  ('zaffe-show/', 'Zaffe Show | Işıklı Davul Şov ile Gelin Damat Girişi | Bando Show',
   'Işıklı davullarla 30 dakikalık zaffe davul şov. İstanbul, Ankara, İzmir, Bursa, Kocaeli, Sakarya, Tekirdağ ve Yalova\'da gelin damat girişi.',
   zaffe, ''),
- ('galeri/', 'Galeri | Zaffe, Duo / Trio ve Davul Zurna Videoları | Bando Show',
-  'Bando Show ekiplerinin düğün, nişan ve davetlerden fotoğraf ve videoları: zaffe davul şov, Duo / Trio ekibi ve gelin almada davul zurna.',
+ ('galeri/', 'Galeri | Zaffe, Duo ve Trio ve Davul Zurna Videoları | Bando Show',
+  'Bando Show ekiplerinin düğün, nişan ve davetlerden fotoğraf ve videoları: zaffe davul şov, Duo ve Trio ekibi ve gelin almada davul zurna.',
   gallery, ''),
  ('nasil-calisiyoruz/', 'Nasıl Çalışıyoruz | Teklif, Kapora, Rezervasyon | Bando Show',
   'Teklif almadan etkinlik gününe kadar süreç: bilgi, teklif, kapora ile rezervasyon ve etkinlik günü.',
@@ -818,7 +825,7 @@ PAGES = [
   contact, ''),
 ]
 PAGES.insert(5, ('hakkimizda/', "Hakkımızda | 2018'den Beri Bando, Zaffe ve Orkestra | Bando Show",
-  "2018'den beri düğün, nişan, kına, sünnet ve kurumsal etkinliklerde gelin alma bandosu, zaffe davul şov, orkestra ve Duo / Trio ekipleriyle 9 şehirde hizmet veriyoruz.",
+  "2018'den beri düğün, nişan, kına, sünnet ve kurumsal etkinliklerde gelin alma bandosu, zaffe davul şov, orkestra ve Duo ve Trio ekipleriyle 9 şehirde hizmet veriyoruz.",
   about, ld({"@context": "https://schema.org", "@type": "AboutPage", "url": BASE + "hakkimizda/", "name": "Hakkımızda",
              "about": {"@id": BASE + "#isletme"}}) + ld(crumbs_ld([("Hakkımızda", "hakkimizda/")]))))
 PAGES += [(svc_url(sid), HIZMET_METIN[sid]['title'], HIZMET_METIN[sid]['desc'], svc_body(sid), svc_ld(sid)) for sid in SVC_BY_ID]
