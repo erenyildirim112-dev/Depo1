@@ -1,8 +1,20 @@
-// Yükleniyor ekranı: sayfa hazır olunca (en geç 2,5 sn) kaybolur
-(()=>{const yk=document.getElementById('yk');if(!yk)return;let k=0;
-  const kapat=()=>{if(k)return;k=1;yk.classList.add('bitti');setTimeout(()=>yk.remove(),700)};
-  if(document.readyState==='complete')kapat();else addEventListener('load',kapat,{once:true});
-  setTimeout(kapat,2500);addEventListener('pageshow',e=>{if(e.persisted)kapat()});
+// Yükleniyor ekranı: açılışta en az 0,8 sn görünür, sayfa hazır olunca (en geç 2,5 sn) kaybolur.
+// Site içi bir bağlantıya tıklanınca hemen yeniden belirir ve halka yeni sayfa açılana kadar döner.
+(()=>{const yk=document.getElementById('yk');if(!yk)return;let k=0,yedek=null;
+  const kapat=()=>{if(k)return;k=1;yk.classList.add('bitti')};
+  const hazir=()=>setTimeout(kapat,Math.max(0,800-performance.now()));
+  if(document.readyState==='complete')hazir();else addEventListener('load',hazir,{once:true});
+  setTimeout(kapat,2500);
+  const ac=()=>{k=0;yk.style.animation='none';yk.classList.remove('bitti');clearTimeout(yedek);yedek=setTimeout(kapat,8000)};
+  addEventListener('pageshow',e=>{if(e.persisted){clearTimeout(yedek);k=0;kapat()}});
+  document.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const a=e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
+    const u=new URL(a.href,location.href);
+    if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))return;
+    if(u.pathname===location.pathname&&u.search===location.search)return; // aynı sayfa / #bölüm
+    ac();
+  });
 })();
 {
 /* Eski tek sayfa adresleri (#hizmetler gibi) yeni sayfalara yönlensin */

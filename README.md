@@ -65,6 +65,6 @@ Başlıktaki büyüteç düğmesi arama penceresini açar (bilgisayarda `/` tuş
 
 ## Ana sayfa kayan görseller
 
-Sayfa açılırken ortada logo ve dönen halka olan bir yükleniyor ekranı görünür; sayfa hazır olunca (en geç 2,5 saniye) kaybolur.
+Sayfa açılırken ve site içi bir bağlantıya tıklanınca ortada logo ve dönen halka olan bir yükleniyor ekranı hemen belirir; yeni sayfa hazır olunca (en az 0,8, en geç 2,5 saniye) kaybolur.
 
 Görseller, sloganlar ve alt başlıklar `build.py` içindeki `SLAYT` listesindedir. Yeni bir görsel eklemek için dosyayı `img/` klasörüne koyup listeye bir satır eklemek yeterlidir. Dikey görseller kırpılmadan tam boy gösterilir: masaüstünde fotoğraf solda, yazı sağda; telefonda iki yanda bulanık zeminle.
