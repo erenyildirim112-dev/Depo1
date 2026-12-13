@@ -465,7 +465,7 @@ def home(R):
   <div class="tipler"><div class="wrap"><span>Etkinlikleriniz:</span><ul class="types">{''.join(f'<li>{E(t)}</li>' for t in TYPES)}</ul></div></div>
 
   <div class="band"><div class="wrap">
-    <div class="head"><div><h2>Ne yapıyoruz</h2><p>Her hizmetin ekibini, repertuvarını, süresini ve şehirlerini Hizmetler sayfasında bulabilirsiniz.</p></div><a class="btn ghost" href="{R}hizmetler/">Tüm hizmetler</a></div>
+    <div class="head"><div><h2>Neler yapıyoruz</h2><p>Her hizmetin ekibini, repertuvarını, süresini ve şehirlerini Hizmetler sayfasında bulabilirsiniz.</p></div><a class="btn ghost" href="{R}hizmetler/">Tüm hizmetler</a></div>
     <div class="grid">{mini}</div>
   </div></div>
 
