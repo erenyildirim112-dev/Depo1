@@ -166,7 +166,10 @@ FAQ = [
  ('Şarkı isteğinde bulunabilir miyim?', 'Tabii ki. Giriş şarkınızı, özel anlarınız için düşündüğünüz parçaları ya da sevdiğiniz şarkıları formdaki "Özel istekleriniz" alanına yazabilirsiniz. Program akışını konuşurken isteklerinizi birlikte değerlendiriyoruz.'),
 ]
 
-PH = {'duo': [
+PH = {'bando': [
+ ('img/bando-1.webp', 'Bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla birlikte', 828, 550)],
+ 'duo': [
+ ('img/duo-8.webp', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında', 1400, 1050),
  ('img/duo-7.webp', 'Keman, çello ve yan flüt üçlüsü bağ bahçesinde gün batımında', 1400, 1050),
  ('img/duo-1.webp', 'Duo / Trio ekibi bahçe davetinde yan flüt, çello ve keman çalıyor', 1400, 934),
  ('img/duo-2.webp', 'Siyah kıyafetli trio, çello, yan flüt ve kemanla davet bahçesinde', 1400, 1050),
@@ -181,7 +184,8 @@ VID = {
          ('vid/duo-3.mp4?v=2', 'vid/duo-3.jpg?v=2', 'Beyaz kıyafetli üçlü kır davetinde güneşli bir öğleden sonra çalıyor', 1280, 720)],
  'dz': [('vid/dz-1.mp4?v=2', 'vid/dz-1.jpg?v=2', 'Davul zurna ekibi gelin almada gelin, damat ve misafirlerle oynuyor', 720, 720)],
 }
-GAL = [('zaffe', 'Zaffe Show', 'Işıklı davullarla gelin ve damat girişi.'),
+GAL = [('bando', 'Bando Ekibi', 'Gelin alma, düğün girişi ve kurumsal etkinliklerde saksafon, trompet, trampet ve davulla.'),
+       ('zaffe', 'Zaffe Show', 'Işıklı davullarla gelin ve damat girişi.'),
        ('duo', 'Duo / Trio Ekibi', 'Çello, keman ve yan flüt; bahçe davetleri, nikâh ve kokteyller.'),
        ('dz', 'Davul Zurna', 'Gelin alma, karşılama ve oyun anlarında geleneksel davul zurna.')]
 
@@ -412,25 +416,29 @@ SLAYT = [
  ('img/slayt/zaffe-sis.webp', 720, 1280, 'En mutlu gününüze canlı müzik ve gösteri',
   "Gelin alma bandosundan zaffe davul şova, interaktif orkestradan Duo / Trio ekibine; 2018'den beri düğün, nişan, kına ve kurumsal etkinliklerde yanınızdayız.",
   'hizmetler/', 'Hizmetlerimiz', 'Işıklı davullar, sis ve kıvılcımlar eşliğinde zaffe davul şov girişi'),
- ('img/duo-1.webp', 1400, 934, 'Nikâhınıza zarif bir canlı müzik eşliği',
+ ('img/bando-1.webp', 828, 550, 'Gelin almadan düğün girişine bando coşkusu',
+  'Saksafon, trompet, trampet ve davuldan oluşan bando ekibimiz gelin alma, düğün girişi ve kurumsal etkinliklerde neşeli bir karşılama yapıyor.',
+  'hizmetler/dugun-bandosu/', 'Düğün bandosu', 'Bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla birlikte'),
+ ('img/duo-8.webp', 1400, 1050, 'Nikâhınıza zarif bir canlı müzik eşliği',
   'Çello, keman ve yan flütten oluşan Duo / Trio ekibimiz nikâh, kokteyl ve yemek anlarınızı müzikle süslüyor.',
-  'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Bahçe düğününde çello, keman ve yan flüt çalan trio'),
+  'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında'),
  ('img/slayt/davul-zurna.webp', 720, 720, 'Kapıda davul zurna, gönüllerde coşku',
   'Gelin almadan kınaya, karşılamadan halaya; geleneksel ekiplerimizle düğününüze yöresel bir renk katıyoruz.',
   'hizmetler/davul-zurna/', 'Davul zurna', 'Gelin alma sırasında davul zurna eşliğinde oynayan gelin ve davetliler'),
- ('img/duo-6.webp', 1320, 729, 'Kır düğününden salona, her mekânda sahnedeyiz',
+ ('img/duo-1.webp', 1400, 934, 'Kır düğününden salona, her mekânda sahnedeyiz',
   "İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde düğün salonlarında, otellerde ve kır bahçelerinde canlı müzik ve gösteri.",
-  'bolgeler/istanbul/', 'Hizmet bölgeleri', 'Bağ evinde açık havada çalan trio ekibi'),
+  'bolgeler/istanbul/', 'Hizmet bölgeleri', 'Bahçe davetinde yan flüt, çello ve keman çalan trio'),
 ]
 
 
 def slider(R):
     sl = ''
     for i, (src, w, h, bas, alt, link, ltxt, aciklama) in enumerate(SLAYT):
-        dik = h >= w
+        dik = h >= w or w < 1200  # dikey ya da küçük görseller çerçeveli gösterilir
+        yatay = dik and w > h
         yuk = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
         etiket = 'h1' if i == 0 else 'h2'
-        sl += (f'<div class="sl{" dik" if dik else ""}{" on" if i == 0 else ""}" role="group" aria-roledescription="slayt" aria-label="{i + 1} / {len(SLAYT)}"'
+        sl += (f'<div class="sl{" dik" if dik else ""}{" yatay" if yatay else ""}{" on" if i == 0 else ""}" role="group" aria-roledescription="slayt" aria-label="{i + 1} / {len(SLAYT)}"'
                + ('' if i == 0 else ' aria-hidden="true"') + '>'
                + f'<img class="bg" src="{R}{src}" width="{w}" height="{h}" alt="{E(aciklama)}" {yuk} decoding="async">'
                + (f'<img class="fg" src="{R}{src}" width="{w}" height="{h}" alt="" {yuk} decoding="async">' if dik else '')
