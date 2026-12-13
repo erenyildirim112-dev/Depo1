@@ -368,3 +368,10 @@ header.gizle{transform:translateY(calc(-100% - 4px))}
  .sl p{font-size:15.5px;line-height:1.5}
  .sl .cta{margin-top:12px}.sl .cta .btn{padding-block:10px}
 }}
+/* telefon: tüm görseller trio fotoğrafının oranında (4:3), alttan ve üstten eşit kırpılır; yanlarda boşluk kalmaz */
+@media(max-width:760px),(orientation:portrait) and (max-width:1100px){
+ .sl .med{height:auto;aspect-ratio:4/3}
+ .sl .bg{display:none}
+ .sl .fg{object-fit:cover;object-position:50% 50%}
+ .slalt{top:calc(100vw * 3 / 4 + 8px)}
+}
