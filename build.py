@@ -414,15 +414,15 @@ def steps_li():
 # ---------------------------------------------------------------- sayfalar
 # Ana sayfa kayan görselleri: (görsel, en, boy, slogan, alt başlık, bağlantı, bağlantı metni)
 SLAYT = [
- ('img/slayt/zaffe-sis.webp', 720, 1280, 'En mutlu gününüze canlı müzik ve gösteri',
-  "Gelin alma bandosundan zaffe davul şova, interaktif orkestradan Duo / Trio ekibine; 2018'den beri düğün, nişan, kına ve kurumsal etkinliklerde yanınızdayız.",
-  'hizmetler/', 'Hizmetlerimiz', 'Işıklı davullar, sis ve kıvılcımlar eşliğinde zaffe davul şov girişi'),
  ('img/bando-2.webp', 1050, 1400, 'Gelin almadan düğün girişine bando coşkusu',
-  'Saksafon, trompet, trampet ve davuldan oluşan bando ekibimiz gelin alma, düğün girişi ve kurumsal etkinliklerde neşeli bir karşılama yapıyor.',
-  'hizmetler/dugun-bandosu/', 'Düğün bandosu', 'Kırmızı ceketli bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla açık hava düğününde'),
+  "Bando ekibimizden zaffe davul şova, interaktif orkestradan Duo / Trio ekibine; 2018'den beri düğün, nişan, kına ve kurumsal etkinliklerde yanınızdayız.",
+  'hizmetler/', 'Hizmetlerimiz', 'Kırmızı ceketli bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla açık hava düğününde'),
  ('img/duo-8.webp', 1400, 1050, 'Nikâhınıza zarif bir canlı müzik eşliği',
   'Çello, keman ve yan flütten oluşan Duo / Trio ekibimiz nikâh, kokteyl ve yemek anlarınızı müzikle süslüyor.',
   'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında'),
+ ('img/slayt/zaffe-sis.webp', 720, 1280, 'Işıklar, sis ve ritimle unutulmaz bir giriş',
+  'Zaffe davul şov ekibimiz ışıklı davullar ve koreografiyle gelin ve damadın salona girişini büyüleyici bir gösteriye dönüştürüyor.',
+  'hizmetler/zaffe-davul-sov/', 'Zaffe davul şov', 'Işıklı davullar, sis ve kıvılcımlar eşliğinde zaffe davul şov girişi'),
  ('img/slayt/davul-zurna.webp', 720, 720, 'Kapıda davul zurna, gönüllerde coşku',
   'Gelin almadan kınaya, karşılamadan halaya; geleneksel ekiplerimizle düğününüze yöresel bir renk katıyoruz.',
   'hizmetler/davul-zurna/', 'Davul zurna', 'Gelin alma sırasında davul zurna eşliğinde oynayan gelin ve davetliler'),
@@ -431,24 +431,28 @@ SLAYT = [
   'bolgeler/istanbul/', 'Hizmet bölgeleri', 'Bahçe davetinde yan flüt, çello ve keman çalan trio'),
 ]
 
+# Masaüstünde fotoğrafın hangi bölgesi ortada kalsın (yatay %, dikey %)
+ODAK = {'img/slayt/zaffe-sis.webp': '50% 38%', 'img/bando-2.webp': '50% 34%',
+        'img/duo-8.webp': '50% 55%', 'img/slayt/davul-zurna.webp': '50% 55%', 'img/duo-1.webp': '50% 45%'}
+
 
 def slider(R):
     sl = ''
     for i, (src, w, h, bas, alt, link, ltxt, aciklama) in enumerate(SLAYT):
-        dik = h >= w or w < 1200  # dikey ya da küçük görseller çerçeveli gösterilir
-        yatay = dik and w > h
         yuk = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
         etiket = 'h1' if i == 0 else 'h2'
-        sl += (f'<div class="sl{" dik" if dik else ""}{" yatay" if yatay else ""}{" on" if i == 0 else ""}" role="group" aria-roledescription="slayt" aria-label="{i + 1} / {len(SLAYT)}"'
-               + ('' if i == 0 else ' aria-hidden="true"') + '>'
-               + f'<img class="bg" src="{R}{src}" width="{w}" height="{h}" alt="{E(aciklama)}" {yuk} decoding="async">'
-               + (f'<img class="fg" src="{R}{src}" width="{w}" height="{h}" alt="" {yuk} decoding="async">' if dik else '')
+        odak = ODAK.get(src, '50% 40%')
+        sl += (f'<div class="sl{" on" if i == 0 else ""}" role="group" aria-roledescription="slayt" aria-label="{i + 1} / {len(SLAYT)}"'
+               + ('' if i == 0 else ' aria-hidden="true"') + '><div class="med">'
+               + f'<img class="bg" src="{R}{src}" width="{w}" height="{h}" alt="" style="--op:{odak}" {yuk} decoding="async">'
+               + f'<img class="fg" src="{R}{src}" width="{w}" height="{h}" alt="{E(aciklama)}" {yuk} decoding="async"></div>'
                + f'<div class="ic"><div class="tx"><{etiket}>{E(bas)}</{etiket}><p>{E(alt)}</p>'
                + f'<div class="cta"><a class="btn brass" href="{R}iletisim/">Hızlı teklif al</a><a class="btn ghost" href="{R}{link}">{E(ltxt)} →</a></div></div></div></div>')
     dots = ''.join(f'<button type="button" aria-label="{i + 1}. görsel"{" aria-current=\"true\"" if i == 0 else ""}><i></i></button>' for i in range(len(SLAYT)))
     return f'''<div class="slider" role="region" aria-roledescription="kayan görseller" aria-label="Öne çıkanlar">
     {sl}
-    <div class="slalt"><div class="sldots">{dots}</div><button class="slpause" type="button" aria-label="Kaydırmayı durdur">❚❚</button><span class="slsp"></span><button class="slok sol" type="button" aria-label="Önceki görsel">‹</button><button class="slok sag" type="button" aria-label="Sonraki görsel">›</button></div>
+    <div class="slalt"><div class="sldots">{dots}</div><button class="slpause" type="button" aria-label="Kaydırmayı durdur">❚❚</button></div>
+    <button class="slok sol" type="button" aria-label="Önceki görsel">‹</button><button class="slok sag" type="button" aria-label="Sonraki görsel">›</button>
   </div>'''
 
 
