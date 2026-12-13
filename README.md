@@ -65,4 +65,4 @@ Başlıktaki büyüteç düğmesi arama penceresini açar (bilgisayarda `/` tuş
 
 ## Ana sayfa kayan görseller
 
-Görseller, sloganlar ve alt başlıklar `build.py` içindeki `SLAYT` listesindedir. Yeni bir görsel eklemek için dosyayı `img/slayt/` klasörüne koyup listeye bir satır eklemek yeterlidir. Dikey ya da kare görseller masaüstünde sağda çerçeveli, arkada bulanık zeminle gösterilir.
+Görseller, sloganlar ve alt başlıklar `build.py` içindeki `SLAYT` listesindedir. Yeni bir görsel eklemek için dosyayı `img/` klasörüne koyup listeye bir satır eklemek yeterlidir. Dikey görseller kırpılmadan tam boy gösterilir: masaüstünde fotoğraf solda, yazı sağda; telefonda iki yanda bulanık zeminle.

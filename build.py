@@ -420,20 +420,20 @@ SLAYT = [
  ('img/duo-9.webp', 1400, 1050, 'Nikâhınıza zarif bir canlı müzik eşliği',
   'Çello, keman ve yan flütten oluşan Duo / Trio ekibimiz nikâh, kokteyl ve yemek anlarınızı müzikle süslüyor.',
   'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında'),
- ('img/slayt/zaffe-sis.webp', 720, 1280, 'Işıklar, sis ve ritimle unutulmaz bir giriş',
-  'Zaffe davul şov ekibimiz ışıklı davullar ve koreografiyle gelin ve damadın salona girişini büyüleyici bir gösteriye dönüştürüyor.',
-  'hizmetler/zaffe-davul-sov/', 'Zaffe davul şov', 'Işıklı davullar, sis ve kıvılcımlar eşliğinde zaffe davul şov girişi'),
- ('img/slayt/davul-zurna.webp', 720, 720, 'Kapıda davul zurna, gönüllerde coşku',
-  'Gelin almadan kınaya, karşılamadan halaya; geleneksel ekiplerimizle düğününüze yöresel bir renk katıyoruz.',
-  'hizmetler/davul-zurna/', 'Davul zurna', 'Gelin alma sırasında davul zurna eşliğinde oynayan gelin ve davetliler'),
+ ('img/duo-7.webp', 1400, 1050, 'Gün batımında, bağ bahçesinde canlı müzik',
+  'Keman, çello ve yan flüt üçlümüz açık hava davetlerinde, kokteyl ve yemek saatlerinde zarif bir atmosfer yaratıyor.',
+  'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Keman, çello ve yan flüt üçlüsü bağ bahçesinde gün batımında'),
  ('img/duo-1r.webp', 1400, 934, 'Kır düğününden salona, her mekânda sahnedeyiz',
   "İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde düğün salonlarında, otellerde ve kır bahçelerinde canlı müzik ve gösteri.",
   'bolgeler/istanbul/', 'Hizmet bölgeleri', 'Bahçe davetinde yan flüt, çello ve keman çalan trio'),
+ ('img/duo-2r.webp', 1400, 1050, 'Tarihinizi yazın, teklifiniz hazır olsun',
+  'Etkinlik tarihini, şehri ve istediğiniz hizmeti iletin; size özel teklifi hızlıca hazırlayıp WhatsApp üzerinden ulaşalım.',
+  'sss/', 'Sık sorulan sorular', 'Siyah kıyafetli trio, çello, yan flüt ve kemanla davet bahçesinde'),
 ]
 
 # Masaüstünde fotoğrafın hangi bölgesi ortada kalsın (yatay %, dikey %)
-ODAK = {'img/slayt/zaffe-sis.webp': '50% 38%', 'img/bando-2.webp': '50% 34%',
-        'img/duo-9.webp': '50% 55%', 'img/slayt/davul-zurna.webp': '50% 55%', 'img/duo-1r.webp': '50% 45%'}
+ODAK = {'img/bando-2.webp': '50% 34%', 'img/duo-9.webp': '50% 55%', 'img/duo-7.webp': '50% 60%',
+        'img/duo-1r.webp': '50% 45%', 'img/duo-2r.webp': '50% 62%'}
 
 
 def slider(R):
@@ -442,7 +442,8 @@ def slider(R):
         yuk = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
         etiket = 'h1' if i == 0 else 'h2'
         odak = ODAK.get(src, '50% 40%')
-        sl += (f'<div class="sl{" on" if i == 0 else ""}" role="group" aria-roledescription="slayt" aria-label="{i + 1} / {len(SLAYT)}"'
+        sinif = 'sl' + (' on' if i == 0 else '') + (' dik' if h > w else '')
+        sl += (f'<div class="{sinif}" role="group" aria-roledescription="slayt" aria-label="{i + 1} / {len(SLAYT)}"'
                + ('' if i == 0 else ' aria-hidden="true"') + '><div class="med">'
                + f'<img class="bg" src="{R}{src}" width="{w}" height="{h}" alt="" style="--op:{odak}" {yuk} decoding="async">'
                + f'<img class="fg" src="{R}{src}" width="{w}" height="{h}" alt="{E(aciklama)}" {yuk} decoding="async"></div>'
