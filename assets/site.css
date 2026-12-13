@@ -314,3 +314,8 @@ header.hz .hzm{opacity:1;visibility:visible;transform:none;transition:opacity .2
 .sl.dik .tx{max-width:min(640px,52%)}
 @media(max-width:1000px){.slok{display:grid}}
 @media(max-width:760px),(orientation:portrait) and (max-width:1100px){.slok{display:none}.sl.dik .tx{max-width:640px}}
+
+/* Kaydırırken gizlenen üst bant */
+header{transition:transform .3s ease}
+header.gizle{transform:translateY(calc(-100% - 4px))}
+@media(prefers-reduced-motion:reduce){header{transition:none}}

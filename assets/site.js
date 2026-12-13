@@ -52,6 +52,21 @@ if(sld){
   zamanla();
 }
 
+/* Aşağı kaydırınca üst bant yukarı gizlenir, yukarı kaydırınca geri gelir */
+if(hd){
+  let sonY=scrollY,biriken=0,bekle=false;
+  const kontrol=()=>{
+    bekle=false;const y=Math.max(0,scrollY),d=y-sonY;sonY=y;
+    const acik=hd.classList.contains('open')||hd.classList.contains('hz')||document.body.classList.contains('arada')||hd.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
+    if(y<hd.offsetHeight+10||acik){hd.classList.remove('gizle');biriken=0;return}
+    if(Math.sign(d)!==Math.sign(biriken))biriken=0;
+    biriken+=d;
+    if(biriken>12)hd.classList.add('gizle');
+    else if(biriken<-12)hd.classList.remove('gizle');
+  };
+  addEventListener('scroll',()=>{if(!bekle){bekle=true;requestAnimationFrame(kontrol)}},{passive:true});
+}
+
 /* Hizmetler açılır kanadı */
 const hzb=document.querySelector('.hzb'),hzm=document.getElementById('hzm');
 if(hd&&hzb&&hzm){
