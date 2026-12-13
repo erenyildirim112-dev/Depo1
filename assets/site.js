@@ -10,8 +10,9 @@ const hd=document.querySelector('header'),bg=document.querySelector('.burger');
 if(hd&&bg){
   const set=o=>{hd.classList.toggle('open',o);bg.setAttribute('aria-expanded',o);bg.setAttribute('aria-label',o?'Menüyü kapat':'Menüyü aç')};
   bg.addEventListener('click',()=>set(!hd.classList.contains('open')));
-  document.getElementById('menu').addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
-  document.addEventListener('click',e=>{if(hd.classList.contains('open')&&!hd.contains(e.target))set(false)});
+  /* menüde bir bağlantıya ya da boş bir yere dokununca kapanır */
+  document.getElementById('menu').addEventListener('click',e=>{if(e.target.closest('a')||!e.target.closest('a,button'))set(false)});
+  hd.querySelector('.top').addEventListener('click',e=>{if(hd.classList.contains('open')&&!e.target.closest('a,button'))set(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('open')){set(false);bg.focus()}});
 }
 
@@ -81,7 +82,8 @@ if(hd&&hzb&&hzm){
   hzb.addEventListener('mouseenter',()=>{if(fare.matches&&!burgerModu()){clearTimeout(t);t=setTimeout(()=>hz(true),120)}});
   hd.addEventListener('mouseleave',()=>{if(fare.matches&&!burgerModu()){clearTimeout(t);t=setTimeout(()=>hz(false),250)}});
   hd.addEventListener('mouseenter',()=>{if(hd.classList.contains('hz'))clearTimeout(t)});
-  document.addEventListener('click',e=>{if(hd.classList.contains('hz')&&!hd.contains(e.target))hz(false)});
+  /* kanattaki boş bir yere dokununca kapanır */
+  hzm.addEventListener('click',e=>{if(!e.target.closest('a,button')){hz(false);if(hd.classList.contains('open'))bg.click()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hd.classList.contains('hz')){hz(false);hzb.focus()}});
   /* menü kapanınca kanat da kapansın */
   new MutationObserver(()=>{if(!hd.classList.contains('open')&&burgerModu())hz(false)}).observe(hd,{attributes:true,attributeFilter:['class']});
@@ -138,6 +140,20 @@ if(ara&&arab){
 /* SSS bağlantısıyla gelinince ilgili soru açık gelsin */
 function acSSS(){const d=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView({block:'center'})}}
 acSSS();addEventListener('hashchange',acSSS);
+
+/* Menü ya da kanat açıkken sayfadaki boşluğa dokunulursa önce menü kapanır; alttaki bağlantı açılmaz */
+if(hd){
+  let yut=false,zt=null;
+  document.addEventListener('pointerdown',e=>{
+    if(hd.contains(e.target)||!(hd.classList.contains('open')||hd.classList.contains('hz')))return;
+    const b=hd.querySelector('.burger');
+    hd.classList.contains('open')&&b?b.click():hd.classList.remove('hz');
+    const hb=hd.querySelector('.hzb');if(hb)hb.setAttribute('aria-expanded','false');
+    if(e.pointerType==='mouse')return;
+    yut=true;clearTimeout(zt);zt=setTimeout(()=>{yut=false},700);
+  },true);
+  document.addEventListener('click',e=>{if(yut&&!hd.contains(e.target)){e.preventDefault();e.stopPropagation();yut=false}},true);
+}
 
 /* Aynı anda tek video: biri başlayınca diğerleri durur */
 document.addEventListener('play',e=>{if(e.target.tagName!=='VIDEO')return;for(const v of document.querySelectorAll('video'))if(v!==e.target&&!v.paused)v.pause()},true);
