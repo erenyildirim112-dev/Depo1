@@ -167,6 +167,7 @@ FAQ = [
 ]
 
 PH = {'bando': [
+ ('img/bando-2.webp', 'Kırmızı ceketli bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla açık hava düğününde', 1050, 1400),
  ('img/bando-1.webp', 'Bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla birlikte', 828, 550)],
  'duo': [
  ('img/duo-8.webp', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında', 1400, 1050),
@@ -416,9 +417,9 @@ SLAYT = [
  ('img/slayt/zaffe-sis.webp', 720, 1280, 'En mutlu gününüze canlı müzik ve gösteri',
   "Gelin alma bandosundan zaffe davul şova, interaktif orkestradan Duo / Trio ekibine; 2018'den beri düğün, nişan, kına ve kurumsal etkinliklerde yanınızdayız.",
   'hizmetler/', 'Hizmetlerimiz', 'Işıklı davullar, sis ve kıvılcımlar eşliğinde zaffe davul şov girişi'),
- ('img/bando-1.webp', 828, 550, 'Gelin almadan düğün girişine bando coşkusu',
+ ('img/bando-2.webp', 1050, 1400, 'Gelin almadan düğün girişine bando coşkusu',
   'Saksafon, trompet, trampet ve davuldan oluşan bando ekibimiz gelin alma, düğün girişi ve kurumsal etkinliklerde neşeli bir karşılama yapıyor.',
-  'hizmetler/dugun-bandosu/', 'Düğün bandosu', 'Bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla birlikte'),
+  'hizmetler/dugun-bandosu/', 'Düğün bandosu', 'Kırmızı ceketli bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla açık hava düğününde'),
  ('img/duo-8.webp', 1400, 1050, 'Nikâhınıza zarif bir canlı müzik eşliği',
   'Çello, keman ve yan flütten oluşan Duo / Trio ekibimiz nikâh, kokteyl ve yemek anlarınızı müzikle süslüyor.',
   'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında'),
