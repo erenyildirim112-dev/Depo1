@@ -172,17 +172,17 @@ PH = {'bando': [
  'duo': [
  ('img/duo-9.webp', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında', 1400, 1050),
  ('img/duo-7.webp', 'Keman, çello ve yan flüt üçlüsü bağ bahçesinde gün batımında', 1400, 1050),
- ('img/duo-1.webp', 'Duo / Trio ekibi bahçe davetinde yan flüt, çello ve keman çalıyor', 1400, 934),
- ('img/duo-2.webp', 'Siyah kıyafetli trio, çello, yan flüt ve kemanla davet bahçesinde', 1400, 1050),
- ('img/duo-3.webp', 'Beyaz kıyafetli duo, keman ve çello ile kır düğününde', 1400, 788),
- ('img/duo-4.webp', 'Keman ve çello ikilisi restoran terasında', 893, 1400),
- ('img/duo-5.webp', 'Trio havuz başında bulutlu bir akşam davetinde', 802, 1400),
- ('img/duo-6.webp', 'Beyaz kıyafetli trio çimenlerde açık hava etkinliğinde', 1320, 729)]}
+ ('img/duo-1r.webp', 'Duo / Trio ekibi bahçe davetinde yan flüt, çello ve keman çalıyor', 1400, 934),
+ ('img/duo-2r.webp', 'Siyah kıyafetli trio, çello, yan flüt ve kemanla davet bahçesinde', 1400, 1050),
+ ('img/duo-3r.webp', 'Beyaz kıyafetli duo, keman ve çello ile kır düğününde', 1400, 788),
+ ('img/duo-4r.webp', 'Keman ve çello ikilisi restoran terasında', 893, 1400),
+ ('img/duo-5r.webp', 'Trio havuz başında bulutlu bir akşam davetinde', 802, 1400),
+ ('img/duo-6r.webp', 'Beyaz kıyafetli trio çimenlerde açık hava etkinliğinde', 1320, 729)]}
 VID = {
  'zaffe': [('vid/zaffe-1.mp4', 'vid/zaffe-1.jpg', 'Işıklı davullarla zaffe ekibi merdivenlerden salona giriş yapıyor', 720, 1280)],
- 'duo': [('vid/duo-1.mp4?v=2', 'vid/duo-1.jpg?v=2', 'Keman ve çello ikilisi kır düğününde canlı çalıyor', 1280, 720),
-         ('vid/duo-2.mp4?v=2', 'vid/duo-2.jpg?v=2', 'Yan flüt, çello ve keman üçlüsü havuz başında davette çalıyor', 720, 1280),
-         ('vid/duo-3.mp4?v=2', 'vid/duo-3.jpg?v=2', 'Beyaz kıyafetli üçlü kır davetinde güneşli bir öğleden sonra çalıyor', 1280, 720)],
+ 'duo': [('vid/duo-1.mp4?v=3', 'vid/duo-1.jpg?v=3', 'Keman ve çello ikilisi kır düğününde canlı çalıyor', 1280, 720),
+         ('vid/duo-2.mp4?v=3', 'vid/duo-2.jpg?v=3', 'Yan flüt, çello ve keman üçlüsü havuz başında davette çalıyor', 720, 1280),
+         ('vid/duo-3.mp4?v=3', 'vid/duo-3.jpg?v=3', 'Beyaz kıyafetli üçlü kır davetinde güneşli bir öğleden sonra çalıyor', 1280, 720)],
  'dz': [('vid/dz-1.mp4?v=2', 'vid/dz-1.jpg?v=2', 'Davul zurna ekibi gelin almada gelin, damat ve misafirlerle oynuyor', 720, 720)],
 }
 GAL = [('bando', 'Bando Ekibi', 'Gelin alma, düğün girişi ve kurumsal etkinliklerde saksafon, trompet, trampet ve davulla.'),
@@ -426,14 +426,14 @@ SLAYT = [
  ('img/slayt/davul-zurna.webp', 720, 720, 'Kapıda davul zurna, gönüllerde coşku',
   'Gelin almadan kınaya, karşılamadan halaya; geleneksel ekiplerimizle düğününüze yöresel bir renk katıyoruz.',
   'hizmetler/davul-zurna/', 'Davul zurna', 'Gelin alma sırasında davul zurna eşliğinde oynayan gelin ve davetliler'),
- ('img/duo-1.webp', 1400, 934, 'Kır düğününden salona, her mekânda sahnedeyiz',
+ ('img/duo-1r.webp', 1400, 934, 'Kır düğününden salona, her mekânda sahnedeyiz',
   "İstanbul, Ankara, İzmir, Bursa, Kocaeli ve çevre illerde düğün salonlarında, otellerde ve kır bahçelerinde canlı müzik ve gösteri.",
   'bolgeler/istanbul/', 'Hizmet bölgeleri', 'Bahçe davetinde yan flüt, çello ve keman çalan trio'),
 ]
 
 # Masaüstünde fotoğrafın hangi bölgesi ortada kalsın (yatay %, dikey %)
 ODAK = {'img/slayt/zaffe-sis.webp': '50% 38%', 'img/bando-2.webp': '50% 34%',
-        'img/duo-9.webp': '50% 55%', 'img/slayt/davul-zurna.webp': '50% 55%', 'img/duo-1.webp': '50% 45%'}
+        'img/duo-9.webp': '50% 55%', 'img/slayt/davul-zurna.webp': '50% 55%', 'img/duo-1r.webp': '50% 45%'}
 
 
 def slider(R):
