@@ -393,3 +393,16 @@ header.gizle{transform:translateY(calc(-100% - 4px))}
  .sl.dik .bg{display:block}
  .sl.dik .fg{object-fit:contain}
 }
+/* yükleniyor ekranı: şeffaf zemin, ortada logo ve dönen pirinç halka; sayfa hazır olunca kaybolur */
+#yk{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(122,10,30,.72);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);transition:opacity .55s ease,visibility 0s .55s;animation:ykYedek .5s 4s forwards}
+#yk.bitti{opacity:0;visibility:hidden;pointer-events:none}
+.ykic{position:relative;width:min(210px,52vw);aspect-ratio:1;display:grid;place-items:center;animation:ykNefes 1.6s ease-in-out infinite alternate}
+.ykh{position:absolute;inset:0;width:100%;height:100%;animation:ykDon 1.1s linear infinite}
+.ykh circle{fill:none;stroke:rgba(255,255,255,.18);stroke-width:3}
+.ykh .ykd{stroke:var(--brass);stroke-linecap:round;stroke-dasharray:90 260}
+.yklogo{font-family:Anton,Impact,sans-serif;color:#fff;font-size:clamp(24px,7vw,32px);line-height:1;text-align:center;letter-spacing:.5px;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+.yklogo small{display:block;font:600 12px "Instrument Sans",sans-serif;color:var(--brass);margin-top:5px;letter-spacing:.3px}
+@keyframes ykDon{to{transform:rotate(360deg)}}
+@keyframes ykNefes{from{transform:scale(.97)}to{transform:scale(1.03)}}
+@keyframes ykYedek{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){.ykh,.ykic{animation:none}}

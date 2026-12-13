@@ -1,3 +1,9 @@
+// Yükleniyor ekranı: sayfa hazır olunca (en geç 2,5 sn) kaybolur
+(()=>{const yk=document.getElementById('yk');if(!yk)return;let k=0;
+  const kapat=()=>{if(k)return;k=1;yk.classList.add('bitti');setTimeout(()=>yk.remove(),700)};
+  if(document.readyState==='complete')kapat();else addEventListener('load',kapat,{once:true});
+  setTimeout(kapat,2500);addEventListener('pageshow',e=>{if(e.persisted)kapat()});
+})();
 {
 /* Eski tek sayfa adresleri (#hizmetler gibi) yeni sayfalara yönlensin */
 const OLD={'hizmetler':'hizmetler/','zaffe-show':'zaffe-show/','galeri':'galeri/','nasil-calisiyoruz':'nasil-calisiyoruz/','sss':'sss/','iletisim':'iletisim/'};

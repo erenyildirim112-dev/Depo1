@@ -355,6 +355,7 @@ def page(path, title, desc, body, extra_head=''):
 <link rel="stylesheet" href="{R}assets/site.css">
 {extra_head}</head>
 <body id="top">
+<div id="yk" aria-hidden="true"><div class="ykic"><svg class="ykh" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle class="ykd" cx="60" cy="60" r="54"/></svg><div class="yklogo">BANDO SHOW<small>&amp; Zaffe Show</small></div></div></div>
 {SPRITE}
 <header>
   <div class="top">
