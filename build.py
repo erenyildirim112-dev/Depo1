@@ -179,11 +179,11 @@ PH = {'bando': [
  ('img/duo-5r.webp', 'Trio havuz başında bulutlu bir akşam davetinde', 802, 1400),
  ('img/duo-6r.webp', 'Beyaz kıyafetli trio çimenlerde açık hava etkinliğinde', 1320, 729)]}
 VID = {
- 'zaffe': [('vid/zaffe-1.mp4', 'vid/zaffe-1.jpg', 'Işıklı davullarla zaffe ekibi merdivenlerden salona giriş yapıyor', 720, 1280)],
- 'duo': [('vid/duo-1.mp4?v=3', 'vid/duo-1.jpg?v=3', 'Keman ve çello ikilisi kır düğününde canlı çalıyor', 1280, 720),
-         ('vid/duo-2.mp4?v=3', 'vid/duo-2.jpg?v=3', 'Yan flüt, çello ve keman üçlüsü havuz başında davette çalıyor', 720, 1280),
-         ('vid/duo-3.mp4?v=3', 'vid/duo-3.jpg?v=3', 'Beyaz kıyafetli üçlü kır davetinde güneşli bir öğleden sonra çalıyor', 1280, 720)],
- 'dz': [('vid/dz-1.mp4?v=2', 'vid/dz-1.jpg?v=2', 'Davul zurna ekibi gelin almada gelin, damat ve misafirlerle oynuyor', 720, 720)],
+ 'zaffe': [('vid/zaffe-1.mp4?v=4', 'vid/zaffe-1.jpg?v=4', 'Işıklı davullarla zaffe ekibi merdivenlerden salona giriş yapıyor', 720, 1280)],
+ 'duo': [('vid/duo-1.mp4?v=4', 'vid/duo-1.jpg?v=4', 'Keman ve çello ikilisi kır düğününde canlı çalıyor', 1280, 720),
+         ('vid/duo-2.mp4?v=4', 'vid/duo-2.jpg?v=4', 'Yan flüt, çello ve keman üçlüsü havuz başında davette çalıyor', 720, 1280),
+         ('vid/duo-3.mp4?v=4', 'vid/duo-3.jpg?v=4', 'Beyaz kıyafetli üçlü kır davetinde güneşli bir öğleden sonra çalıyor', 1280, 720)],
+ 'dz': [('vid/dz-1.mp4?v=4', 'vid/dz-1.jpg?v=4', 'Davul zurna ekibi gelin almada gelin, damat ve misafirlerle oynuyor', 720, 720)],
 }
 GAL = [('bando', 'Bando Ekibi', 'Gelin alma, düğün girişi ve kurumsal etkinliklerde saksafon, trompet, trampet ve davulla.'),
        ('zaffe', 'Zaffe Show', 'Işıklı davullarla gelin ve damat girişi.'),
@@ -244,10 +244,14 @@ def vids(key, R, style=''):
         f'poster="{R}{p}" aria-label="{E(a)}"><source src="{R}{s}" type="video/mp4"></video>' for s, p, a, w, h in L)
     return f'<div class="vids" style="--sum:{tot:.3f};{style}">{out}</div>'
 
+def kucuk(p):
+    # img/x.webp -> img/k/x.webp (en fazla 800 piksel, hızlı yüklenen küçük sürüm)
+    return p.replace('img/', 'img/k/', 1) if p.startswith('img/') and p.count('/') == 1 else p
+
 def shots(key, R, cls='shots', style=''):
     L = PH.get(key, [])
     if not L: return ''
-    out = ''.join(f'<button type="button" data-k="{key}" aria-label="Büyüt: {E(a)}"><img src="{R}{p}" alt="{E(a)}" width="{w}" height="{h}" loading="lazy"></button>' for p, a, w, h in L)
+    out = ''.join(f'<button type="button" data-k="{key}" aria-label="Büyüt: {E(a)}"><img src="{R}{kucuk(p)}" data-b="{R}{p}" alt="{E(a)}" width="{w}" height="{h}" loading="lazy" decoding="async"></button>' for p, a, w, h in L)
     return f'<div class="{cls}" style="{style}">{out}</div>'
 
 def btn_wa(text, msg=None, cls='btn wa'):
@@ -347,8 +351,7 @@ def page(path, title, desc, body, extra_head=''):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#a8102a">
 <link rel="icon" href="{R}img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="{R}assets/fonts/instrument-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{R}assets/fonts/instrument-latin-ext.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{R}assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{R}assets/fonts/anton-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{R}assets/site.css">
 {extra_head}</head>
 <body id="top">
@@ -442,11 +445,18 @@ def slider(R):
         yuk = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
         etiket = 'h1' if i == 0 else 'h2'
         odak = ODAK.get(src, '50% 40%')
+        kw = round(w * 800 / max(w, h))
+        ss = f'srcset="{R}{kucuk(src)} {kw}w, {R}{src} {w}w" sizes="100vw"'
+        if i:  # ilk slayt hemen, diğerleri sayfa yüklendikten sonra (site.js) gelir
+            ss = 'data-' + ss.replace('" sizes=', '" data-sizes=')
+            isrc = f'src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="{R}{src}" ' + ss
+        else:
+            isrc = f'src="{R}{src}" ' + ss
         sinif = 'sl' + (' on' if i == 0 else '') + (' dik' if h > w else '')
         sl += (f'<div class="{sinif}" role="group" aria-roledescription="slayt" aria-label="{i + 1} / {len(SLAYT)}"'
                + ('' if i == 0 else ' aria-hidden="true"') + '><div class="med">'
-               + f'<img class="bg" src="{R}{src}" width="{w}" height="{h}" alt="" style="--op:{odak}" {yuk} decoding="async">'
-               + f'<img class="fg" src="{R}{src}" width="{w}" height="{h}" alt="{E(aciklama)}" {yuk} decoding="async"></div>'
+               + f'<img class="bg" {isrc} width="{w}" height="{h}" alt="" style="--op:{odak}" {yuk} decoding="async">'
+               + f'<img class="fg" {isrc} width="{w}" height="{h}" alt="{E(aciklama)}" {yuk} decoding="async"></div>'
                + f'<div class="ic"><div class="tx"><{etiket}>{E(bas)}</{etiket}><p>{E(alt)}</p>'
                + f'<div class="cta"><a class="btn brass" href="{R}iletisim/">Hızlı teklif al</a><a class="btn ghost" href="{R}{link}">{E(ltxt)} →</a></div></div></div></div>')
     dots = ''.join(f'<button type="button" aria-label="{i + 1}. görsel"{" aria-current=\"true\"" if i == 0 else ""}><i></i></button>' for i in range(len(SLAYT)))
