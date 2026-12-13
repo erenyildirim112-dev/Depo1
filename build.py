@@ -170,7 +170,7 @@ PH = {'bando': [
  ('img/bando-2.webp', 'Kırmızı ceketli bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla açık hava düğününde', 1050, 1400),
  ('img/bando-1.webp', 'Bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla birlikte', 828, 550)],
  'duo': [
- ('img/duo-8.webp', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında', 1400, 1050),
+ ('img/duo-9.webp', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında', 1400, 1050),
  ('img/duo-7.webp', 'Keman, çello ve yan flüt üçlüsü bağ bahçesinde gün batımında', 1400, 1050),
  ('img/duo-1.webp', 'Duo / Trio ekibi bahçe davetinde yan flüt, çello ve keman çalıyor', 1400, 934),
  ('img/duo-2.webp', 'Siyah kıyafetli trio, çello, yan flüt ve kemanla davet bahçesinde', 1400, 1050),
@@ -417,7 +417,7 @@ SLAYT = [
  ('img/bando-2.webp', 1050, 1400, 'Gelin almadan düğün girişine bando coşkusu',
   "Bando ekibimizden zaffe davul şova, interaktif orkestradan Duo / Trio ekibine; 2018'den beri düğün, nişan, kına ve kurumsal etkinliklerde yanınızdayız.",
   'hizmetler/', 'Hizmetlerimiz', 'Kırmızı ceketli bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla açık hava düğününde'),
- ('img/duo-8.webp', 1400, 1050, 'Nikâhınıza zarif bir canlı müzik eşliği',
+ ('img/duo-9.webp', 1400, 1050, 'Nikâhınıza zarif bir canlı müzik eşliği',
   'Çello, keman ve yan flütten oluşan Duo / Trio ekibimiz nikâh, kokteyl ve yemek anlarınızı müzikle süslüyor.',
   'hizmetler/duo-trio/', 'Duo / Trio ekibi', 'Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında'),
  ('img/slayt/zaffe-sis.webp', 720, 1280, 'Işıklar, sis ve ritimle unutulmaz bir giriş',
@@ -433,7 +433,7 @@ SLAYT = [
 
 # Masaüstünde fotoğrafın hangi bölgesi ortada kalsın (yatay %, dikey %)
 ODAK = {'img/slayt/zaffe-sis.webp': '50% 38%', 'img/bando-2.webp': '50% 34%',
-        'img/duo-8.webp': '50% 55%', 'img/slayt/davul-zurna.webp': '50% 55%', 'img/duo-1.webp': '50% 45%'}
+        'img/duo-9.webp': '50% 55%', 'img/slayt/davul-zurna.webp': '50% 55%', 'img/duo-1.webp': '50% 45%'}
 
 
 def slider(R):
