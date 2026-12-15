@@ -12,6 +12,7 @@ npm test           # birim testleri (Vitest)
 npm run e2e        # uçtan uca testler, iPhone görünümü 430×932 (Playwright)
 npm run build      # tür denetimi + üretim derlemesi → dist/
 node scripts/make-icons.mjs   # public/icon.svg'den PNG simgeleri
+./scripts/yayinla.sh         # derleyip sitenin /nota/ klasörüne koyar (GitHub Pages)
 ```
 
 ## Yapı
