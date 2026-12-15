@@ -97,3 +97,29 @@ tests/e2e/      Playwright
 - **Test kümesi** (`tests/unit/ses/synth.ts`): sentetik erkek sesi. Vibrato ±0,6 yarım ton, kayarak giriş, +35 sent akort ve +55 sent kayma, nefes araları, ±25 ms ritim oynaması, %4 tempo kayması, gürültü; 4 ezgi × 3 tohum.
   - Sonuç: **perde %100, ritim %97** (hedef %97 / %95).
   - Ayrıca bir yarım tonu aşan kayma, gürültü ile yavaşlayan icra ve öncüllü ezgide ölçü başı test ediliyor. Uçtan uca: dosyadan ve sahte mikrofondan kayıt.
+
+### 7. adım — Fotoğraftan nota
+- Üst çubukta **📷**: kamerayla çekim ya da galeriden en fazla 8 sayfa (HEIC dahil; Safari JPEG'e çevirir).
+- Her sayfa için bütün görüntü (1600 px) ve **porte aralarındaki boşluklardan kesilmiş şeritler** (yatay mürekkep izdüşümü) gönderilir.
+- Sunucu fonksiyonu (`sunucu/fotograf.ts`, Vercel girişi `api/fotograftan-nota.ts`) görüntüleri sıkı bir JSON şemasıyla Claude'a yollar. Dönen alanlar: başlık, besteci, ton, usul, tempo, anahtar, ölçüler (duyulduğu gibi perde, süre, nokta, bağ, triole, akor, söz, çizgiler) ve emin olunamayan yerler.
+- İstemci sonucu doğrular, notaları tona göre yazar ve eseri "Fotoğraftan Nota" klasörüne kaydeder.
+  - **Süresi tutmayan ölçüler** ve emin olunamayan yerler eserin üstünde listelenir; her satır o ölçüye götürür.
+  - Kısa ölçüler eksik kalan süre kadar esle tamamlanır.
+- **Güvenlik ve sınırlar:**
+  - API anahtarı yalnız sunucuda durur ve hiçbir yanıtta görünmez.
+  - **Her sayfa ayrı istekle gider.** Bir istek en fazla 12 görüntü ve ~3 MB'tır (Vercel'in 4,5 MB gövde sınırının altında). Sayfa büyükse çözünürlük kendiliğinden düşürülür. Sonuçlar tek esere birleştirilir.
+  - Sınır var: IP başına 10 dakikada 6 istek, günde toplam 300 istek. Sınırlar ortam değişkenleriyle ayarlanır.
+  - İsteğe bağlı erişim kodu tanımlanabilir; izinli kaynaklar (CORS) listelenebilir.
+  - Model reddederse ya da çıktı yarım kalırsa Türkçe hata gösterilir. Ret durumunda sunucu tarafı yedek model otomatik devreye girer.
+- **Yayın (Vercel):**
+  1. Depoyu Vercel'e bağlayın, kök klasör `nota-defteri`.
+  2. Ortam değişkenleri:
+     - `ANTHROPIC_API_KEY` (zorunlu)
+     - `NOTA_ERISIM_KODU` (önerilir)
+     - `NOTA_IZINLI_KAYNAKLAR` (ör. `https://erenyildirim112-dev.github.io`)
+     - `NOTA_IP_SINIRI`, `NOTA_GUNLUK_SINIR` (isteğe bağlı)
+  3. GitHub Pages önizlemesinden kullanmak için 📷 → "Sunucu ayarı"na Vercel adresini (`https://…vercel.app/api/fotograftan-nota`) ve erişim kodunu girin.
+  - Netlify'ın eşzamanlı fonksiyon süresi (10–26 sn) yoğun bir sayfanın okunması için kısa; bu yüzden Vercel (300 sn) seçildi.
+- Testler:
+  - Birim: şema doğrulama, sayfaların birleştirilmesi, perde yazımı, triole/bağ/akor/söz, eksik ölçü listesi, şerit bulma, sunucu kontrolleri (yöntem, boyut, oran, erişim kodu, CORS, anahtar sızmaması).
+  - Uçtan uca: ekran görüntüsünü fotoğraf olarak yükleyip sahte sunucuyla eser oluşturma ve hata gösterimi.

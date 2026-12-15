@@ -23,6 +23,8 @@ import { ProjectsSheet } from './ProjectsSheet';
 import { AudioSheet } from './AudioSheet';
 import { AudioTune } from './AudioTune';
 import { transcribe } from '../audio/transcribe';
+import { PhotoSheet } from './PhotoSheet';
+import { PhotoReport } from './PhotoReport';
 import type { CloudStatus } from './CloudPanel';
 import { SyncEngine } from '../sync/engine';
 import { readConfig, readSession, SupabaseRemote } from '../sync/supabase';
@@ -48,6 +50,7 @@ export function App() {
   const [listVersion, setListVersion] = useState(0);
   const [sheet, setSheet] = useState(false);
   const [audioSheet, setAudioSheet] = useState(false);
+  const [photoSheet, setPhotoSheet] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [cloud, setCloud] = useState<CloudStatus>({ state: 'off' });
   const syncer = useRef<SyncEngine | null>(null);
@@ -377,6 +380,9 @@ export function App() {
         <button type="button" onClick={() => setAudioSheet(true)} aria-label="Sesten nota" title="Kayıttan ya da ses dosyasından nota yaz">
           🎤 <span>Sesten</span>
         </button>
+        <button type="button" onClick={() => setPhotoSheet(true)} aria-label="Fotoğraftan nota" title="Nota sayfası fotoğrafından nota yaz">
+          📷 <span>Fotoğraftan</span>
+        </button>
         <button type="button" className="pick" onClick={() => setSheet(true)} aria-label="Eserler ve klasörler" aria-haspopup="dialog">
           📁 <span>Eserler</span>
         </button>
@@ -543,6 +549,24 @@ export function App() {
         />
       )}
 
+      {!partMode && project.photo && (
+        <PhotoReport
+          project={project}
+          onGo={(m) => {
+            const bar = Math.max(0, Math.min(project.measures.length - 1, m - 1));
+            setEd((e) => e && { ...e, active: true, selected: true, pos: { bar, tick: 0 }, last: null });
+            document.querySelectorAll('.score .measure:not([id^="pad-"])')[bar]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }}
+          onDismiss={() =>
+            change((p) => {
+              const r = { ...p };
+              delete r.photo;
+              return r;
+            })
+          }
+        />
+      )}
+
       {partMode && (
         <p className="part-note" role="note">
           <strong>{part.name}</strong> partisi gösteriliyor (yazılı perde). Düzenlemek için Eser ayarları → Parti → Konser.
@@ -562,10 +586,23 @@ export function App() {
       <ExportPanel view={view} partName={partMode ? part.name.split(' ')[0] : ''} perLine={perLine} onImport={(p) => void importProject(p)} />
 
       <footer className="foot">
-        Nota Defteri · 6. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir
+        Nota Defteri · 7. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir
         <br />
         Çalgı sesleri: FluidR3_GM (Frank Wen), CC BY 3.0
       </footer>
+
+      {photoSheet && (
+        <PhotoSheet
+          onClose={() => setPhotoSheet(false)}
+          onDone={async (p, note) => {
+            setPhotoSheet(false);
+            await repo.current?.saveProject(p);
+            await open(p);
+            void refreshList();
+            setNotice(`Fotoğraftan nota hazır: ${note}. Fotoğrafla karşılaştırıp gözden geçirin.`);
+          }}
+        />
+      )}
 
       {audioSheet && (
         <AudioSheet

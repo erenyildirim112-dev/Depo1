@@ -124,6 +124,8 @@ export interface Project {
   staves: Staff[];
   /** Sesten nota: ham notalar ve ayarlar (yeniden ayar için). */
   audio?: import('../audio/transcribe').AudioSource;
+  /** Fotoğraftan nota: süresi tutmayan ölçüler ve emin olunamayan yerler (kullanıcı gözden geçirsin diye). */
+  photo?: { badBars: { measure: number; detail: string }[]; uncertain: { measure: number; note: string }[] };
   /** Çöp kutusuna atıldığı an (yoksa etkin). Çöpten geri alınabilir; 30 gün sonra kalıcı silinir. */
   deletedAt?: number;
 }
