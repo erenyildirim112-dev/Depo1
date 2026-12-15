@@ -52,6 +52,9 @@ interface Ctx {
   tieIn: boolean;
   lyricOpen: boolean;
   harms: string[];
+  /** Satırın son ölçüsündeki son olayın id'si: oradan çıkan bağ, satır sonuna kadar çizilir. */
+  lineEndId?: string;
+  beatsPlusOne: number;
 }
 
 function noteXml(id: string, p: Pitch, ctx: Ctx, dur: string | null, tie?: string, inner = ''): string {
@@ -77,7 +80,12 @@ function eventXml(e: MusicEvent, ctx: Ctx): string {
     return `<rest xml:id="${e.id}" ${durAttrs(e)}/>`;
   }
   const n = e as NoteEvent;
-  const tie = ctx.tieIn ? (n.tieNext ? 'm' : 't') : n.tieNext ? 'i' : undefined;
+  let tie = ctx.tieIn ? (n.tieNext ? 'm' : 't') : n.tieNext ? 'i' : undefined;
+  if (n.tieNext && ctx.lineEndId === n.id) {
+    // Bağ sonraki satıra geçiyor: bu satırda notadan satır sonuna kadar yarım bağ.
+    tie = ctx.tieIn ? 't' : undefined;
+    ctx.harms.push(`<tie staff="1" startid="#${n.id}" tstamp2="0m+${ctx.beatsPlusOne}"/>`);
+  }
   ctx.tieIn = !!n.tieNext;
   let lyric = '';
   if (n.lyric) {
@@ -166,25 +174,67 @@ function keyAttr(fifths: number): string {
   return `key.sig="${Math.abs(fifths)}${fifths > 0 ? 's' : 'f'}"`;
 }
 
-/** Projeyi Verovio'nun çizebileceği MEI 5 belgesine çevirir (yalnız ilk porte, ilk ses — 1. adım). */
-export function projectToMei(project: Project, opts: MeiOptions = {}): string {
+export interface MeiLine {
+  /** Satırın ilk ölçüsünün sırası (0'dan). */
+  first: number;
+  count: number;
+  mei: string;
+  /** Satırdaki en kalabalık ölçünün sığması için gereken genişlik (Verovio birimi; çizgi aralığı = 180). */
+  need: number;
+}
+
+const SPACE = 180;
+
+/** Bir ölçünün rahat okunması için gereken yaklaşık genişlik (Verovio birimi). */
+export function measureNeed(bar: Bar, meter: Project['meter']): number {
+  // Aralık süreyle orantılı: her olay ölçünün (süre / ölçü süresi) kadarını alır.
+  // Gereken ölçü genişliği = en "dar" kalan olayın asgari genişliği × ölçü süresi / olay süresi.
+  const M = measureTicks(meter);
+  let sum = 0;
+  let prop = 0;
+  for (const e of bar.events) {
+    let w = e.kind === 'note' ? 1.5 : 1.2;
+    if (e.dur.dots) w += 0.4;
+    if (e.kind === 'note') {
+      if (e.pitches.some((x) => x.alter !== 0)) w += 0.7;
+      if (e.lyric) w = Math.max(w, e.lyric.replace(/-$/, '').length * 0.75 + 0.9);
+    }
+    sum += w;
+    prop = Math.max(prop, (w * M) / eventTicks(e));
+  }
+  return (Math.max(sum, prop * 0.8) + 0.8) * SPACE;
+}
+
+/** Satır başındaki anahtar + armatür + usul genişliği (yaklaşık). */
+export function headerUnits(project: Project): number {
+  return (3.6 + Math.abs(project.key.fifths) * 0.9 + 2.0) * SPACE;
+}
+
+function measureXmls(project: Project, lineStarts: Set<number>, lineEnds: Set<number>): string[] {
+  const voice = project.staves[0].voices[0];
+  const ctx: Ctx = {
+    acc: new AccidentalState(project.key.fifths),
+    tieIn: false,
+    lyricOpen: false,
+    harms: [],
+    beatsPlusOne: project.meter.count + 1,
+  };
+  return project.measures.map((meta, i) => {
+    ctx.acc = new AccidentalState(project.key.fifths);
+    ctx.harms = [];
+    if (lineStarts.has(i)) ctx.tieIn = false;
+    const bar = voice.bars[i] ?? { events: [] };
+    ctx.lineEndId = lineEnds.has(i) ? bar.events[bar.events.length - 1]?.id : undefined;
+    const layer = layerXml(bar, project, ctx);
+    const left = meta.left ? ` left="rptstart"` : '';
+    const right = meta.right !== 'single' ? ` right="${BARLINE[meta.right]}"` : '';
+    return `<measure xml:id="${meta.id}" n="${i + 1}"${left}${right}><staff n="1"><layer n="1">${layer}</layer></staff>${ctx.harms.join('')}</measure>`;
+  });
+}
+
+function wrap(project: Project, section: string): string {
   const staff = project.staves[0];
-  const voice = staff.voices[0];
   const clef = staff.clef === 'F' ? 'clef.shape="F" clef.line="4"' : 'clef.shape="G" clef.line="2"';
-  const ctx: Ctx = { acc: new AccidentalState(project.key.fifths), tieIn: false, lyricOpen: false, harms: [] };
-  const perLine = opts.measuresPerLine;
-  const measures = project.measures
-    .map((meta, i) => {
-      ctx.acc = new AccidentalState(project.key.fifths);
-      ctx.harms = [];
-      const bar = voice.bars[i] ?? { events: [] };
-      const layer = layerXml(bar, project, ctx);
-      const sb = perLine && i > 0 && i % perLine === 0 ? '<sb/>' : '';
-      const left = meta.left ? ` left="rptstart"` : '';
-      const right = meta.right !== 'single' ? ` right="${BARLINE[meta.right]}"` : '';
-      return `${sb}<measure xml:id="${meta.id}" n="${i + 1}"${left}${right}><staff n="1"><layer n="1">${layer}</layer></staff>${ctx.harms.join('')}</measure>`;
-    })
-    .join('');
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">',
@@ -193,9 +243,45 @@ export function projectToMei(project: Project, opts: MeiOptions = {}): string {
     `<scoreDef ${keyAttr(project.key.fifths)} ${meterAttrs(project)}>`,
     `<staffGrp><staffDef n="1" lines="5" ${clef}/></staffGrp>`,
     '</scoreDef>',
-    `<section>${measures}</section>`,
+    `<section>${section}</section>`,
     '</score></mdiv></body></music></mei>',
   ].join('');
+}
+
+/** Projeyi tek MEI 5 belgesine çevirir (dışa aktarma ve testler için). `measuresPerLine` verilirse <sb/> ile satır keser. */
+export function projectToMei(project: Project, opts: MeiOptions = {}): string {
+  const perLine = opts.measuresPerLine;
+  const xs = measureXmls(project, new Set([0]), new Set());
+  return wrap(project, xs.map((x, i) => (perLine && i > 0 && i % perLine === 0 ? '<sb/>' : '') + x).join(''));
+}
+
+/**
+ * Her satırı ayrı bir MEI belgesi olarak üretir. Satırlar ayrı çizilir: böylece her satırın ölçüleri
+ * eşit genişlikte olur, kalabalık satır yalnız kendisi küçülür ve değişiklikte yalnız değişen satır
+ * yeniden çizilir (önbellek, aynı MEI metnine göre).
+ */
+export function projectToMeiLines(project: Project, perLine: number, opts: { pad?: boolean } = { pad: true }): MeiLine[] {
+  const n = project.measures.length;
+  const starts = new Set<number>();
+  const ends = new Set<number>();
+  for (let i = 0; i < n; i += perLine) {
+    starts.add(i);
+    ends.add(Math.min(n, i + perLine) - 1);
+  }
+  const xs = measureXmls(project, starts, ends);
+  const lines: MeiLine[] = [];
+  for (let i = 0; i < n; i += perLine) {
+    const count = Math.min(perLine, n - i);
+    // Eksik son satır görünmez boş ölçülerle tamamlanır: ölçü genişlikleri diğer satırlarla aynı kalır.
+    const pad = opts.pad
+      ? Array.from({ length: perLine - count }, (_, k) => `<measure xml:id="pad-${k}" right="invis"><staff n="1"><layer n="1"><mSpace/></layer></staff></measure>`).join('')
+      : '';
+    const bars = project.staves[0].voices[0].bars.slice(i, i + count);
+    const need = Math.max(0, ...bars.map((b) => measureNeed(b, project.meter)));
+    // Baştaki <sb/>: Verovio "kodlanmış kesme" kipinde kalsın ve satırı tek sistemde sayfa genişliğine sığdırsın.
+    lines.push({ first: i, count, need, mei: wrap(project, '<sb/>' + xs.slice(i, i + count).join('') + pad) });
+  }
+  return lines;
 }
 
 /** Bir notanın ölçü başından itibaren tick konumu (test ve ileride imleç için). */

@@ -1,17 +1,17 @@
 /// <reference lib="webworker" />
 import createVerovioModule from 'verovio/wasm';
 import { VerovioToolkit } from 'verovio/esm';
-import { engrave, type EngraveRequest } from './engraver';
+import { EngraveLog, engrave, engraveLines } from './engraver';
 
+const log = new EngraveLog();
 let toolkit: Promise<VerovioToolkit> | null = null;
 const getToolkit = () =>
-  (toolkit ??= createVerovioModule().then((mod) => {
-    const tk = new VerovioToolkit(mod);
-    return tk;
-  }));
+  (toolkit ??= (createVerovioModule as unknown as (o: object) => Promise<object>)({ printErr: log.push, print: () => {} }).then(
+    (mod) => new VerovioToolkit(mod as never),
+  ));
 
-self.onmessage = async (ev: MessageEvent<{ id: number; req: EngraveRequest }>) => {
-  const { id, req } = ev.data;
+self.onmessage = async (ev: MessageEvent<{ id: number; kind: 'lines' | 'single'; req: never }>) => {
+  const { id, kind, req } = ev.data;
   let tk: VerovioToolkit;
   try {
     tk = await getToolkit();
@@ -21,8 +21,8 @@ self.onmessage = async (ev: MessageEvent<{ id: number; req: EngraveRequest }>) =
     return;
   }
   try {
-    const res = engrave(tk, req);
-    (self as unknown as Worker).postMessage({ id, ok: true, ...res });
+    const res = kind === 'lines' ? engraveLines(tk, req) : engrave(tk, req);
+    (self as unknown as Worker).postMessage({ id, ok: true, res });
   } catch (err) {
     (self as unknown as Worker).postMessage({ id, ok: false, error: String(err) });
   }

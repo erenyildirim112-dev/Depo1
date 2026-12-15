@@ -5,7 +5,7 @@ test('örnek ezgi çizilir, değişiklik otomatik kaydedilir ve yeniden açılı
   const score = page.getByTestId('score');
   await expect(score.locator('svg g.note').first()).toBeVisible({ timeout: 30_000 });
   expect(await score.locator('svg g.note').count()).toBe(29);
-  expect(await score.locator('svg g.measure').count()).toBe(8);
+  expect(await score.locator('svg g.measure:not([id^="pad-"])').count()).toBe(8);
 
   // Porte ekrandan taşmaz.
   const box = await score.locator('svg').first().boundingBox();
@@ -28,12 +28,12 @@ test('usul değişince eser yeniden ölçülür; geri al eski hâline döner', a
   await expect(score.locator('svg g.note').first()).toBeVisible({ timeout: 30_000 });
   await page.getByText('Eser ayarları').click();
   await page.getByRole('combobox', { name: /^Usul/ }).selectOption('3/4');
-  await expect(score.locator('svg g.measure')).toHaveCount(10);
+  await expect(score.locator('svg g.measure:not([id^="pad-"])')).toHaveCount(10);
   await expect(page.locator('.meta-line')).toContainText('3/4');
   await page.getByRole('button', { name: 'Geri al', exact: true }).click();
-  await expect(score.locator('svg g.measure')).toHaveCount(8);
+  await expect(score.locator('svg g.measure:not([id^="pad-"])')).toHaveCount(8);
   await page.getByRole('button', { name: 'Yinele' }).click();
-  await expect(score.locator('svg g.measure')).toHaveCount(10);
+  await expect(score.locator('svg g.measure:not([id^="pad-"])')).toHaveCount(10);
 });
 
 test('satırda ölçü sayısı ayarı satırları değiştirir', async ({ page }) => {

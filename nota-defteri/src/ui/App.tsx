@@ -10,6 +10,7 @@ import { AutoSaver, STATUS_TEXT, type SaveStatus } from '../storage/autosave';
 import { NotaDB, Repository, requestPersistence } from '../storage/db';
 import { apply, initialEditor, keyToCommand, type Command, type EditorState } from './editor';
 import { Keypad } from './Keypad';
+import { applyTheme, nextTheme, readTheme, THEME_ICON, THEME_LABEL } from './theme';
 import { ScoreView } from './ScoreView';
 import { clampPos, getEvent } from '../model/edit';
 import { pitchLabel } from '../model/pitch';
@@ -36,6 +37,8 @@ export function App() {
   const [perLine, setPerLine] = useState(readPerLine);
   const [fatal, setFatal] = useState<string | null>(null);
   const [, force] = useState(0);
+  const [theme, setTheme] = useState(readTheme);
+  useEffect(() => applyTheme(theme), [theme]);
   const started = useRef(false);
   const [ed, setEd] = useState<EditorState | null>(null);
   const edRef = useRef<EditorState | null>(null);
@@ -190,6 +193,9 @@ export function App() {
           value={project.title}
           onChange={(e) => change((p) => ({ ...p, title: e.target.value }), 'title')}
         />
+        <button type="button" className="theme" aria-label={THEME_LABEL[theme]} title={THEME_LABEL[theme]} onClick={() => setTheme(nextTheme)}>
+          {THEME_ICON[theme]}
+        </button>
         <span className={`status status-${status}`} role="status" aria-live="polite" data-testid="save-status">
           {STATUS_TEXT[status]}
         </span>
@@ -333,7 +339,7 @@ export function App() {
 
       <EditInfo project={project} ed={ed} run={run} />
 
-      <footer className="foot">Nota Defteri · 2. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir</footer>
+      <footer className="foot">Nota Defteri · 3. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir</footer>
 
       <Keypad dur={ed.dur} onCommand={run} onUndo={undo} canUndo={!!h?.canUndo} />
     </div>

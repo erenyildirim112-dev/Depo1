@@ -52,3 +52,11 @@ tests/e2e/      Playwright
 - Seçili notaya akor sembolü ve söz hecesi.
 - “Çizim motoru yüklenemedi” hatası için yedek yol: Worker açılamazsa ana iş parçacığında çizim; hata olursa ayrıntı ve “Yeniden dene”.
 - 62 birim + 8 uçtan uca test (imleçle 8 ölçü yazma dahil).
+
+### 3. adım — Görünüm
+- Her satır ayrı çizilir: satırda sabit ölçü sayısı (2–8), ölçüler eşit genişlikte (süreyle doğru orantılı aralık), son satır görünmez ölçülerle tamamlanır.
+- Kalabalık satır yalnız kendisi küçülür (en kalabalık ölçünün gereksinimine göre); ölçü sayısı değişmez. Okunabilirlik için alt sınır var.
+- Değişmeyen satırlar önbellekten gelir: 200 ölçülük eserde bir nota değişince yeniden çizim ≈11 ms (tüm eser ≈190 ms).
+- Satır sonuna taşan bağ, satır sonuna kadar çizilir.
+- Tema düğmesi: sistem / açık / koyu (cihazda hatırlanır).
+- Not: telefonda sözü yoğun eserlerde satırda 2–3 ölçü daha rahat okunur.

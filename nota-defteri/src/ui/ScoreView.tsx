@@ -1,12 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getEvent, type Pos } from '../model/edit';
 import type { Pitch, Project } from '../model/types';
-import { Engraver } from '../render/engraverClient';
-import { projectToMei } from '../render/mei';
+import { engraver } from '../render/engraverClient';
+import { headerUnits, projectToMeiLines } from '../render/mei';
 import { cursorGeometry, hitTest, type CursorDraw, type Hit } from './geometry';
-
-let shared: Engraver | null = null;
-const engraver = () => (shared ??= new Engraver());
 
 function scaleFor(width: number): number {
   if (width < 520) return 44;
@@ -24,11 +21,11 @@ interface Props {
 export function ScoreView({ project, measuresPerLine, cursor, onTap }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const [state, setState] = useState<{ svg: string; ms: number; project: Project } | null>(null);
+  const [state, setState] = useState<{ svgs: string[]; firsts: number[]; ms: number; project: Project } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const [draw, setDraw] = useState<(CursorDraw & { ox: number; oy: number }) | null>(null);
-  const mei = useMemo(() => projectToMei(project, { measuresPerLine }), [project, measuresPerLine]);
+  const lines = useMemo(() => projectToMeiLines(project, measuresPerLine), [project, measuresPerLine]);
 
   useEffect(() => {
     const el = host.current;
@@ -43,10 +40,16 @@ export function ScoreView({ project, measuresPerLine, cursor, onTap }: Props) {
     let cancelled = false;
     const forProject = project;
     engraver()
-      .render({ mei, width, scale: scaleFor(width) })
+      .renderLines({
+        lines: lines.map((l) => ({ mei: l.mei, need: l.need })),
+        width,
+        scale: scaleFor(width),
+        perLine: measuresPerLine,
+        header: headerUnits(forProject),
+      })
       .then((r) => {
         if (cancelled) return;
-        setState({ ...r, project: forProject });
+        setState({ svgs: r.svgs, firsts: lines.map((l) => l.first), ms: r.ms, project: forProject });
         setError(null);
       })
       .catch((e: Error) => !cancelled && setError(e.message));
@@ -54,7 +57,7 @@ export function ScoreView({ project, measuresPerLine, cursor, onTap }: Props) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mei, width, retry]);
+  }, [lines, width, retry]);
 
   const selId = cursor.active && cursor.selected ? getEvent(project, cursor.pos)?.e.id : undefined;
 
@@ -94,7 +97,11 @@ export function ScoreView({ project, measuresPerLine, cursor, onTap }: Props) {
             </button>
           </div>
         ) : state ? (
-          <div dangerouslySetInnerHTML={{ __html: state.svg }} />
+          state.svgs.map((svg, i) => (
+            <div className="line" key={i}>
+              <div dangerouslySetInnerHTML={{ __html: svg }} />
+            </div>
+          ))
         ) : (
           <p className="score-msg">Nota motoru yükleniyor…</p>
         )}

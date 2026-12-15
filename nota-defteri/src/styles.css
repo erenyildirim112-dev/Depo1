@@ -143,3 +143,10 @@ html { touch-action: manipulation; }
 .app { display: flex; flex-direction: column; min-height: 100dvh; }
 .keypad { margin-top: auto; }
 .edit-info .where strong { margin-left: 0.3em; }
+
+/* ---- 3. adım: satır satır çizim ---- */
+.score .line { position: relative; }
+.score .line + .line { margin-top: -6px; }
+.score .mnum { position: absolute; left: 6px; top: 2px; font: italic 11px/1 'Times New Roman', Times, serif; color: var(--muted); pointer-events: none; }
+.score g[id^='pad-'] { display: none; }
+.bar .theme { flex: none; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-size: 20px; cursor: pointer; }

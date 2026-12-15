@@ -9,7 +9,7 @@ async function newEmpty(page: Page) {
 
 /** İlk ölçüde, üst çizgiden `spaces` aralık aşağıya dokunur. */
 async function tapStaff(page: Page, spaces = 2) {
-  const lines = page.getByTestId('score').locator('svg g.measure').first().locator('g.staff > path');
+  const lines = page.getByTestId('score').locator('svg g.measure:not([id^="pad-"])').first().locator('g.staff > path');
   const top = (await lines.nth(0).boundingBox())!;
   const bottom = (await lines.nth(4).boundingBox())!;
   await page.mouse.click(top.x + top.width * 0.4, top.y + ((bottom.y - top.y) / 4) * spaces);
@@ -21,7 +21,7 @@ test('porteye dokununca imleç çıkar; dokunulan yükseklik perdedir; ⏎ Yaz o
   await newEmpty(page);
   const score = page.getByTestId('score');
   // İlk ölçünün porte çizgileri: alt çizgi (Mi4) ile üst çizgi (Fa5).
-  const lines = score.locator('svg g.measure').first().locator('g.staff > path');
+  const lines = score.locator('svg g.measure:not([id^="pad-"])').first().locator('g.staff > path');
   const top = (await lines.nth(0).boundingBox())!;
   const bottom = (await lines.nth(4).boundingBox())!;
   const space = (bottom.y - top.y) / 4;
@@ -50,7 +50,7 @@ test('ekran klavyesiyle 8 ölçü yazma (iPhone görünümü)', async ({ page })
   const t0 = Date.now();
   for (let i = 0; i < 32; i++) await key(page, new RegExp(`^${names[i % 7]} yaz`)).click();
   await expect(page.getByTestId('score').locator('svg g.note')).toHaveCount(32);
-  await expect(page.getByTestId('score').locator('svg g.measure')).toHaveCount(9);
+  await expect(page.getByTestId('score').locator('svg g.measure:not([id^="pad-"])')).toHaveCount(9);
   console.log(`32 nota: ${Date.now() - t0} ms`);
   await expect(page.getByTestId('save-status')).toHaveText('✓ Kaydedildi');
   await page.reload();
