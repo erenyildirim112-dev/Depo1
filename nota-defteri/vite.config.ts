@@ -41,6 +41,12 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: { cacheName: 'nota-motoru', expiration: { maxEntries: 4 } },
           },
+          {
+            // Çalgı örnekleri: ilk çalmada indirilir, sonra çevrimdışı çalar.
+            urlPattern: /\/sesler\/[\w-]+\/[\w-]+\.mp3$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'nota-sesler', expiration: { maxEntries: 200 } },
+          },
         ],
       },
     }),

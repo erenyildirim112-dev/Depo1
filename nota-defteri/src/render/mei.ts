@@ -238,7 +238,9 @@ function wrap(project: Project, section: string): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">',
-    `<meiHead><fileDesc><titleStmt><title>${esc(project.title)}</title></titleStmt><pubStmt/></fileDesc></meiHead>`,
+    `<meiHead><fileDesc><titleStmt><title>${esc(project.title)}</title>${
+      project.composer ? `<respStmt><persName role="composer">${esc(project.composer)}</persName></respStmt>` : ''
+    }</titleStmt><pubStmt/></fileDesc></meiHead>`,
     '<music><body><mdiv><score>',
     `<scoreDef ${keyAttr(project.key.fifths)} ${meterAttrs(project)}>`,
     `<staffGrp><staffDef n="1" lines="5" ${clef}/></staffGrp>`,

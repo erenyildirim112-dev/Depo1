@@ -123,3 +123,38 @@ export function engraveLines(tk: VerovioToolkit, req: LinesRequest): LinesResult
   }
   return { svgs, scales, ms: performance.now() - t0 };
 }
+
+export interface PagesRequest {
+  mei: string;
+  /** A4 sayfa için ölçek (%). */
+  scale: number;
+}
+
+/**
+ * A4 sayfalara çizer (PDF/PNG için). Sayfa kesimleri sistemler (porte satırları) arasındadır;
+ * başlık ve besteci ilk sayfanın başında (MEI başlığından).
+ */
+export function engravePages(tk: VerovioToolkit, req: PagesRequest): string[] {
+  tk.setOptions({
+    ...BASE_OPTIONS,
+    pageWidth: 2100,
+    pageHeight: 2970,
+    pageMarginLeft: 100,
+    pageMarginRight: 100,
+    pageMarginTop: 80,
+    pageMarginBottom: 80,
+    adjustPageHeight: false,
+    breaks: 'encoded',
+    scale: req.scale,
+    header: 'auto',
+    footer: 'none',
+    spacingSystem: 10,
+    // Kağıtta eşit ölçü genişliği şart değil: kısa notalara (ve sözlere) daha çok yer.
+    spacingNonLinear: 0.6,
+    lyricSize: 4.5,
+  });
+  if (!tk.loadData(req.mei)) throw new Error('Verovio MEI verisini okuyamadı');
+  const out: string[] = [];
+  for (let i = 1; i <= tk.getPageCount(); i++) out.push(tk.renderToSVG(i));
+  return out;
+}

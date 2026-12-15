@@ -60,3 +60,12 @@ tests/e2e/      Playwright
 - Satır sonuna taşan bağ, satır sonuna kadar çizilir.
 - Tema düğmesi: sistem / açık / koyu (cihazda hatırlanır).
 - Not: telefonda sözü yoğun eserlerde satırda 2–3 ölçü daha rahat okunur.
+
+### 4. adım — Çalma ve dışa aktarma
+- **Çal / Dur** (Boşluk tuşu da): seçili ya da imleçteki yerden başlar; çalınan nota mavi yanar ve ekran onu izler.
+- Çalgı sesi: piyano, klavye, yaylılar, flüt, klarnet, alto sax. Akorlar piyanoyla eşlik eder. Metronom ve "1 ölçü say" ayarları hatırlanır. Tekrar işaretleri çalarken açılır, bağlı notalar tek nota çalar.
+- Tone.js yerine kendi küçük Web Audio örnekleyicimiz kullanıldı: ~6 KB, iOS'ta sessiz anahtarı aşmak için `audioSession` ayarı. Ses dosyaları ilk çalmada iner, sonra çevrimdışı çalışır.
+- **Transpoze** ±½ ton (geri alınabilir; tonun yazımı en az değiştiricili komşu tona göre seçilir, akorlar da kayar).
+- **Parti** görünümü: Konser, Si♭, Mi♭, Fa. Parti yalnız gösterim ve dışa aktarmadır, eserin kendisi değişmez.
+- **Paylaş / Dışa aktar**: A4 PDF, PNG (WhatsApp), MusicXML 4.0, MIDI. iPhone'da paylaşma menüsü açılır, başka yerlerde dosya iner. **MusicXML aç** ile Finale/MuseScore dosyası yeni eser olarak içe alınır (ilk parti, ilk ses).
+- Çalgı sesleri: FluidR3_GM SoundFont (Frank Wen), **CC BY 3.0**; `gleitz/midi-js-soundfonts` derlemesinden.

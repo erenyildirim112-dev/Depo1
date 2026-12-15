@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createProject } from '../model/factory';
 import { History } from '../model/history';
 import { METER_OPTIONS, meterId } from '../model/meter';
@@ -14,6 +14,11 @@ import { applyTheme, nextTheme, readTheme, THEME_ICON, THEME_LABEL } from './the
 import { ScoreView } from './ScoreView';
 import { clampPos, getEvent } from '../model/edit';
 import { pitchLabel } from '../model/pitch';
+import { PARTS, partView, transposeKey, transposeProject } from '../model/transpose';
+import { buildTimeline } from '../play/timeline';
+import { player } from '../play/player';
+import { PlayBar, readPlaySettings, savePlaySettings, type PlaySettings } from './PlayBar';
+import { ExportPanel } from './ExportPanel';
 
 const PER_LINE_KEY = 'nota-defteri:satirdaOlcu';
 
@@ -43,6 +48,55 @@ export function App() {
   const [ed, setEd] = useState<EditorState | null>(null);
   const edRef = useRef<EditorState | null>(null);
   edRef.current = ed;
+  const [playing, setPlaying] = useState(false);
+  const [loadingSound, setLoadingSound] = useState(false);
+  const [playId, setPlayId] = useState<string | null>(null);
+  const [playErr, setPlayErr] = useState<string | null>(null);
+  const [playSettings, setPlaySettings] = useState<PlaySettings>(readPlaySettings);
+  const [partId, setPartId] = useState('konser');
+  const part = PARTS.find((x) => x.id === partId) ?? PARTS[0];
+  const view = useMemo(() => (project ? partView(project, part) : null), [project, part]);
+  const partMode = part.semitones !== 0;
+  const projectRef = useRef<Project | null>(null);
+  projectRef.current = project;
+  const playRef = useRef({ playing, settings: playSettings });
+  playRef.current = { playing, settings: playSettings };
+
+  const stopPlay = useCallback(() => {
+    player().stop();
+    setPlaying(false);
+    setPlayId(null);
+  }, []);
+
+  const togglePlay = useCallback(async () => {
+    if (playRef.current.playing) return stopPlay();
+    const p = projectRef.current;
+    if (!p) return;
+    const e = edRef.current;
+    const s = playRef.current.settings;
+    setPlayErr(null);
+    setLoadingSound(true);
+    try {
+      const tl = buildTimeline(p, { from: e?.active ? e.pos : undefined, countIn: s.countIn });
+      setPlaying(true);
+      await player().play(tl, {
+        tempo: p.tempo,
+        instrument: p.instrument,
+        metronome: s.metronome,
+        chords: s.chords,
+        onMark: setPlayId,
+        onEnd: () => {
+          setPlaying(false);
+          setPlayId(null);
+        },
+      });
+    } catch (err) {
+      setPlaying(false);
+      setPlayErr(`Çalınamadı: ${(err as Error).message}. İnternet bağlantısı ilk çalmada ses dosyaları için gerekir.`);
+    } finally {
+      setLoadingSound(false);
+    }
+  }, [stopPlay]);
 
   const refreshList = useCallback(async () => {
     if (repo.current) setList(await repo.current.listProjects());
@@ -148,6 +202,12 @@ export function App() {
         else undo();
         return;
       }
+      if (e.key === ' ' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        void togglePlay();
+        return;
+      }
+      if (e.key === 'Escape' && playRef.current.playing) stopPlay();
       const cmd = keyToCommand(e);
       if (cmd) {
         e.preventDefault();
@@ -156,9 +216,10 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [undo, redo, run]);
+  }, [undo, redo, run, togglePlay, stopPlay]);
 
   const open = async (p: Project) => {
+    stopPlay();
     await saver.current?.flush();
     history.current?.reset(p);
     lastField.current = null;
@@ -174,7 +235,12 @@ export function App() {
     void refreshList();
   };
 
-  if (!project || !ed) {
+  const importProject = async (p: Project) => {
+    await open(p);
+    void refreshList();
+  };
+
+  if (!project || !ed || !view) {
     return (
       <main className="boot">
         <p>Nota Defteri açılıyor…</p>
@@ -302,6 +368,28 @@ export function App() {
             }}
           />
         </label>
+        <div className="transpose" role="group" aria-label="Transpoze">
+          <span>Transpoze (yarım ton)</span>
+          <button type="button" aria-label="Yarım ton aşağı" onClick={() => change((p) => transposeProject(p, -1))}>
+            −½
+          </button>
+          <button type="button" aria-label="Yarım ton yukarı" onClick={() => change((p) => transposeProject(p, 1))}>
+            +½
+          </button>
+          <small className="muted">
+            ↑ {keyName(transposeKey(project.key, 1))} · ↓ {keyName(transposeKey(project.key, -1))}
+          </small>
+        </div>
+        <label>
+          Parti
+          <select value={partId} onChange={(e) => setPartId(e.target.value)}>
+            {PARTS.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           Satırda ölçü
           <select
@@ -331,17 +419,50 @@ export function App() {
         {project.composer && <span> · {project.composer}</span>}
         <span className="muted">
           {' '}
-          · {keyName(project.key)} · {METER_OPTIONS.find((o) => o.id === meterId(project.meter))?.label ?? meterId(project.meter)} · ♩={project.tempo}
+          · {keyName(view.key)} · {METER_OPTIONS.find((o) => o.id === meterId(project.meter))?.label ?? meterId(project.meter)} · ♩={project.tempo}
         </span>
       </div>
 
-      <ScoreView project={project} measuresPerLine={perLine} cursor={ed} onTap={(hit) => run({ type: 'tap', ...hit })} />
+      <PlayBar
+        playing={playing}
+        loading={loadingSound}
+        instrument={project.instrument}
+        settings={playSettings}
+        fromHere={ed.active && !partMode}
+        error={playErr}
+        onToggle={() => void togglePlay()}
+        onInstrument={(id) => change((p) => ({ ...p, instrument: id }))}
+        onSettings={(st) => {
+          setPlaySettings(st);
+          savePlaySettings(st);
+        }}
+      />
 
-      <EditInfo project={project} ed={ed} run={run} />
+      {partMode && (
+        <p className="part-note" role="note">
+          <strong>{part.name}</strong> partisi gösteriliyor (yazılı perde). Düzenlemek için Eser ayarları → Parti → Konser.
+        </p>
+      )}
 
-      <footer className="foot">Nota Defteri · 3. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir</footer>
+      <ScoreView
+        project={view}
+        measuresPerLine={perLine}
+        cursor={partMode ? { ...ed, active: false } : ed}
+        onTap={(hit) => !partMode && run({ type: 'tap', ...hit })}
+        playingId={playId}
+      />
 
-      <Keypad dur={ed.dur} onCommand={run} onUndo={undo} canUndo={!!h?.canUndo} />
+      {!partMode && <EditInfo project={project} ed={ed} run={run} />}
+
+      <ExportPanel view={view} partName={partMode ? part.name.split(' ')[0] : ''} perLine={perLine} onImport={(p) => void importProject(p)} />
+
+      <footer className="foot">
+        Nota Defteri · 4. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir
+        <br />
+        Çalgı sesleri: FluidR3_GM (Frank Wen), CC BY 3.0
+      </footer>
+
+      {!partMode && <Keypad dur={ed.dur} onCommand={run} onUndo={undo} canUndo={!!h?.canUndo} />}
     </div>
   );
 }

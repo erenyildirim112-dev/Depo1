@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import createVerovioModule from 'verovio/wasm';
 import { VerovioToolkit } from 'verovio/esm';
-import { EngraveLog, engrave, engraveLines } from './engraver';
+import { EngraveLog, engrave, engraveLines, engravePages } from './engraver';
 
 const log = new EngraveLog();
 let toolkit: Promise<VerovioToolkit> | null = null;
@@ -10,7 +10,7 @@ const getToolkit = () =>
     (mod) => new VerovioToolkit(mod as never),
   ));
 
-self.onmessage = async (ev: MessageEvent<{ id: number; kind: 'lines' | 'single'; req: never }>) => {
+self.onmessage = async (ev: MessageEvent<{ id: number; kind: 'lines' | 'single' | 'pages'; req: never }>) => {
   const { id, kind, req } = ev.data;
   let tk: VerovioToolkit;
   try {
@@ -21,7 +21,7 @@ self.onmessage = async (ev: MessageEvent<{ id: number; kind: 'lines' | 'single';
     return;
   }
   try {
-    const res = kind === 'lines' ? engraveLines(tk, req) : engrave(tk, req);
+    const res = kind === 'lines' ? engraveLines(tk, req) : kind === 'pages' ? engravePages(tk, req) : engrave(tk, req);
     (self as unknown as Worker).postMessage({ id, ok: true, res });
   } catch (err) {
     (self as unknown as Worker).postMessage({ id, ok: false, error: String(err) });

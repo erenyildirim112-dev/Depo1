@@ -6,6 +6,7 @@
   --muted: light-dark(#6b645a, #a59d90);
   --line: light-dark(#ddd6c8, #3a352d);
   --accent: light-dark(#b3261e, #ff7a6e);
+  --play: light-dark(#1565c0, #64b5f6);
   --ok: light-dark(#1d6b3a, #7fd49a);
   --field: light-dark(#fbfaf7, #2a2620);
 }
@@ -150,3 +151,35 @@ html { touch-action: manipulation; }
 .score .mnum { position: absolute; left: 6px; top: 2px; font: italic 11px/1 'Times New Roman', Times, serif; color: var(--muted); pointer-events: none; }
 .score g[id^='pad-'] { display: none; }
 .bar .theme { flex: none; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-size: 20px; cursor: pointer; }
+
+/* Çalma çubuğu */
+.playbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.playbar button, .playbar select {
+  min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--paper); color: var(--ink); font-size: 15px; cursor: pointer;
+}
+.playbar .play { background: var(--play); border-color: var(--play); color: #fff; font-weight: 600; min-width: 96px; }
+.playbar .play.on { background: var(--ink); border-color: var(--ink); color: var(--bg, #fff); }
+.playbar select { flex: 1 1 120px; }
+.playbar .chip.on { background: color-mix(in srgb, var(--play) 18%, transparent); border-color: var(--play); font-weight: 600; }
+.playbar .chip.on::before { content: '✓ '; }
+.playbar .note { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+.err { color: var(--accent) !important; }
+
+.part-note { margin: 0; padding: 8px 12px; border-radius: 8px; font-size: 14px; background: color-mix(in srgb, var(--play) 14%, transparent); }
+
+.transpose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); grid-column: 1 / -1; }
+.transpose > span { flex-basis: 100%; }
+.transpose button { min-height: 44px; min-width: 64px; border-radius: 8px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font-size: 16px; }
+
+/* Dışa aktarma */
+.export { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.export > summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; cursor: pointer; font-weight: 600; }
+.export[open] > summary { border-bottom: 1px solid var(--line); }
+.export-body { padding: 10px; display: grid; gap: 8px; }
+.export-body p { margin: 0; }
+.export-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.export-grid button { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font-size: 15px; cursor: pointer; }
+.export-grid button:disabled { opacity: 0.5; }
+.small { font-size: 13px; }
+.share-now { min-height: 48px; border-radius: 10px; border: 0; background: var(--play); color: #fff; font-weight: 600; font-size: 16px; }

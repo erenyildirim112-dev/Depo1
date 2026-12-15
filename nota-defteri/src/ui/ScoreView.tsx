@@ -16,9 +16,11 @@ interface Props {
   measuresPerLine: number;
   cursor: { active: boolean; pos: Pos; pitch: Pitch; selected: boolean };
   onTap: (hit: Hit) => void;
+  /** Çalınmakta olan olayın id'si (vurgulanır). */
+  playingId?: string | null;
 }
 
-export function ScoreView({ project, measuresPerLine, cursor, onTap }: Props) {
+export function ScoreView({ project, measuresPerLine, cursor, onTap, playingId }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [state, setState] = useState<{ svgs: string[]; firsts: number[]; ms: number; project: Project } | null>(null);
@@ -71,6 +73,13 @@ export function ScoreView({ project, measuresPerLine, cursor, onTap }: Props) {
     setDraw({ ...g, ox: r.left, oy: r.top });
   }, [state, project, cursor.active, cursor.selected, cursor.pos, cursor.pitch]);
 
+  // Çalınan notayı görünür tut.
+  useEffect(() => {
+    if (!playingId) return;
+    const el = host.current?.querySelector(`[id="${CSS.escape(playingId)}"]`);
+    el?.closest('.line')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [playingId]);
+
   const tap = (ev: React.MouseEvent) => {
     const el = host.current;
     if (!el || !state) return;
@@ -87,6 +96,7 @@ export function ScoreView({ project, measuresPerLine, cursor, onTap }: Props) {
         data-render-ms={state ? Math.round(state.ms) : undefined}
         onClick={tap}
       >
+        {playingId && <style>{`.score [id="${playingId}"]{fill:var(--play)!important;color:var(--play)!important}`}</style>}
         {selId && <style>{`.score [id="${selId}"]{fill:var(--accent)!important;color:var(--accent)!important}`}</style>}
         {error ? (
           <div className="score-msg" role="alert">

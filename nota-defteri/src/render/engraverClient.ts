@@ -1,7 +1,7 @@
 import type { VerovioToolkit } from 'verovio/esm';
-import { EngraveLog, engrave, engraveLines, type EngraveRequest, type EngraveResult, type LinesRequest, type LinesResult } from './engraver';
+import { EngraveLog, engrave, engraveLines, engravePages, type EngraveRequest, type EngraveResult, type LinesRequest, type LinesResult, type PagesRequest } from './engraver';
 
-type Kind = 'lines' | 'single';
+type Kind = 'lines' | 'single' | 'pages';
 interface Pending {
   kind: Kind;
   req: unknown;
@@ -68,7 +68,7 @@ export class Engraver {
 
   private async runMain(kind: Kind, req: unknown): Promise<never> {
     const tk = await this.toolkit();
-    return (kind === 'lines' ? engraveLines(tk, req as LinesRequest) : engrave(tk, req as EngraveRequest)) as never;
+    return (kind === 'lines' ? engraveLines(tk, req as LinesRequest) : kind === 'pages' ? engravePages(tk, req as PagesRequest) : engrave(tk, req as EngraveRequest)) as never;
   }
 
   private call<T>(kind: Kind, req: unknown): Promise<T> {
@@ -86,6 +86,10 @@ export class Engraver {
 
   renderLines(req: LinesRequest): Promise<LinesResult> {
     return this.call('lines', req);
+  }
+
+  renderPages(req: PagesRequest): Promise<string[]> {
+    return this.call('pages', req);
   }
 }
 
