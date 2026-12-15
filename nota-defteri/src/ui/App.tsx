@@ -20,6 +20,9 @@ import { player } from '../play/player';
 import { PlayBar, readPlaySettings, savePlaySettings, type PlaySettings } from './PlayBar';
 import { ExportPanel } from './ExportPanel';
 import { ProjectsSheet } from './ProjectsSheet';
+import { AudioSheet } from './AudioSheet';
+import { AudioTune } from './AudioTune';
+import { transcribe } from '../audio/transcribe';
 import type { CloudStatus } from './CloudPanel';
 import { SyncEngine } from '../sync/engine';
 import { readConfig, readSession, SupabaseRemote } from '../sync/supabase';
@@ -44,6 +47,8 @@ export function App() {
   const [project, setProject] = useState<Project | null>(null);
   const [listVersion, setListVersion] = useState(0);
   const [sheet, setSheet] = useState(false);
+  const [audioSheet, setAudioSheet] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [cloud, setCloud] = useState<CloudStatus>({ state: 'off' });
   const syncer = useRef<SyncEngine | null>(null);
   const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -369,6 +374,9 @@ export function App() {
         <button type="button" onClick={() => void newProject()} aria-label="Yeni" title="Mevcut eseri kaydedip yeni eser açar">
           ＋ <span>Yeni</span>
         </button>
+        <button type="button" onClick={() => setAudioSheet(true)} aria-label="Sesten nota" title="Kayıttan ya da ses dosyasından nota yaz">
+          🎤 <span>Sesten</span>
+        </button>
         <button type="button" className="pick" onClick={() => setSheet(true)} aria-label="Eserler ve klasörler" aria-haspopup="dialog">
           📁 <span>Eserler</span>
         </button>
@@ -509,6 +517,32 @@ export function App() {
         }}
       />
 
+      {notice && (
+        <p className="notice" role="status">
+          {notice}{' '}
+          <button type="button" className="link" onClick={() => setNotice(null)} aria-label="Bildirimi kapat">
+            ✕
+          </button>
+        </p>
+      )}
+
+      {!partMode && project.audio && (
+        <AudioTune
+          project={project}
+          onChange={(st) => {
+            change((p) => (p.audio ? transcribe({ ...p.audio, settings: st }, p).project : p));
+            setEd((e) => e && { ...e, active: false, selected: false, last: null });
+          }}
+          onDismiss={() =>
+            change((p) => {
+              const r = { ...p };
+              delete r.audio;
+              return r;
+            })
+          }
+        />
+      )}
+
       {partMode && (
         <p className="part-note" role="note">
           <strong>{part.name}</strong> partisi gösteriliyor (yazılı perde). Düzenlemek için Eser ayarları → Parti → Konser.
@@ -528,10 +562,23 @@ export function App() {
       <ExportPanel view={view} partName={partMode ? part.name.split(' ')[0] : ''} perLine={perLine} onImport={(p) => void importProject(p)} />
 
       <footer className="foot">
-        Nota Defteri · 5. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir
+        Nota Defteri · 6. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir
         <br />
         Çalgı sesleri: FluidR3_GM (Frank Wen), CC BY 3.0
       </footer>
+
+      {audioSheet && (
+        <AudioSheet
+          onClose={() => setAudioSheet(false)}
+          onDone={async (p, note) => {
+            setAudioSheet(false);
+            await repo.current?.saveProject(p);
+            await open(p);
+            void refreshList();
+            setNotice(`Sesten nota hazır: ${note}. Tempo ya da ölçü başı yanlışsa aşağıdaki ayarlarla düzeltin.`);
+          }}
+        />
+      )}
 
       {sheet && repo.current && (
         <ProjectsSheet

@@ -122,6 +122,8 @@ export interface Project {
   updatedAt: number;
   measures: MeasureMeta[];
   staves: Staff[];
+  /** Sesten nota: ham notalar ve ayarlar (yeniden ayar için). */
+  audio?: import('../audio/transcribe').AudioSource;
   /** Çöp kutusuna atıldığı an (yoksa etkin). Çöpten geri alınabilir; 30 gün sonra kalıcı silinir. */
   deletedAt?: number;
 }

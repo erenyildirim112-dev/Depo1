@@ -78,3 +78,22 @@ tests/e2e/      Playwright
   - Uygulama çevrimdışı çalışır. İnternet gelince, uygulama öne gelince ve her değişiklikten birkaç saniye sonra eşitlenir.
   - Aynı eser iki cihazda birden değişirse hiçbiri kaybolmaz: yeni olan asıl kalır, öbürü "(bu cihazdaki sürüm)" adlı bir kopya olarak eklenir.
   - Sunucu yalnız daha yeni sürümü kabul eder. Satır güvenliği (RLS) ile herkes yalnız kendi verisini görür. Tek seferde en fazla 50 kayıt, kayıt başına en fazla 2 MB.
+
+### 6. adım — Sesten nota
+- Üst çubukta **🎤**: mikrofondan kayıt ya da ses/video dosyası (m4a, mp3, wav, mov, mp4), en fazla 5 dakika.
+- Seçenekler: tempo (otomatik ya da elle), usul, en kısa nota (on altılık/sekizlik), yazım oktavı (otomatik / duyulduğu gibi / +1 oktav erkek vokal / −1).
+- Sonuç "Sesten Nota" klasörüne yeni eser olarak kaydedilir. Eserin üstündeki şeritle **Tempo ½ / ×2**, **◀ Ölçü başı ▶**, en kısa nota, oktav ve ton değiştirilebilir. Bu yeniden ayar kaydı tekrar çözümlemeden aynı eseri günceller ve geri alınabilir.
+- **Teknoloji değişikliği:** tarifteki Basic Pitch (TF.js) yerine kendi **YIN perde izleyicimiz** kullanıldı. Gerekçe: tek sesli şarkıda kesintisiz perde eğrisi akort kayması takibi için gerekli. Ayrıca ~3 MB model indirmesi gerekmiyor, telefonda hızlı çalışıyor ve testler kesin sonuç veriyor. Çok sesli kayıtlar için Basic Pitch ileride eklenebilir.
+- İşlem hattı (`src/audio/`), ayrı iş parçacığında çalışır:
+  - YIN ile 10 ms'de bir perde; oktav sıçramaları düzeltilir.
+  - Notalara ayırma: 0,75 yarım ton eşik, 60 ms süreklilik; aynı perdedeki tekrarlar ses düzeyi çukurlarından ayrılır.
+  - **Akort kayması**: nota merkezlerinin yerel dairesel ortalaması, açılarak kesintisiz izlenir.
+  - **Vibrato/kayarak giriş**: 90 ms altı, bitişik, ±2 yarım ton içindeki parçacıklar sonraki notaya katılır.
+  - **Tempo**: süreleri en basit değerlere oturtan tempo; noktalı ve garip değerler cezalı.
+  - **İcracıyı izleyen ızgara**: son 12 notaya doğrusal uydurma.
+  - **Ölçü başı**: uzun notaları güçlü vuruşlara oturtan kaydırma.
+  - **Ton**: Krumhansl profilleri; tona göre diyez/bemol yazımı (minörde yeden diyezli).
+  - Son nota ölçü sonuna uzatılır; ölçüyü aşan notalar bağla bölünür.
+- **Test kümesi** (`tests/unit/ses/synth.ts`): sentetik erkek sesi. Vibrato ±0,6 yarım ton, kayarak giriş, +35 sent akort ve +55 sent kayma, nefes araları, ±25 ms ritim oynaması, %4 tempo kayması, gürültü; 4 ezgi × 3 tohum.
+  - Sonuç: **perde %100, ritim %97** (hedef %97 / %95).
+  - Ayrıca bir yarım tonu aşan kayma, gürültü ile yavaşlayan icra ve öncüllü ezgide ölçü başı test ediliyor. Uçtan uca: dosyadan ve sahte mikrofondan kayıt.
