@@ -31,8 +31,17 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        // Verovio WASM içeren parça ≈7 MB: çevrimdışı çalışmak için önbelleğe alınmalı.
-        maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
+        // Nota motoru (≈8 MB) iki kopyadır: Worker'daki ve Worker açılamazsa kullanılan ana iş parçacığı kopyası.
+        // Kurulumda ikisi de indirilmesin: hangisi kullanılırsa ilk kullanımda önbelleğe alınır.
+        globIgnores: ['**/verovio.worker-*.js', '**/verovio-module-*.js'],
+        maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/verovio(\.worker|-module)-[\w-]+\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'nota-motoru', expiration: { maxEntries: 4 } },
+          },
+        ],
       },
     }),
   ],

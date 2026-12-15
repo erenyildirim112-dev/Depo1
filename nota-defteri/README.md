@@ -32,7 +32,8 @@ tests/e2e/      Playwright
 - **Model:** eser → porte → ses → ölçü içeriği → olay. Ölçü çizgileri gibi tüm portelerde ortak bilgiler `project.measures` içinde.
 - **Perde yazımı** modelde duyulduğu gibi (harf + oktav + değiştirici); armatür ve ölçü içi değiştirici gösterimi çizimde hesaplanır.
 - **Satır kesimi:** her N ölçüde MEI `<sb/>`; sayfa genişliği kapsayıcıya eşit, porte taşmaz.
-- **Verovio** ≈7 MB (WASM gömülü) → Web Worker'da, çevrimdışı önbelleğe alınır.
+- **Verovio** ≈8 MB (WASM gömülü) → Web Worker'da; Worker açılamazsa (bazı iOS/kum havuzu ortamları) ana iş parçacığında çizer. Kullanılan kopya ilk kullanımda çevrimdışı önbelleğe alınır.
+- **Nota girişi** `src/model/edit.ts` (saf fonksiyonlar): üzerine yazma, ölçü taşmasında bağla bölme, esleri usule göre yeniden bölme, anlamsız bağları temizleme.
 - **Otomatik kayıt:** 400 ms bekleyip yazar; sayfa gizlenince hemen yazar; hata olursa gösterir ve localStorage'a yedekler.
 
 ## Değişiklik notları
@@ -43,3 +44,11 @@ tests/e2e/      Playwright
 - Verovio ile örnek ezgi: akor sembolü, söz, bağ, kiriş, değiştirici; açık/koyu tema; satırda 2–8 ölçü.
 - IndexedDB'ye otomatik kayıt, sistem klasörleri (Çalışmalarım, Sesten Nota, Fotoğraftan Nota), “Yeni”, eser listesi, geri al/yinele.
 - 38 birim + 4 uçtan uca test.
+
+### 2. adım — Nota girişi
+- Porteye dokununca kırmızı yarı saydam imleç; dokunulan yükseklik perde. Notaya dokununca seçilir (kırmızı).
+- Kısayollar: ▲▼ perde (⇧ oktav), ◀▶ konum (sonda yeni ölçü), Enter yaz, 1–6 süre (1 dörtlük, 2 ikilik, 3 birlik, 4 sekizlik, 5 on altılık, 6 otuz ikilik), `.` nokta, `0` es, A–G en yakın oktavda yaz, `+ - =` diyez/bemol/natürel (az önce yazılan ya da seçili notaya), ⌫ sil, ⌘Z / ⇧⌘Z, Esc.
+- Ekran klavyesi (44 px+ hedefler): süreler, Do–Si + ⏎ Yaz, ♯ ♭ ♮, oktav, bağ, sil, geri al, ◀▲▼▶, ölçü ekle, çizgiler (ölçü, çift, tekrar başı/sonu, bitiş), ölçüle.
+- Seçili notaya akor sembolü ve söz hecesi.
+- “Çizim motoru yüklenemedi” hatası için yedek yol: Worker açılamazsa ana iş parçacığında çizim; hata olursa ayrıntı ve “Yeniden dene”.
+- 62 birim + 8 uçtan uca test (imleçle 8 ölçü yazma dahil).

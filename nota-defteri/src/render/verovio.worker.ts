@@ -12,8 +12,15 @@ const getToolkit = () =>
 
 self.onmessage = async (ev: MessageEvent<{ id: number; req: EngraveRequest }>) => {
   const { id, req } = ev.data;
+  let tk: VerovioToolkit;
   try {
-    const tk = await getToolkit();
+    tk = await getToolkit();
+  } catch (err) {
+    toolkit = null;
+    (self as unknown as Worker).postMessage({ id, ok: false, init: true, error: String(err) });
+    return;
+  }
+  try {
     const res = engrave(tk, req);
     (self as unknown as Worker).postMessage({ id, ok: true, ...res });
   } catch (err) {

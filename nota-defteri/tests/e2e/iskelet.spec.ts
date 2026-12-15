@@ -26,10 +26,11 @@ test('usul değişince eser yeniden ölçülür; geri al eski hâline döner', a
   await page.goto('./');
   const score = page.getByTestId('score');
   await expect(score.locator('svg g.note').first()).toBeVisible({ timeout: 30_000 });
-  await page.getByLabel('Usul').selectOption('3/4');
+  await page.getByText('Eser ayarları').click();
+  await page.getByRole('combobox', { name: /^Usul/ }).selectOption('3/4');
   await expect(score.locator('svg g.measure')).toHaveCount(10);
   await expect(page.locator('.meta-line')).toContainText('3/4');
-  await page.getByRole('button', { name: 'Geri al' }).click();
+  await page.getByRole('button', { name: 'Geri al', exact: true }).click();
   await expect(score.locator('svg g.measure')).toHaveCount(8);
   await page.getByRole('button', { name: 'Yinele' }).click();
   await expect(score.locator('svg g.measure')).toHaveCount(10);
@@ -39,6 +40,7 @@ test('satırda ölçü sayısı ayarı satırları değiştirir', async ({ page 
   await page.goto('./');
   const score = page.getByTestId('score');
   await expect(score.locator('svg g.system')).toHaveCount(2, { timeout: 30_000 });
+  await page.getByText('Eser ayarları').click();
   await page.getByLabel('Satırda ölçü').selectOption('2');
   await expect(score.locator('svg g.system')).toHaveCount(4);
 });
@@ -46,7 +48,7 @@ test('satırda ölçü sayısı ayarı satırları değiştirir', async ({ page 
 test('Yeni: mevcut eser kaybolmaz, yeni eser boş ölçülerle açılır', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByTestId('score').locator('svg g.note').first()).toBeVisible({ timeout: 30_000 });
-  await page.getByRole('button', { name: 'Yeni' }).click();
+  await page.getByRole('button', { name: 'Yeni', exact: true }).click();
   await expect(page.getByLabel('Eser adı')).toHaveValue('Adsız eser');
   await expect(page.getByTestId('score').locator('svg g.mRest')).toHaveCount(4);
   const options = page.getByLabel('Eserler').locator('option');

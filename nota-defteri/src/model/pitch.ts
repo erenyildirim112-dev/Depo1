@@ -47,3 +47,37 @@ export const KEY_OPTIONS: KeyOption[] = [
   ...[0, 1, 2, 3, 4, 5, -1, -2, -3, -4, -5].map((f) => ({ fifths: f, mode: 'major' as const })),
   ...[0, 1, 2, 3, 4, -1, -2, -3, -4, -5].map((f) => ({ fifths: f, mode: 'minor' as const })),
 ].map((key) => ({ key, name: keyName(key) }));
+
+/** Diyatonik sıra: Do0 = 0, Re0 = 1 … (oktav × 7 + basamak). */
+export function diatonic(p: Pick<Pitch, 'step' | 'octave'>): number {
+  return p.octave * 7 + STEPS.indexOf(p.step);
+}
+
+/** Diyatonik sıradan perde; değiştirici armatürden gelir. */
+export function fromDiatonic(i: number, fifths: number): Pitch {
+  const octave = Math.floor(i / 7);
+  const step = STEPS[((i % 7) + 7) % 7];
+  return { step, octave, alter: keyAlter(step, fifths) };
+}
+
+/** Bir basamak (ya da 7 ile oktav) yukarı/aşağı; değiştirici tona göre yenilenir. */
+export function stepPitch(p: Pitch, delta: number, fifths: number): Pitch {
+  if (delta % 7 === 0) return { ...p, octave: p.octave + delta / 7 };
+  return fromDiatonic(diatonic(p) + delta, fifths);
+}
+
+/** Harfi, `ref` perdesine en yakın oktavda verir (A–G kısayolları). */
+export function nearestOctave(step: Step, ref: Pitch, fifths: number): Pitch {
+  const r = diatonic(ref);
+  let best = fromDiatonic(ref.octave * 7 + STEPS.indexOf(step), fifths);
+  for (const o of [ref.octave - 1, ref.octave + 1]) {
+    const c = fromDiatonic(o * 7 + STEPS.indexOf(step), fifths);
+    if (Math.abs(diatonic(c) - r) < Math.abs(diatonic(best) - r)) best = c;
+  }
+  return best;
+}
+
+/** Portenin en alt çizgisindeki notanın diyatonik sırası: Sol anahtarı Mi4, Fa anahtarı Sol2. */
+export function bottomLine(clef: 'G' | 'F'): number {
+  return clef === 'G' ? diatonic({ step: 'E', octave: 4 }) : diatonic({ step: 'G', octave: 2 });
+}

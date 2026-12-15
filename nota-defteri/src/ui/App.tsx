@@ -8,7 +8,11 @@ import { sampleProject } from '../model/sample';
 import type { Clef, Project } from '../model/types';
 import { AutoSaver, STATUS_TEXT, type SaveStatus } from '../storage/autosave';
 import { NotaDB, Repository, requestPersistence } from '../storage/db';
+import { apply, initialEditor, keyToCommand, type Command, type EditorState } from './editor';
+import { Keypad } from './Keypad';
 import { ScoreView } from './ScoreView';
+import { clampPos, getEvent } from '../model/edit';
+import { pitchLabel } from '../model/pitch';
 
 const PER_LINE_KEY = 'nota-defteri:satirdaOlcu';
 
@@ -33,6 +37,9 @@ export function App() {
   const [fatal, setFatal] = useState<string | null>(null);
   const [, force] = useState(0);
   const started = useRef(false);
+  const [ed, setEd] = useState<EditorState | null>(null);
+  const edRef = useRef<EditorState | null>(null);
+  edRef.current = ed;
 
   const refreshList = useCallback(async () => {
     if (repo.current) setList(await repo.current.listProjects());
@@ -61,12 +68,14 @@ export function App() {
         }
         history.current = new History(p);
         setProject(p);
+        setEd(initialEditor(p));
         void refreshList();
       } catch (e) {
         setFatal(`Kayıt alanı açılamadı: ${String(e)}. Gizli sekmede olabilirsiniz; değişiklikler kaydedilmez.`);
         const p = sampleProject();
         history.current = new History(p);
         setProject(p);
+        setEd(initialEditor(p));
       }
     })();
   }, [refreshList]);
@@ -100,6 +109,7 @@ export function App() {
     lastField.current = null;
     const p = { ...h.undo() };
     setProject(p);
+    setEd((e) => e && { ...e, pos: clampPos(p, e.pos), selected: false, last: null });
     saver.current?.schedule(p);
   }, []);
 
@@ -109,8 +119,21 @@ export function App() {
     lastField.current = null;
     const p = { ...h.redo() };
     setProject(p);
+    setEd((e) => e && { ...e, pos: clampPos(p, e.pos), selected: false, last: null });
     saver.current?.schedule(p);
   }, []);
+
+  const run = useCallback(
+    (cmd: Command) => {
+      const h = history.current;
+      const cur = edRef.current;
+      if (!h || !cur) return;
+      const r = apply(h.present, cur, cmd);
+      if (r.project !== h.present) change(() => r.project, cmd.type === 'text' ? `text:${cmd.field}` : null);
+      setEd(r.ed);
+    },
+    [change],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -120,17 +143,24 @@ export function App() {
         e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
+        return;
+      }
+      const cmd = keyToCommand(e);
+      if (cmd) {
+        e.preventDefault();
+        run(cmd);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [undo, redo]);
+  }, [undo, redo, run]);
 
   const open = async (p: Project) => {
     await saver.current?.flush();
     history.current?.reset(p);
     lastField.current = null;
     setProject(p);
+    setEd(initialEditor(p));
     force((x) => x + 1);
     await repo.current?.saveProject(p);
   };
@@ -141,7 +171,7 @@ export function App() {
     void refreshList();
   };
 
-  if (!project) {
+  if (!project || !ed) {
     return (
       <main className="boot">
         <p>Nota Defteri açılıyor…</p>
@@ -201,6 +231,8 @@ export function App() {
         </label>
       </nav>
 
+      <details className="props-box">
+        <summary>Eser ayarları</summary>
       <section className="props" aria-label="Eser bilgileri">
         <label>
           Besteci / söz
@@ -286,6 +318,7 @@ export function App() {
           </select>
         </label>
       </section>
+      </details>
 
       <div className="meta-line">
         <strong>{project.title || 'Adsız eser'}</strong>
@@ -296,9 +329,55 @@ export function App() {
         </span>
       </div>
 
-      <ScoreView project={project} measuresPerLine={perLine} />
+      <ScoreView project={project} measuresPerLine={perLine} cursor={ed} onTap={(hit) => run({ type: 'tap', ...hit })} />
 
-      <footer className="foot">Nota Defteri · 1. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir</footer>
+      <EditInfo project={project} ed={ed} run={run} />
+
+      <footer className="foot">Nota Defteri · 2. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir</footer>
+
+      <Keypad dur={ed.dur} onCommand={run} onUndo={undo} canUndo={!!h?.canUndo} />
+    </div>
+  );
+}
+
+function EditInfo({ project, ed, run }: { project: Project; ed: EditorState; run: (c: Command) => void }) {
+  const hit = ed.active ? getEvent(project, ed.pos) : null;
+  const sel = ed.selected && hit ? hit.e : null;
+  if (!ed.active) {
+    return <p className="hint">Yazmak için porteye dokunun: dokunduğunuz yükseklik perdeyi belirler. Notaya dokunursanız seçilir.</p>;
+  }
+  return (
+    <div className="edit-info" data-testid="edit-info">
+      <span className="where">
+        {ed.pos.bar + 1}. ölçü · {sel ? 'Seçili: ' : 'İmleç: '}
+        <strong>{sel && sel.kind === 'note' ? sel.pitches.map((x) => pitchLabel(x)).join(' + ') : pitchLabel(ed.pitch)}</strong>
+      </span>
+      {sel && (
+        <>
+          <label>
+            Akor
+            <input
+              key={`c-${sel.id}`}
+              defaultValue={sel.chord ?? ''}
+              placeholder="Am, D7…"
+              autoCapitalize="off"
+              autoCorrect="off"
+              onChange={(e) => run({ type: 'text', field: 'chord', value: e.target.value })}
+            />
+          </label>
+          {sel.kind === 'note' && (
+            <label>
+              Söz
+              <input
+                key={`l-${sel.id}`}
+                defaultValue={sel.lyric ?? ''}
+                placeholder="hece-"
+                onChange={(e) => run({ type: 'text', field: 'lyric', value: e.target.value })}
+              />
+            </label>
+          )}
+        </>
+      )}
     </div>
   );
 }
