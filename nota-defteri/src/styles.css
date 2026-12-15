@@ -58,7 +58,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 .tools button:disabled { opacity: 0.4; cursor: default; }
 .tools .pick { flex: 1 1 160px; display: flex; }
-.tools .pick select { width: 100%; }
+.tools .pick { font-size: 16px; font-weight: 600; justify-content: center; display: flex; align-items: center; gap: 6px; }
 
 .props { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
 .props label { display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
@@ -84,7 +84,7 @@ button, input, select { font: inherit; color: inherit; }
 .foot { font-size: 13px; color: var(--muted); text-align: center; padding-top: 4px; }
 
 @media (max-width: 520px) {
-  .tools button span { display: none; }
+  .tools button:not(.pick) span { display: none; }
   .tools button { min-width: 48px; font-size: 20px; }
 }
 
@@ -183,3 +183,51 @@ html { touch-action: manipulation; }
 .export-grid button:disabled { opacity: 0.5; }
 .small { font-size: 13px; }
 .share-now { min-height: 48px; border-radius: 10px; border: 0; background: var(--play); color: #fff; font-weight: 600; font-size: 16px; }
+
+/* Eserler paneli */
+.sheet-back {
+  position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.35);
+  display: flex; justify-content: center; align-items: flex-end;
+}
+.sheet {
+  width: min(640px, 100%); max-height: 92dvh; overflow: auto; overscroll-behavior: contain;
+  background: var(--bg); color: var(--ink); border-radius: 16px 16px 0 0;
+  padding: 12px max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  display: grid; gap: 10px; align-content: start; outline: none;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+}
+@media (min-width: 700px) { .sheet-back { align-items: center; } .sheet { border-radius: 16px; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-head h2 { margin: 0; font-size: 20px; }
+.sheet button, .sheet input, .sheet select {
+  min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 15px; padding: 0 12px;
+}
+.sheet .close { min-width: 44px; padding: 0; font-size: 18px; }
+.sheet .search { width: 100%; font-size: 16px; background: var(--field); }
+.folders { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.folders > button { flex: none; white-space: nowrap; }
+.folders > button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.folders .count { opacity: 0.6; font-size: 12px; margin-left: 2px; }
+.folders .inline { flex: none; }
+.inline { display: flex; gap: 6px; flex-wrap: wrap; }
+.inline input { flex: 1 1 160px; font-size: 16px; background: var(--field); }
+.folder-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.sheet .new-here { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.plist li { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: stretch; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 4px; }
+.plist li.current { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.plist li.empty { display: block; padding: 16px; text-align: center; color: var(--muted); }
+.plist .open { display: grid; gap: 2px; text-align: left; border: 0; background: transparent; padding: 6px 8px; min-width: 0; }
+.plist .open:disabled { opacity: 1; color: inherit; cursor: default; }
+.plist .open strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plist .more { min-width: 44px; font-size: 20px; border: 0; background: transparent; }
+.row-acts { display: flex; gap: 6px; }
+.row-menu { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px; border-top: 1px dashed var(--line); }
+.row-menu label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.cloud-box { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.cloud-box > summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; cursor: pointer; font-weight: 600; }
+.cloud { display: grid; gap: 8px; padding: 0 12px 12px; }
+.cloud label { display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.cloud input { font-size: 16px; background: var(--field); }
+.cloud .row { display: flex; gap: 6px; }
+.sheet .link { border: 0; background: transparent; color: var(--accent); text-decoration: underline; justify-self: start; padding: 0; }

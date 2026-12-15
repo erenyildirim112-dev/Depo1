@@ -122,6 +122,8 @@ export interface Project {
   updatedAt: number;
   measures: MeasureMeta[];
   staves: Staff[];
+  /** Çöp kutusuna atıldığı an (yoksa etkin). Çöpten geri alınabilir; 30 gün sonra kalıcı silinir. */
+  deletedAt?: number;
 }
 
 export interface Folder {
@@ -130,4 +132,8 @@ export interface Folder {
   /** Sistem klasörleri silinemez/yeniden adlandırılamaz. */
   system: boolean;
   order: number;
+  /** Eşitleme için (sistem klasörlerinde 0). */
+  updatedAt?: number;
+  /** Silinmiş kullanıcı klasörü (eşitleme için iz). */
+  deletedAt?: number;
 }

@@ -51,7 +51,8 @@ test('Yeni: mevcut eser kaybolmaz, yeni eser boş ölçülerle açılır', async
   await page.getByRole('button', { name: 'Yeni', exact: true }).click();
   await expect(page.getByLabel('Eser adı')).toHaveValue('Adsız eser');
   await expect(page.getByTestId('score').locator('svg g.mRest')).toHaveCount(4);
-  const options = page.getByLabel('Eserler').locator('option');
-  await expect(options).toHaveCount(2);
-  await expect(options.filter({ hasText: 'Örnek Ezgi' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Eserler ve klasörler' }).click();
+  const list = page.getByRole('list', { name: 'Eser listesi' });
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await expect(list.getByText('Örnek Ezgi')).toHaveCount(1);
 });

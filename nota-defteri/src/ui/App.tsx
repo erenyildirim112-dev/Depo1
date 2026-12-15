@@ -19,6 +19,11 @@ import { buildTimeline } from '../play/timeline';
 import { player } from '../play/player';
 import { PlayBar, readPlaySettings, savePlaySettings, type PlaySettings } from './PlayBar';
 import { ExportPanel } from './ExportPanel';
+import { ProjectsSheet } from './ProjectsSheet';
+import type { CloudStatus } from './CloudPanel';
+import { SyncEngine } from '../sync/engine';
+import { readConfig, readSession, SupabaseRemote } from '../sync/supabase';
+import { DEFAULT_FOLDER_ID } from '../model/factory';
 
 const PER_LINE_KEY = 'nota-defteri:satirdaOlcu';
 
@@ -37,7 +42,11 @@ export function App() {
   const history = useRef<History<Project> | null>(null);
   const lastField = useRef<string | null>(null);
   const [project, setProject] = useState<Project | null>(null);
-  const [list, setList] = useState<Project[]>([]);
+  const [listVersion, setListVersion] = useState(0);
+  const [sheet, setSheet] = useState(false);
+  const [cloud, setCloud] = useState<CloudStatus>({ state: 'off' });
+  const syncer = useRef<SyncEngine | null>(null);
+  const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [status, setStatus] = useState<SaveStatus>('idle');
   const [perLine, setPerLine] = useState(readPerLine);
   const [fatal, setFatal] = useState<string | null>(null);
@@ -99,8 +108,54 @@ export function App() {
   }, [stopPlay]);
 
   const refreshList = useCallback(async () => {
-    if (repo.current) setList(await repo.current.listProjects());
+    setListVersion((x) => x + 1);
   }, []);
+
+  /** Bulut eşitlemesini kurar (adres + giriş varsa). */
+  const setupSync = useCallback(() => {
+    const r = repo.current;
+    const cfg = readConfig();
+    if (!r || !cfg || !readSession()) {
+      syncer.current = null;
+      setCloud({ state: 'off' });
+      return;
+    }
+    syncer.current = new SyncEngine(r, new SupabaseRemote(cfg));
+  }, []);
+
+  const syncNow = useCallback(async () => {
+    const s = syncer.current;
+    if (!s) return;
+    if (!navigator.onLine) return setCloud({ state: 'error', message: 'İnternet yok' });
+    setCloud((c) => ({ ...c, state: 'syncing' }));
+    try {
+      await saver.current?.flush();
+      const rep = await s.sync();
+      setCloud({ state: 'ok', at: Date.now(), message: rep.conflicts.length ? `Çakışma: ${rep.conflicts.join(', ')}` : undefined });
+      const cur = projectRef.current;
+      if (cur && rep.changedIds.includes(cur.id)) {
+        const fresh = await repo.current?.getProject(cur.id);
+        if (fresh && !fresh.deletedAt && fresh.updatedAt !== cur.updatedAt) {
+          history.current?.reset(fresh);
+          lastField.current = null;
+          setProject(fresh);
+          setEd((e) => e && { ...e, pos: clampPos(fresh, e.pos), selected: false, last: null });
+        }
+      }
+      if (rep.pulled || rep.conflicts.length) setListVersion((x) => x + 1);
+    } catch (e) {
+      setCloud({ state: 'error', message: (e as Error).message });
+    }
+  }, []);
+
+  const scheduleSync = useCallback(
+    (ms = 4000) => {
+      if (!syncer.current) return;
+      if (syncTimer.current) clearTimeout(syncTimer.current);
+      syncTimer.current = setTimeout(() => void syncNow(), ms);
+    },
+    [syncNow],
+  );
 
   useEffect(() => {
     if (started.current) return;
@@ -111,6 +166,9 @@ export function App() {
         await r.init();
         void requestPersistence();
         repo.current = r;
+        r.onChange = () => scheduleSync();
+        setupSync();
+        void syncNow();
         saver.current = new AutoSaver(
           async (p) => {
             await r.saveProject(p);
@@ -135,7 +193,18 @@ export function App() {
         setEd(initialEditor(p));
       }
     })();
-  }, [refreshList]);
+  }, [refreshList, setupSync, syncNow, scheduleSync]);
+
+  useEffect(() => {
+    const onOnline = () => scheduleSync(500);
+    const onVisible = () => document.visibilityState === 'visible' && scheduleSync(500);
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [scheduleSync]);
 
   useEffect(() => {
     const flush = () => void saver.current?.flush();
@@ -229,10 +298,27 @@ export function App() {
     await repo.current?.saveProject(p);
   };
 
-  const newProject = async () => {
-    const p = createProject({ title: 'Adsız eser' });
+  const newProject = async (folderId = DEFAULT_FOLDER_ID) => {
+    const p = createProject({ title: 'Adsız eser', folderId });
     await open(p);
     void refreshList();
+  };
+
+  /** Klasör/çöp işleminden sonra açık eseri veritabanından yeniden okur. */
+  const reloadCurrent = async () => {
+    const cur = projectRef.current;
+    const r = repo.current;
+    if (!cur || !r) return;
+    const fresh = await r.getProject(cur.id);
+    if (!fresh || fresh.deletedAt) {
+      // Açık eser çöpe atıldı: en son eseri ya da yeni bir eser aç.
+      const next = await r.lastProject();
+      if (next) await open(next);
+      else await newProject();
+    } else if (fresh.updatedAt !== cur.updatedAt) {
+      history.current?.replace(fresh);
+      setProject(fresh);
+    }
   };
 
   const importProject = async (p: Project) => {
@@ -280,27 +366,12 @@ export function App() {
         <button type="button" onClick={redo} disabled={!h?.canRedo} aria-label="Yinele" title="Yinele (⇧⌘Z)">
           ↷ <span>Yinele</span>
         </button>
-        <button type="button" onClick={newProject} aria-label="Yeni" title="Mevcut eseri kaydedip yeni eser açar">
+        <button type="button" onClick={() => void newProject()} aria-label="Yeni" title="Mevcut eseri kaydedip yeni eser açar">
           ＋ <span>Yeni</span>
         </button>
-        <label className="pick">
-          <span className="sr">Eserler</span>
-          <select
-            aria-label="Eserler"
-            value={project.id}
-            onChange={async (e) => {
-              const p = await repo.current?.getProject(e.target.value);
-              if (p) await open(p);
-            }}
-          >
-            {list.some((x) => x.id === project.id) ? null : <option value={project.id}>{project.title}</option>}
-            {list.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.title || 'Adsız eser'}
-              </option>
-            ))}
-          </select>
-        </label>
+        <button type="button" className="pick" onClick={() => setSheet(true)} aria-label="Eserler ve klasörler" aria-haspopup="dialog">
+          📁 <span>Eserler</span>
+        </button>
       </nav>
 
       <details className="props-box">
@@ -457,10 +528,37 @@ export function App() {
       <ExportPanel view={view} partName={partMode ? part.name.split(' ')[0] : ''} perLine={perLine} onImport={(p) => void importProject(p)} />
 
       <footer className="foot">
-        Nota Defteri · 4. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir
+        Nota Defteri · 5. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir
         <br />
         Çalgı sesleri: FluidR3_GM (Frank Wen), CC BY 3.0
       </footer>
+
+      {sheet && repo.current && (
+        <ProjectsSheet
+          repo={repo.current}
+          currentId={project.id}
+          version={listVersion}
+          cloud={cloud}
+          onCloudChanged={() => {
+            setupSync();
+            void syncNow();
+          }}
+          onSyncNow={() => void syncNow()}
+          onOpen={async (p) => {
+            setSheet(false);
+            if (p.id !== project.id) await open(p);
+          }}
+          onNew={async (folderId) => {
+            setSheet(false);
+            await newProject(folderId);
+          }}
+          beforeChange={async () => {
+            await saver.current?.flush();
+          }}
+          afterChange={() => void reloadCurrent()}
+          onClose={() => setSheet(false)}
+        />
+      )}
 
       {!partMode && <Keypad dur={ed.dur} onCommand={run} onUndo={undo} canUndo={!!h?.canUndo} />}
     </div>

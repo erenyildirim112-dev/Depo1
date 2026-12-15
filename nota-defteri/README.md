@@ -69,3 +69,12 @@ tests/e2e/      Playwright
 - **Parti** görünümü: Konser, Si♭, Mi♭, Fa. Parti yalnız gösterim ve dışa aktarmadır, eserin kendisi değişmez.
 - **Paylaş / Dışa aktar**: A4 PDF, PNG (WhatsApp), MusicXML 4.0, MIDI. iPhone'da paylaşma menüsü açılır, başka yerlerde dosya iner. **MusicXML aç** ile Finale/MuseScore dosyası yeni eser olarak içe alınır (ilk parti, ilk ses).
 - Çalgı sesleri: FluidR3_GM SoundFont (Frank Wen), **CC BY 3.0**; `gleitz/midi-js-soundfonts` derlemesinden.
+
+### 5. adım — Eserler, klasörler, bulut eşitleme
+- Üst çubuktaki **📁 Eserler** paneli: Çalışmalarım, Sesten Nota, Fotoğraftan Nota ve kendi klasörleriniz ("＋ Klasör").
+- Her eserde **⋯**: başka klasöre taşı, kopyala, sil. Silinen eser **Çöp kutusu**na gider ve 30 gün içinde geri alınabilir. Klasör silinince içindeki eserler Çalışmalarım'a taşınır, hiçbiri silinmez.
+- **Arama**: ad, besteci ve **sözlerde** arar; Türkçe harf farkını önemsemez ("aksam ustune" ile "akşam üstüne" bulunur).
+- **Bulut eşitleme** (isteğe bağlı, Supabase): `supabase/kurulum.sql` bir kez çalıştırılır. Panelde adres ve herkese açık (anon) anahtar girilir, sonra e-postaya gelen 6 haneli kodla giriş yapılır (ana ekran uygulamasından çıkmadan).
+  - Uygulama çevrimdışı çalışır. İnternet gelince, uygulama öne gelince ve her değişiklikten birkaç saniye sonra eşitlenir.
+  - Aynı eser iki cihazda birden değişirse hiçbiri kaybolmaz: yeni olan asıl kalır, öbürü "(bu cihazdaki sürüm)" adlı bir kopya olarak eklenir.
+  - Sunucu yalnız daha yeni sürümü kabul eder. Satır güvenliği (RLS) ile herkes yalnız kendi verisini görür. Tek seferde en fazla 50 kayıt, kayıt başına en fazla 2 MB.
