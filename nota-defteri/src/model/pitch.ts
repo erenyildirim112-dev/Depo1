@@ -10,6 +10,28 @@ export function midi(p: Pitch): number {
   return (p.octave + 1) * 12 + STEP_SEMITONE[p.step] + p.alter;
 }
 
+/** Koma = 53 eşit bölümlü oktavın bir bölümü (≈ 22,6 sent); AEU'da tam ses 9 komadır. */
+export const KOMA_SEMITONES = 12 / 53;
+
+/** Kesirli MIDI perdesi (koma değiştiricileri dahil): çalma için. */
+export function midiFloat(p: Pitch): number {
+  return midi(p) + (p.aeu ?? 0) * KOMA_SEMITONES;
+}
+
+/** AEU değiştiricileri: koma sayısı → ad ve MEI/SMuFL karşılığı. */
+export const AEU_ACCIDENTALS: { aeu: number; name: string; short: string; mei: string; smufl: string }[] = [
+  { aeu: 1, name: 'Koma diyez', short: '♯¹', mei: 'ks', smufl: 'accidentalKomaSharp' },
+  { aeu: 4, name: 'Bakiye diyez', short: '♯⁴', mei: 'bs', smufl: 'accidentalBakiyeSharp' },
+  { aeu: 5, name: 'Küçük mücennep diyez', short: '♯⁵', mei: 'kms', smufl: 'accidentalKucukMucennebSharp' },
+  { aeu: 8, name: 'Büyük mücennep diyez', short: '♯⁸', mei: 'bms', smufl: 'accidentalBuyukMucennebSharp' },
+  { aeu: -1, name: 'Koma bemol', short: '♭¹', mei: 'kf', smufl: 'accidentalKomaFlat' },
+  { aeu: -4, name: 'Bakiye bemol', short: '♭⁴', mei: 'bf', smufl: 'accidentalBakiyeFlat' },
+  { aeu: -5, name: 'Küçük mücennep bemol', short: '♭⁵', mei: 'kmf', smufl: 'accidentalKucukMucennebFlat' },
+  { aeu: -8, name: 'Büyük mücennep bemol', short: '♭⁸', mei: 'bmf', smufl: 'accidentalBuyukMucennebFlat' },
+];
+
+export const aeuInfo = (aeu: number | undefined) => (aeu ? AEU_ACCIDENTALS.find((a) => a.aeu === aeu) : undefined);
+
 /** Armatürün bu harfe verdiği değiştirici. */
 export function keyAlter(step: Step, fifths: number): number {
   if (fifths > 0) return SHARP_ORDER.slice(0, fifths).includes(step) ? 1 : 0;
@@ -21,7 +43,7 @@ const ACC_SIGN: Record<string, string> = { '-2': '𝄫', '-1': '♭', '0': '', '
 
 /** "Sol♯4 (g♯)" gibi Türkçe ad. */
 export function pitchLabel(p: Pitch, withOctave = true): string {
-  const acc = ACC_SIGN[String(p.alter)] ?? '';
+  const acc = aeuInfo(p.aeu)?.short ?? ACC_SIGN[String(p.alter)] ?? '';
   return `${SOLFEGE[p.step]}${acc}${withOctave ? p.octave : ''}`;
 }
 

@@ -29,6 +29,7 @@ import type { CloudStatus } from './CloudPanel';
 import { SyncEngine } from '../sync/engine';
 import { readConfig, readSession, SupabaseRemote } from '../sync/supabase';
 import { DEFAULT_FOLDER_ID } from '../model/factory';
+import { layoutOf, setLayout, staffHasNotes, staffNames, type Layout } from '../model/staves';
 
 const PER_LINE_KEY = 'nota-defteri:satirdaOlcu';
 
@@ -428,7 +429,39 @@ export function App() {
           </select>
         </label>
         <label>
-          Anahtar
+          Düzen
+          <select
+            value={layoutOf(project)}
+            onChange={(e) => {
+              const to = e.target.value as Layout;
+              if (to === 'single' && staffHasNotes(project, 1) && !confirm('Sol el portesindeki notalar silinecek. Devam edilsin mi? (Geri al ile geri getirilebilir.)')) return;
+              change((p) => setLayout(p, to));
+              setEd((x) => x && { ...x, pos: { bar: x.pos.bar, tick: 0 }, selected: false, last: null });
+            }}
+          >
+            <option value="single">Tek porte (ezgi)</option>
+            <option value="piano">Piyano (iki porte)</option>
+          </select>
+        </label>
+        <label>
+          Nota sistemi
+          <select
+            value={project.system ?? 'bati'}
+            onChange={(e) =>
+              change((p) => {
+                const r = { ...p };
+                if (e.target.value === 'aeu') r.system = 'aeu';
+                else delete r.system;
+                return r;
+              })
+            }
+          >
+            <option value="bati">Batı (♯ ♭)</option>
+            <option value="aeu">Türk müziği (AEU koma)</option>
+          </select>
+        </label>
+        <label>
+          {project.staves.length > 1 ? 'Anahtar (sağ el)' : 'Anahtar'}
           <select
             value={project.staves[0].clef}
             onChange={(e) =>
@@ -586,7 +619,7 @@ export function App() {
       <ExportPanel view={view} partName={partMode ? part.name.split(' ')[0] : ''} perLine={perLine} onImport={(p) => void importProject(p)} />
 
       <footer className="foot">
-        Nota Defteri · 7. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir
+        Nota Defteri · 8. adım önizlemesi · değişiklikler bu cihazda otomatik kaydedilir
         <br />
         Çalgı sesleri: FluidR3_GM (Frank Wen), CC BY 3.0
       </footer>
@@ -644,7 +677,18 @@ export function App() {
         />
       )}
 
-      {!partMode && <Keypad dur={ed.dur} onCommand={run} onUndo={undo} canUndo={!!h?.canUndo} />}
+      {!partMode && (
+        <Keypad
+          dur={ed.dur}
+          onCommand={run}
+          onUndo={undo}
+          canUndo={!!h?.canUndo}
+          tuplet={!!ed.tuplet}
+          aeu={project.system === 'aeu'}
+          staves={staffNames(project)}
+          staff={ed.pos.staff ?? 0}
+        />
+      )}
     </div>
   );
 }
@@ -658,7 +702,8 @@ function EditInfo({ project, ed, run }: { project: Project; ed: EditorState; run
   return (
     <div className="edit-info" data-testid="edit-info">
       <span className="where">
-        {ed.pos.bar + 1}. ölçü · {sel ? 'Seçili: ' : 'İmleç: '}
+        {project.staves.length > 1 && <>{staffNames(project)[ed.pos.staff ?? 0]} · </>}
+        {ed.pos.bar + 1}. ölçü{ed.tuplet ? ' · Triole' : ''} · {sel ? 'Seçili: ' : 'İmleç: '}
         <strong>{sel && sel.kind === 'note' ? sel.pitches.map((x) => pitchLabel(x)).join(' + ') : pitchLabel(ed.pitch)}</strong>
       </span>
       {sel && (

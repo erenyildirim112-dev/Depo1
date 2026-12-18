@@ -16,6 +16,11 @@ export interface Pitch {
   step: Step;
   octave: number;
   alter: number;
+  /**
+   * Türk müziği (AEU) değiştiricisi, koma cinsinden: ±1 koma, ±4 bakiye, ±5 küçük mücennep, ±8 büyük mücennep.
+   * Verildiğinde `alter` 0'dır; duyulan perde = doğal perde + aeu × (tam ses / 9).
+   */
+  aeu?: number;
 }
 
 /** Temel süre: 1 birlik, 2 ikilik, 4 dörtlük, 8 sekizlik, 16 on altılık, 32 otuz ikilik, 64 altmış dörtlük. */
@@ -33,10 +38,20 @@ export interface TupletRef {
   numbase: number;
 }
 
+/** Artikülasyonlar: staccato, tenuto, aksan, marcato, fermata (durak). */
+export type Artic = 'stacc' | 'ten' | 'acc' | 'marc' | 'ferm';
+
+/** Dinamikler. "cresc" / "dim" yazıyla gösterilir. */
+export type Dynamic = 'pp' | 'p' | 'mp' | 'mf' | 'f' | 'ff' | 'sfz' | 'fp' | 'cresc' | 'dim';
+
 interface EventBase {
   id: string;
   dur: Duration;
   tuplet?: TupletRef;
+  /** Artikülasyonlar (esde yalnız fermata anlamlıdır). */
+  artic?: Artic[];
+  /** Olayın altına yazılan dinamik. */
+  dyn?: Dynamic;
 }
 
 export interface NoteEvent extends EventBase {
@@ -77,12 +92,21 @@ export interface Staff {
 
 export type Barline = 'single' | 'double' | 'end' | 'repeat-start' | 'repeat-end' | 'repeat-both';
 
+/** Yönlendirmeler: ölçünün sonuna yazılır (Fine ve To Coda da). */
+export type Jump = 'fine' | 'dc' | 'dc-fine' | 'dc-coda' | 'ds' | 'ds-fine' | 'ds-coda' | 'to-coda';
+
 export interface MeasureMeta {
   id: string;
   /** Ölçünün sağ çizgisi. */
   right: Barline;
   /** Ölçünün sol çizgisi (yalnız tekrar başı için). */
   left?: 'repeat-start';
+  /** Volta: 1. son, 2. son… Ardışık aynı numaralı ölçüler tek volta olur. */
+  ending?: number;
+  /** Ölçü başındaki işaret: segno (𝄋) ya da coda (𝄌). */
+  sign?: 'segno' | 'coda';
+  /** Ölçü sonundaki yönlendirme. */
+  jump?: Jump;
 }
 
 export type Mode = 'major' | 'minor';
@@ -117,6 +141,8 @@ export interface Project {
   transpose: number;
   /** Çalma sesi (ör. "piyano"). */
   instrument: string;
+  /** Nota sistemi: Batı (varsayılan) ya da Türk müziği koma işaretleriyle AEU. */
+  system?: 'aeu';
   folderId: string;
   createdAt: number;
   updatedAt: number;

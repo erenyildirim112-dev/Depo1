@@ -2,7 +2,7 @@
  * Transpoze: perde yazımını tona göre doğru yapar (Do majör +2 → Re majör; Fa♯ değil Sol♭ gibi hatalar olmaz).
  * Yeni ton, eşseslerden armatürü en az olanıdır (Re♭ / Do♯ arasında Re♭ = 5 bemol, Do♯ = 7 diyez → Re♭).
  */
-import { diatonic, keyAlter, midi, STEPS } from './pitch';
+import { AEU_ACCIDENTALS, diatonic, keyAlter, midi, STEPS } from './pitch';
 import type { KeySig, MusicEvent, Pitch, Project, Step } from './types';
 
 const STEP_SEMI: Record<Step, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -46,7 +46,12 @@ export function transposePitch(p: Pitch, semitones: number, shift: number): Pitc
   const octave = Math.floor(d / 7);
   const step = STEPS[((d % 7) + 7) % 7];
   const natural = midi({ step, octave, alter: 0 });
-  return { step, octave, alter: midi(p) + semitones - natural };
+  const alter = midi(p) + semitones - natural;
+  if (!p.aeu) return { step, octave, alter };
+  // Koma işaretli nota: yarım ses ≈ 4,5 koma; toplam sapmaya en yakın AEU işareti (ya da işaretsiz).
+  const k = alter * 4.5 + p.aeu;
+  const best = [0, ...AEU_ACCIDENTALS.map((a) => a.aeu)].reduce((x, y) => (Math.abs(y - k) < Math.abs(x - k) ? y : x));
+  return best ? { step, octave, alter: 0, aeu: best } : { step, octave, alter: 0 };
 }
 
 const ROOT_RE = /^([A-G])(#|b|♯|♭)?/;
@@ -84,7 +89,7 @@ export function transposeProject(p: Project, semitones: number): Project {
 }
 
 function simplify(p: Pitch, fifths: number): Pitch {
-  if (Math.abs(p.alter) < 2) return p;
+  if (p.aeu || Math.abs(p.alter) < 2) return p;
   // Çift diyez/bemolü komşu harfe çevir (ör. Fa𝄪 → Sol).
   const m = midi(p);
   const dir = p.alter > 0 ? 1 : -1;

@@ -3,11 +3,12 @@
  * komutlar saf fonksiyondur (birim testleri tests/unit/editor.test.ts).
  */
 import {
-  changeDuration, clampPos, getEvent, insertMeasure, moveLeft, moveRight, setBarline, setPitches, setText, toggleTie, toRest, writeAt, type Pos,
+  changeDuration, clampPos, getEvent, insertMeasure, moveLeft, moveRight, setBarline, setDynamic, setKoma, setMeasureMark, setPitches, setText,
+  toggleArtic, toggleTie, toRest, writeAt, writeTuplet, type Pos, type WriteSpec,
 } from '../model/edit';
 import { bottomLine, fromDiatonic, nearestOctave, stepPitch } from '../model/pitch';
 import { rebar } from '../model/rebar';
-import type { Barline, DurBase, Duration, Pitch, Project, Step } from '../model/types';
+import type { Artic, Barline, DurBase, Duration, Dynamic, Jump, Pitch, Project, Step } from '../model/types';
 
 export interface EditorState {
   active: boolean;
@@ -17,6 +18,8 @@ export interface EditorState {
   dur: Duration;
   /** Az önce yazılan notanın konumu: + - = ona uygulanır ("f +" → Fa♯). İmleç oynayınca silinir. */
   last: Pos | null;
+  /** Triole kipi: yazılan notalar triole grubu olur. */
+  tuplet?: boolean;
 }
 
 export type Command =
@@ -35,7 +38,15 @@ export type Command =
   | { type: 'addMeasure' }
   | { type: 'barline'; kind: Barline }
   | { type: 'rebar' }
-  | { type: 'text'; field: 'chord' | 'lyric'; value: string };
+  | { type: 'text'; field: 'chord' | 'lyric'; value: string }
+  | { type: 'tuplet' }
+  | { type: 'artic'; value: Artic }
+  | { type: 'dynamic'; value: Dynamic }
+  | { type: 'mark'; field: 'ending'; value: number }
+  | { type: 'mark'; field: 'sign'; value: 'segno' | 'coda' }
+  | { type: 'mark'; field: 'jump'; value: Jump }
+  | { type: 'koma'; aeu: number }
+  | { type: 'staff'; staff: number };
 
 /** Tarifteki süre tuşları: 1 dörtlük · 2 ikilik · 3 birlik · 4 sekizlik · 5 on altılık · 6 otuz ikilik. */
 export const DIGIT_DURATION: Record<string, DurBase> = { '1': 4, '2': 2, '3': 1, '4': 8, '5': 16, '6': 32 };
@@ -65,7 +76,19 @@ function selectedNote(p: Project, ed: EditorState) {
 
 const atEvent = (p: Project, pos: Pos) => getEvent(p, pos)?.e ?? null;
 
-const KEEPS_LAST = new Set<Command['type']>(['write', 'letter', 'accidental', 'duration', 'dot', 'text', 'barline']);
+const KEEPS_LAST = new Set<Command['type']>(['write', 'letter', 'accidental', 'duration', 'dot', 'text', 'barline', 'tuplet', 'artic', 'dynamic', 'mark', 'koma']);
+
+/** İşaretin konacağı olay: seçili olay, yoksa az önce yazılan, yoksa imlecin üstündeki. */
+function markTarget(p: Project, ed: EditorState): Pos | null {
+  if (ed.selected && getEvent(p, ed.pos)) return ed.pos;
+  if (ed.last && getEvent(p, ed.last)) return ed.last;
+  return getEvent(p, ed.pos) ? ed.pos : null;
+}
+
+/** Normal ya da triole kipinde yazar. Triole ölçüye sığmazsa hiçbir şey yazılmaz. */
+function put(p: Project, ed: EditorState, spec: WriteSpec): { project: Project; next: Pos } | null {
+  return ed.tuplet ? writeTuplet(p, ed.pos, spec) : writeAt(p, ed.pos, spec);
+}
 
 export function apply(project: Project, ed0: EditorState, cmd: Command): Result {
   const r = applyInner(project, ed0, cmd);
@@ -108,7 +131,8 @@ function applyInner(project: Project, ed0: EditorState, cmd: Command): Result {
       return { project: p, ed: { ...ed, pos, selected: false } };
     }
     case 'write': {
-      const r = writeAt(project, ed.pos, { kind: 'note', pitches: [ed.pitch], dur: ed.dur });
+      const r = put(project, ed, { kind: 'note', pitches: [ed.pitch], dur: ed.dur });
+      if (!r) return { project, ed };
       return { project: r.project, ed: { ...ed, pos: r.next, selected: false, last: ed.pos } };
     }
     case 'letter': {
@@ -117,7 +141,8 @@ function applyInner(project: Project, ed0: EditorState, cmd: Command): Result {
         return { project: setPitches(project, ed.pos, [pitch]), ed: { ...ed, pitch } };
       }
       const pitch = nearestOctave(cmd.step, ed.pitch, fifths);
-      const r = writeAt(project, ed.pos, { kind: 'note', pitches: [pitch], dur: ed.dur });
+      const r = put(project, ed, { kind: 'note', pitches: [pitch], dur: ed.dur });
+      if (!r) return { project, ed: { ...ed, pitch } };
       return { project: r.project, ed: { ...ed, pitch, pos: r.next, selected: false, last: ed.pos } };
     }
     case 'duration': {
@@ -135,11 +160,12 @@ function applyInner(project: Project, ed0: EditorState, cmd: Command): Result {
     }
     case 'rest': {
       if (sel) return { project: toRest(project, ed.pos), ed: { ...ed, selected: false } };
-      const r = writeAt(project, ed.pos, { kind: 'rest', dur: ed.dur });
+      const r = put(project, ed, { kind: 'rest', dur: ed.dur });
+      if (!r) return { project, ed };
       return { project: r.project, ed: { ...ed, pos: r.next, selected: false } };
     }
     case 'accidental': {
-      const shift = (x: Pitch): Pitch => ({ ...x, alter: cmd.alter === 0 ? 0 : Math.max(-2, Math.min(2, x.alter + cmd.alter)) });
+      const shift = (x: Pitch): Pitch => ({ step: x.step, octave: x.octave, alter: cmd.alter === 0 ? 0 : Math.max(-2, Math.min(2, x.alter + cmd.alter)) });
       if (sel) {
         const pitches = sel.pitches.map(shift);
         return { project: setPitches(project, ed.pos, pitches), ed: { ...ed, pitch: pitches[pitches.length - 1] } };
@@ -174,6 +200,36 @@ function applyInner(project: Project, ed0: EditorState, cmd: Command): Result {
     }
     case 'text':
       return { project: setText(project, ed.pos, cmd.field, cmd.value), ed };
+    case 'tuplet':
+      return { project, ed: { ...ed, tuplet: !ed.tuplet, dur: { ...ed.dur, dots: 0 } } };
+    case 'artic': {
+      const t = markTarget(project, ed);
+      return t ? { project: toggleArtic(project, t, cmd.value), ed } : { project, ed };
+    }
+    case 'dynamic': {
+      const t = markTarget(project, ed);
+      return t ? { project: setDynamic(project, t, cmd.value), ed } : { project, ed };
+    }
+    case 'mark':
+      return { project: setMeasureMark(project, ed.pos.bar, cmd.field, cmd.value as never), ed };
+    case 'koma': {
+      const t = sel ? ed.pos : ed.last && getEvent(project, ed.last)?.e.kind === 'note' ? ed.last : null;
+      if (t) {
+        const p2 = setKoma(project, t, cmd.aeu);
+        const e = getEvent(p2, t)?.e;
+        return { project: p2, ed: { ...ed, pitch: e?.kind === 'note' ? e.pitches[e.pitches.length - 1] : ed.pitch } };
+      }
+      // İmlecin perdesine uygula: sonraki yazılan nota komalı olur.
+      const pitch: Pitch = { step: ed.pitch.step, octave: ed.pitch.octave, alter: 0 };
+      if (ed.pitch.aeu !== cmd.aeu) pitch.aeu = cmd.aeu;
+      return { project, ed: { ...ed, pitch } };
+    }
+    case 'staff': {
+      if (cmd.staff >= project.staves.length) return { project, ed };
+      const pos = clampPos(project, { ...ed.pos, staff: cmd.staff });
+      const clef = project.staves[cmd.staff].clef;
+      return { project, ed: { ...ed, pos, selected: false, pitch: fromDiatonic(bottomLine(clef) + 4, fifths) } };
+    }
   }
 }
 
@@ -194,6 +250,7 @@ export function keyToCommand(e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'metaKe
   if (k === '=') return { type: 'accidental', alter: 0 };
   if (k === 'Backspace' || k === 'Delete') return { type: 'delete' };
   if (k === 'Escape') return { type: 'escape' };
+  if (k === 't' || k === 'T') return { type: 'tuplet' };
   if (/^[a-gA-G]$/.test(k)) return { type: 'letter', step: k.toUpperCase() as Step };
   return null;
 }

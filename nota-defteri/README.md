@@ -123,3 +123,34 @@ tests/e2e/      Playwright
 - Testler:
   - Birim: şema doğrulama, sayfaların birleştirilmesi, perde yazımı, triole/bağ/akor/söz, eksik ölçü listesi, şerit bulma, sunucu kontrolleri (yöntem, boyut, oran, erişim kodu, CORS, anahtar sızmaması).
   - Uçtan uca: ekran görüntüsünü fotoğraf olarak yükleyip sahte sunucuyla eser oluşturma ve hata gösterimi.
+
+### 8. adım — Triole, volta, işaretler, piyano portesi, koma
+- **Triole:** ekran klavyesinde **³**, klavyede **T**. Açıkken yazılan ilk nota üç notalık bir grup açar (ör. sekizlik triole bir dörtlük yer kaplar). Sonraki notalar grubun yerlerini doldurur, ölçü hep tam kalır.
+  - Gruptaki bir nota silinirse grup bozulmaz, yerine es gelir.
+  - Grubun üzerine düz nota yazılırsa grup ese döner.
+  - Ölçüye sığmayan triole yazılmaz.
+- **İşaret** paneli işareti seçili olaya koyar; seçili olay yoksa az önce yazılana, o da yoksa imlecin üstündekine. Aynı düğmeye ikinci kez basmak işareti kaldırır.
+  - **Artikülasyon:** staccato, tenuto, aksan, marcato, fermata. Esin üstüne yalnız fermata konur.
+  - **Dinamik:** pp…ff, sfz, fp, cresc., dim.
+  - **Ölçü işaretleri:** 1. ve 2. son (volta), Segno, Coda; ölçü sonuna D.C., D.C. al Fine, D.C. al Coda, D.S. (al Fine / al Coda), Fine, To Coda.
+- **Çalma bunlara uyar:**
+  - Volta: 1. geçişte 1. son, 2. geçişte 2. son çalınır.
+  - D.C./D.S. dönüşünde tekrarlar yapılmaz ve son volta çalınır. "al Fine" Fine'da biter; "al Coda" To Coda'dan Coda'ya atlar.
+  - Dinamikler sesin gücünü değiştirir. Staccato kısa, aksan ve marcato vurgulu çalınır. Fermatalı nota iki kat uzar.
+- **Piyano (iki porte):** Eser ayarları → Düzen → Piyano. Sağ el Sol anahtarında, sol el Fa anahtarında.
+  - Hangi porteye dokunursanız oraya yazılır; klavyedeki "Sağ el / Sol el" düğmeleriyle de geçilir.
+  - Ölçü ekleme, ölçüle, transpoze, çalma, PDF ve MusicXML iki porteye birlikte uygulanır.
+  - Tek porteye dönerken sol elde nota varsa onay istenir; geri al ile geri gelir.
+- **Türk müziği koma işaretleri (AEU):** Eser ayarları → Nota sistemi → Türk müziği. Klavyeye koma satırı gelir: koma, bakiye, küçük mücennep, büyük mücennep (diyez ve bemol).
+  - İşaret seçili ya da az önce yazılan notaya konur. Hiçbiri yoksa sonraki yazılacak notaya geçer.
+  - Çalma 53 eşit bölümlü oktavla yapılır (1 koma ≈ 22,6 sent; tam ses 9 koma). MIDI'de koma perdeleri en yakın yarım sese yuvarlanır.
+  - MusicXML'de koma işaretleri SMuFL adlarıyla yazılır (MuseScore bunları tanır) ve geri okunur.
+  - Transpozede koma işareti en yakın AEU işaretine çevrilir (ör. Si koma bemol + tam ses = Do bakiye diyez).
+- **Henüz olmayanlar (sonraki adıma):**
+  - Aynı portede iki ses (ör. sağ elde iki bağımsız ses).
+  - Makam armatürleri: koma işaretleri şimdilik notanın yanına yazılıyor.
+  - Çatal crescendo/diminuendo: şimdilik yazıyla ("cresc.", "dim.").
+- Testler:
+  - Birim: triole yazma/silme/ölçüleme, işaretler, çalma sırası (volta, D.C. al Fine, D.S. al Coda, dönüşte tekrar yapılmaması), dinamik/staccato/fermata çalımı, koma perdeleri ve transpozesi, iki porte, Verovio çizimi.
+  - MusicXML gidiş-dönüş: iki porte + tüm işaretler + koma aynı modele döner.
+  - Uçtan uca (iPhone görünümü): triole + işaretler + kayıt/yeniden açma; piyano portesinde sol ele yazma + koma.

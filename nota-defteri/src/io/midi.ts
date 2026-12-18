@@ -38,7 +38,8 @@ function notesTrack(sounds: Sound[], ch: number, program: number, name: string, 
     { t: 0, bytes: [0xc0 | ch, program], order: 1 },
   ];
   for (const s of sounds)
-    for (const m of s.midi) {
+    for (const m0 of s.midi) {
+      const m = Math.round(m0); // koma perdeleri MIDI'de en yakın yarım sese yuvarlanır
       const v = Math.max(1, Math.min(127, Math.round(s.velocity * velScale * 127)));
       ev.push({ t: s.at, bytes: [0x90 | ch, m, v], order: 3 });
       ev.push({ t: s.at + Math.max(1, s.len - 4), bytes: [0x80 | ch, m, 0], order: 2 });

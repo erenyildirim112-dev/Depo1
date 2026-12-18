@@ -262,3 +262,12 @@ html { touch-action: manipulation; }
 .sheet .new-here:disabled { opacity: 0.45; }
 .photo-report ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
 .photo-report .link { min-height: 0; }
+
+/* 8. adım: işaret paneli, koma satırı, porte seçimi */
+.keypad .row.dyn { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.keypad .row.dyn i { font-family: 'Times New Roman', serif; font-weight: 700; font-size: 17px; }
+.keypad .row.marks select {
+  min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  font: inherit; font-size: 14px; padding: 0 6px; grid-column: span 2;
+}
+.keypad .row.koma button { font-size: 17px; }
