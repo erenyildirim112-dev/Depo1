@@ -81,3 +81,7 @@ python3 build.py
 ```
 
 Önekler: `gelin-alma`, `dugun-bandosu`, `kurumsal-bando`, `zaffe`, `orkestra`, `duo-trio`, `dj`, `saksafon`, `perkusyon`, `davul-zurna`, `zeybek`, `horon`. Fotoğraflar küçültülüp webp'ye, videolar hızlı açılan mp4'e çevrilir. Açıklama metinleri (`alt`) `galeri-liste.json` içinde düzenlenebilir.
+
+## Nota Defteri
+
+Nota Defteri uygulaması kendi deposuna taşındı: https://github.com/erenyildirim112-dev/nota-defteri (yayın: https://erenyildirim112-dev.github.io/nota-defteri/). Bu depodaki `nota/` klasöründe yalnızca eski adresi yeni adrese yönlendiren sayfa kaldı.
