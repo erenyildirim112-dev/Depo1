@@ -182,19 +182,68 @@ document.addEventListener('play',e=>{if(e.target.tagName!=='VIDEO')return;for(co
 /* Fotoğraf büyütme */
 const lb=document.getElementById('lb');
 if(lb){
-  const lbi=lb.querySelector('img');let list=[],i=0,last=null;
-  const show=()=>{const im=list[i].querySelector("img");lbi.src=im.dataset.b||im.currentSrc||im.src;lbi.alt=im.alt};
+  const lbi=lb.querySelector('img'),lbv=lb.querySelector('video');let list=[],i=0,last=null;
+  const durV=()=>{if(lbv&&!lbv.hidden){lbv.pause();lbv.removeAttribute('src');lbv.load();lbv.hidden=true}};
+  const show=()=>{const b=list[i],im=b.querySelector("img");
+    if(b.dataset.v&&lbv){lbi.hidden=true;lbv.hidden=false;lbv.poster=im.src;lbv.src=b.dataset.v;lbv.setAttribute('aria-label',im.alt);lbv.play().catch(()=>{});lb.setAttribute('aria-label','Video')}
+    else{durV();lbi.hidden=false;lbi.src=im.dataset.b||im.currentSrc||im.src;lbi.alt=im.alt;lb.setAttribute('aria-label','Fotoğraf')}};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;last=b;
     list=[...b.parentElement.querySelectorAll('[data-k]')];i=list.indexOf(b);show();lb.hidden=false;lb.querySelector('.x').focus()});
-  const step=d=>{i=(i+d+list.length)%list.length;show()};
-  const close=()=>{lb.hidden=true;if(last)last.focus()};
+  const step=d=>{if(list.length<2)return;i=(i+d+list.length)%list.length;show()};
+  const close=()=>{durV();lb.hidden=true;if(last)last.focus()};
   lb.querySelector('.x').addEventListener('click',close);
   lb.querySelector('.pv').addEventListener('click',()=>step(-1));
   lb.querySelector('.nx').addEventListener('click',()=>step(1));
   lb.addEventListener('click',e=>{if(e.target===lb)close()});
   document.addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
   let tx=0;lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
-  lb.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)step(d<0?1:-1)});
+  lb.addEventListener('touchend',e=>{if(e.target===lbv)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)step(d<0?1:-1)});
+}
+
+/* Galeri: hizmet sekmeleri ve tek mesajla teklif listesi */
+const gs=document.querySelector('.gsay');
+if(gs){
+  gs.classList.add('js');
+  const T=[...gs.querySelectorAll('.gt')],P=[...gs.querySelectorAll('.gp')],tw=gs.querySelector('.gtw'),sk=gs.querySelector('.gtabs');
+  const bar=gs.querySelector('.gbar'),bn=bar.querySelector(".gbn"),bc=bar.querySelector(".gbc"),wb=bar.querySelector(".gbg");
+  const AD={};gs.querySelectorAll('.gsec').forEach(b=>AD[b.dataset.id]=b.dataset.n);
+  // sekme çubuğu, görünen üst bandın hemen altına yapışsın
+  if(hd){const ust=()=>gs.style.setProperty('--gt',hd.classList.contains('gizle')?'0px':hd.offsetHeight+'px');ust();
+    new MutationObserver(ust).observe(hd,{attributes:true,attributeFilter:['class']});addEventListener('resize',ust)}
+  // sekme değişince, kullanıcı aşağıdaysa yeni hizmetin başına (sekmelerin hemen altına) gelinir
+  const sekmeY=()=>gs.querySelector('.ph').getBoundingClientRect().bottom+scrollY;
+  const panelBasi=()=>{const y=sekmeY()-(hd?hd.offsetHeight:0);if(scrollY>y+2)scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+  const ac=(id,kaydir)=>{const p=P.find(x=>x.id===id)||P[0];
+    P.forEach(x=>x.hidden=x!==p);
+    T.forEach(t=>{const on=t.getAttribute('aria-controls')===p.id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;
+      if(on)tw.scrollTo({left:t.offsetLeft-(tw.clientWidth-t.offsetWidth)/2,behavior:kaydir?'smooth':'auto'})});
+    for(const v of p.querySelectorAll('video'))v.pause();
+    if(kaydir)panelBasi();return p};
+  const ilk=decodeURIComponent(location.hash.slice(1));
+  ac(P.some(p=>p.id===ilk)?ilk:P[0].id,false);
+  if(P.some(p=>p.id===ilk))requestAnimationFrame(()=>scrollTo({top:sekmeY()}));
+  gs.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=decodeURIComponent(a.getAttribute('href').slice(1));
+    if(!P.some(p=>p.id===id))return;e.preventDefault();ac(id,true);history.replaceState(null,'','#'+id)});
+  addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(P.some(p=>p.id===id))ac(id,true)});
+  tw.addEventListener('keydown',e=>{const n=T.indexOf(document.activeElement);if(n<0)return;
+    const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(!k&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();
+    const t=T[e.key==='Home'?0:e.key==='End'?T.length-1:(n+k+T.length)%T.length];t.focus();t.click()});
+  // seçilen hizmetler (tarayıcıda saklanır)
+  const ANAH='bsTeklifSec';let sec=[];
+  try{sec=JSON.parse(localStorage.getItem(ANAH)||'[]').filter(id=>AD[id])}catch(e){}
+  const mesaj=()=>'Merhaba, aşağıdaki hizmetler için teklif almak istiyorum:\n\n'+sec.map(id=>'• '+AD[id]+'\n'+bar.dataset.url+'#'+id).join('\n\n')+'\n\nEtkinlik tarihi: \nŞehir / ilçe: ';
+  const ciz=()=>{
+    gs.querySelectorAll('.gsec').forEach(b=>b.setAttribute('aria-pressed',sec.includes(b.dataset.id)));
+    T.forEach(t=>t.classList.toggle('sec',sec.includes(t.getAttribute('aria-controls'))));
+    bn.textContent=sec.length;
+    bc.innerHTML='';sec.forEach(id=>{const li=document.createElement('li');li.textContent=AD[id];
+      const x=document.createElement('button');x.type='button';x.textContent='×';x.dataset.sil=id;x.setAttribute('aria-label',AD[id]+' listeden çıkar');li.append(x);bc.append(li)});
+    wb.href='https://wa.me/'+bar.dataset.tel+'?text='+encodeURIComponent(mesaj());
+    bar.hidden=!sec.length;document.body.classList.toggle('gsecili',!!sec.length);
+    try{localStorage.setItem(ANAH,JSON.stringify(sec))}catch(e){}};
+  gs.addEventListener('click',e=>{const b=e.target.closest('.gsec');if(b){const id=b.dataset.id;sec=sec.includes(id)?sec.filter(x=>x!==id):sec.concat(id);ciz();return}
+    const x=e.target.closest('[data-sil]');if(x){sec=sec.filter(i=>i!==x.dataset.sil);ciz()}});
+  ciz();
 }
 
 /* Teklif formu: talebi teklif programına gönderir */

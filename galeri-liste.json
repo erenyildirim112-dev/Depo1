@@ -1,0 +1,132 @@
+{
+ "not": "Galeri sayfasının içeriği. Her hizmetin fotoğraf ve videoları sırasıyla. galeri_ekle.py yeni dosyaları buraya ekler; alt metinleri (alt) elle düzenleyebilirsiniz.",
+ "hizmetler": {
+  "gelin-alma-bandosu": [
+   {
+    "tip": "foto",
+    "src": "img/bando-2.webp",
+    "alt": "Kırmızı ceketli bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla açık hava düğününde",
+    "w": 1050,
+    "h": 1400
+   }
+  ],
+  "dugun-bandosu": [
+   {
+    "tip": "foto",
+    "src": "img/bando-1.webp",
+    "alt": "Bando ekibi saksafon, trompet, trampet ve davulla gelin ve damatla birlikte",
+    "w": 828,
+    "h": 550
+   }
+  ],
+  "bando-ekibi": [],
+  "interaktif-orkestra": [],
+  "zaffe-davul-sov": [
+   {
+    "tip": "video",
+    "src": "vid/zaffe-1.mp4?v=4",
+    "poster": "vid/zaffe-1.jpg?v=4",
+    "alt": "Işıklı davullarla zaffe ekibi merdivenlerden salona giriş yapıyor",
+    "w": 720,
+    "h": 1280
+   }
+  ],
+  "duo-trio": [
+   {
+    "tip": "video",
+    "src": "vid/duo-1.mp4?v=4",
+    "poster": "vid/duo-1.jpg?v=4",
+    "alt": "Keman ve çello ikilisi kır düğününde canlı çalıyor",
+    "w": 1280,
+    "h": 720
+   },
+   {
+    "tip": "video",
+    "src": "vid/duo-2.mp4?v=4",
+    "poster": "vid/duo-2.jpg?v=4",
+    "alt": "Yan flüt, çello ve keman üçlüsü havuz başında davette çalıyor",
+    "w": 720,
+    "h": 1280
+   },
+   {
+    "tip": "video",
+    "src": "vid/duo-3.mp4?v=4",
+    "poster": "vid/duo-3.jpg?v=4",
+    "alt": "Beyaz kıyafetli üçlü kır davetinde güneşli bir öğleden sonra çalıyor",
+    "w": 1280,
+    "h": 720
+   },
+   {
+    "tip": "foto",
+    "src": "img/duo-9.webp",
+    "alt": "Beyaz kıyafetli trio yan flüt, çello ve kemanla çam ağaçlarının altında",
+    "w": 1400,
+    "h": 1050
+   },
+   {
+    "tip": "foto",
+    "src": "img/duo-7.webp",
+    "alt": "Keman, çello ve yan flüt üçlüsü bağ bahçesinde gün batımında",
+    "w": 1400,
+    "h": 1050
+   },
+   {
+    "tip": "foto",
+    "src": "img/duo-1r.webp",
+    "alt": "Duo ve Trio ekibi bahçe davetinde yan flüt, çello ve keman çalıyor",
+    "w": 1400,
+    "h": 934
+   },
+   {
+    "tip": "foto",
+    "src": "img/duo-2r.webp",
+    "alt": "Siyah kıyafetli trio, çello, yan flüt ve kemanla davet bahçesinde",
+    "w": 1400,
+    "h": 1050
+   },
+   {
+    "tip": "foto",
+    "src": "img/duo-3r.webp",
+    "alt": "Beyaz kıyafetli duo, keman ve çello ile kır düğününde",
+    "w": 1400,
+    "h": 788
+   },
+   {
+    "tip": "foto",
+    "src": "img/duo-4r.webp",
+    "alt": "Keman ve çello ikilisi restoran terasında",
+    "w": 893,
+    "h": 1400
+   },
+   {
+    "tip": "foto",
+    "src": "img/duo-5r.webp",
+    "alt": "Trio havuz başında bulutlu bir akşam davetinde",
+    "w": 802,
+    "h": 1400
+   },
+   {
+    "tip": "foto",
+    "src": "img/duo-6r.webp",
+    "alt": "Beyaz kıyafetli trio çimenlerde açık hava etkinliğinde",
+    "w": 1320,
+    "h": 729
+   }
+  ],
+  "dj": [],
+  "saksafon-performansi": [],
+  "perkusyon-performansi": [],
+  "davul-zurna": [
+   {
+    "tip": "video",
+    "src": "vid/dz-1.mp4?v=4",
+    "poster": "vid/dz-1.jpg?v=4",
+    "alt": "Davul zurna ekibi gelin almada gelin, damat ve misafirlerle oynuyor",
+    "w": 720,
+    "h": 720
+   }
+  ],
+  "zeybek": [],
+  "horon": []
+ }
+}

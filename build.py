@@ -7,6 +7,7 @@ Değiştirdikten sonra çalıştırın:  python3 build.py
 """
 import html, json, os
 from urllib.parse import quote
+from pathlib import Path
 
 # Site yayın adresi (sonunda / olsun). Alan adı bağlanınca burayı değiştirin.
 BASE = "https://erenyildirim112-dev.github.io/Depo1/"
@@ -185,6 +186,16 @@ VID = {
          ('vid/duo-3.mp4?v=4', 'vid/duo-3.jpg?v=4', 'Beyaz kıyafetli üçlü kır davetinde güneşli bir öğleden sonra çalıyor', 1280, 720)],
  'dz': [('vid/dz-1.mp4?v=4', 'vid/dz-1.jpg?v=4', 'Davul zurna ekibi gelin almada gelin, damat ve misafirlerle oynuyor', 720, 720)],
 }
+# Galeri sayfası: her hizmetin fotoğraf ve videoları (galeri-liste.json; galeri_ekle.py ile güncellenir)
+GALERI = json.load(open(Path(__file__).with_name('galeri-liste.json'), encoding='utf-8'))['hizmetler']
+# Gönderilecek dosyaların ad öneki: gelin-alma-1.jpg, zaffe-2.mp4 ...
+ONEK = {'gelin-alma-bandosu': 'gelin-alma', 'dugun-bandosu': 'dugun-bandosu', 'bando-ekibi': 'kurumsal-bando',
+        'zaffe-davul-sov': 'zaffe', 'interaktif-orkestra': 'orkestra', 'duo-trio': 'duo-trio', 'dj': 'dj',
+        'saksafon-performansi': 'saksafon', 'perkusyon-performansi': 'perkusyon', 'davul-zurna': 'davul-zurna',
+        'zeybek': 'zeybek', 'horon': 'horon'}
+# Sekmelerdeki kısa adlar
+KISA = {'bando-ekibi': 'Kurumsal Bando', 'duo-trio': 'Duo ve Trio', 'saksafon-performansi': 'Saksafon (DJ eşlik)',
+        'perkusyon-performansi': 'Perküsyon (DJ eşlik)', 'davul-zurna': 'Davul Zurna', 'zeybek': 'Zeybek', 'horon': 'Horon'}
 GAL = [('bando', 'Bando Ekibi', 'Gelin alma, düğün girişi ve kurumsal etkinliklerde saksafon, trompet, trampet ve davulla.'),
        ('zaffe', 'Zaffe Show', 'Işıklı davullarla gelin ve damat girişi.'),
        ('duo', 'Duo ve Trio Ekibi', 'Çello, keman ve yan flüt; bahçe davetleri, nikâh ve kokteyller.'),
@@ -245,8 +256,11 @@ def vids(key, R, style=''):
     return f'<div class="vids" style="--sum:{tot:.3f};{style}">{out}</div>'
 
 def kucuk(p):
-    # img/x.webp -> img/k/x.webp (en fazla 800 piksel, hızlı yüklenen küçük sürüm)
-    return p.replace('img/', 'img/k/', 1) if p.startswith('img/') and p.count('/') == 1 else p
+    # img/x.webp -> img/k/x.webp, img/galeri/x.webp -> img/galeri/k/x.webp (en fazla 800 piksel, hızlı yüklenen küçük sürüm)
+    if not p.startswith('img/') or '?' in p: return p
+    d, n = p.rsplit('/', 1)
+    k = f'{d}/k/{n}'
+    return k if Path(k).exists() else p
 
 def shots(key, R, cls='shots', style=''):
     L = PH.get(key, [])
@@ -379,7 +393,7 @@ def page(path, title, desc, body, extra_head=''):
   <p class="arad" role="status" aria-live="polite"></p>
   <ul class="aral"></ul>
 </div></div>
-<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf"><img alt=""><button class="x" aria-label="Kapat">✕</button><button class="pv" aria-label="Önceki">‹</button><button class="nx" aria-label="Sonraki">›</button></div>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf"><img alt=""><video controls playsinline hidden></video><button class="x" aria-label="Kapat">✕</button><button class="pv" aria-label="Önceki">‹</button><button class="nx" aria-label="Sonraki">›</button></div>
 <footer>
 <div class="fcta"><div class="wrap">
   <div><h2>Etkinliğiniz için hızlı teklif alın</h2><p>Formu doldurun, şehrinize özel teklifiniz e-posta ya da WhatsApp ile size gelsin.</p></div>
@@ -516,7 +530,7 @@ def hizmet_maddesi(s, R, et, ek=''):
     media = ''
     if s.get('ph'):
         media = vids(s['ph'], R, 'margin:14px 0 0') + shots(s['ph'], R, style='margin-top:10px')
-    return (f'''<article class="s{ek}" id="{s['id']}"><div><{et} class="h3"><a href="{R}hizmetler/{s['id']}/">{E(s['n'])}</a></{et}>{f'<span class="dur">{E(s["d"])}</span>' if s['d'] else ''}</div><div><dl>{dl}</dl>{f'<p style="margin:12px 0 0">{E(s["note"])}</p>' if s.get('note') else ''}{media}<div class="asks"><a class="ask" href="{R}hizmetler/{s['id']}/">Ayrıntılı bilgi →</a><a class="ask" href="{R}iletisim/?hizmet={s['id']}">Teklif isteyin →</a></div></div></article>''')
+    return (f'''<article class="s{ek}" id="{s['id']}"><div><{et} class="h3"><a href="{R}hizmetler/{s['id']}/">{E(s['n'])}</a></{et}>{f'<span class="dur">{E(s["d"])}</span>' if s['d'] else ''}</div><div><dl>{dl}</dl>{f'<p style="margin:12px 0 0">{E(s["note"])}</p>' if s.get('note') else ''}{media}<div class="asks"><a class="ask" href="{R}hizmetler/{s['id']}/">Ayrıntılı bilgi →</a>{f'<a class="ask" href="{R}galeri/#{s["id"]}">Fotoğraf ve videolar →</a>' if GALERI.get(s['id']) else ''}<a class="ask" href="{R}iletisim/?hizmet={s['id']}">Teklif isteyin →</a></div></div></article>''')
 
 
 def services(R):
@@ -561,13 +575,47 @@ def zaffe(R):
 </section>'''
 
 
+def galeri_ogesi(o, R, key):
+    if o['tip'] == 'video':
+        return (f'<button type="button" class="gi vd" data-k="{key}" data-v="{R}{o["src"]}" aria-label="Videoyu aç: {E(o["alt"])}">'
+                f'<img src="{R}{o["poster"]}" alt="{E(o["alt"])}" width="{o["w"]}" height="{o["h"]}" loading="lazy" decoding="async">'
+                '<span class="oyn" aria-hidden="true"></span><span class="etk">Video</span></button>')
+    return (f'<button type="button" class="gi" data-k="{key}" aria-label="Büyüt: {E(o["alt"])}">'
+            f'<img src="{R}{kucuk(o["src"])}" data-b="{R}{o["src"]}" alt="{E(o["alt"])}" width="{o["w"]}" height="{o["h"]}" loading="lazy" decoding="async"></button>')
+
+
 def gallery(R):
-    parts = ''.join(f'<h2 style="margin-top:8px">{E(t)}</h2><p style="color:var(--mut)">{E(d)}</p>{vids(k, R, "margin:0 0 14px")}{shots(k, R, cls="gal")}' for k, t, d in GAL)
-    return f'''<section>
-  {ph_band('Galeri', "Etkinliklerden fotoğraf ve videolar. Daha fazlası Instagram'da: @bandoshow")}
-  <div class="band"><div class="wrap">
-    {parts}
-    <a class="btn ghost" href="{IG}" style="margin-top:12px">Daha fazlası Instagram'da</a>
+    sv = {s['id']: s for s in SVC}
+    sira = [(g, i) for g, L in HZ_GRUP for i in L]
+    tabs, pans = '', ''
+    for n, (g, i) in enumerate(sira):
+        s = sv[i]
+        if n and sira[n - 1][0] != g:
+            tabs += '<span class="gts" aria-hidden="true"></span>'
+        tabs += (f'<a class="gt" role="tab" id="t-{i}" href="#{i}" aria-controls="{i}" aria-selected="false">'
+                 f'{E(KISA.get(i, s["n"]))}<i aria-hidden="true">✓</i></a>')
+        L = GALERI.get(i, [])
+        nf = sum(o['tip'] == 'foto' for o in L); nv = len(L) - nf
+        say = ' · '.join(x for x in (f'{nf} fotoğraf' if nf else '', f'{nv} video' if nv else '') if x)
+        icerik = (f'<div class="ggrid">{"".join(galeri_ogesi(o, R, "g-" + i) for o in L)}</div>' if L else
+                  f'<p class="gbos">Bu hizmetin fotoğraf ve videoları çok yakında burada. Şimdilik <a href="{IG}">Instagram hesabımıza</a> göz atabilirsiniz.</p>')
+        ng, ni = sira[(n + 1) % len(sira)]
+        pans += f'''<section class="gp" id="{i}" role="tabpanel" aria-labelledby="t-{i}" tabindex="-1">
+      <div class="gph"><div><p class="gpk">{E(g or 'Öne çıkan gösteri')}{f' · {say}' if say else ''}</p><h2>{E(s['n'])}</h2><p>{E(s['s'])}</p></div>
+        <div class="gpb"><button class="btn brass gsec" type="button" data-id="{i}" data-n="{E(s['n'])}" aria-pressed="false"><span class="ga">+ Bu hizmet için teklif al</span><span class="gb">✓ Teklif listesinde</span></button>
+        <a class="ask" href="{R}hizmetler/{i}/">Hizmet ayrıntıları →</a></div></div>
+      {icerik}
+      <div class="gsonra"><span>Diğer hizmetlerimize de göz atın</span><a class="btn ghost" href="#{ni}">Sonraki: {E(KISA.get(ni, sv[ni]['n']))} →</a></div>
+    </section>'''
+    return f'''<section class="gsay">
+  {ph_band('Galeri', 'Hizmetlerimizden fotoğraf ve videolar. Beğendiğiniz hizmetleri işaretleyin, hepsi için tek WhatsApp mesajıyla birlikte teklif isteyin.')}
+  <div class="gtabs"><div class="gtw" role="tablist" aria-label="Hizmet galerileri">{tabs}</div></div>
+  <div class="band"><div class="wrap gpan">
+    {pans}
+  </div></div>
+  <div class="gbar" hidden data-tel="{PHONE}" data-url="{BASE}galeri/"><div class="gbw">
+    <div class="gbl"><b><span class="gbn">0</span> hizmet seçildi</b><ul class="gbc"></ul></div>
+    <a class="btn wa gbg" href="{wa()}" target="_blank" rel="noopener">{WA_ICON}<span class="gu">WhatsApp'tan teklif iste</span><span class="gk">Teklif iste</span></a>
   </div></div>
 </section>'''
 

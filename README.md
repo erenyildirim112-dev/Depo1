@@ -68,3 +68,16 @@ Başlıktaki büyüteç düğmesi arama penceresini açar (bilgisayarda `/` tuş
 Sayfa açılırken ve site içi bir bağlantıya tıklanınca ortada logo ve dönen halka olan bir yükleniyor ekranı hemen belirir; yeni sayfa hazır olunca (en az 0,8, en geç 2,5 saniye) kaybolur.
 
 Görseller, sloganlar ve alt başlıklar `build.py` içindeki `SLAYT` listesindedir. Yeni bir görsel eklemek için dosyayı `img/` klasörüne koyup listeye bir satır eklemek yeterlidir. Dikey görseller kırpılmadan tam boy gösterilir: masaüstünde fotoğraf solda, yazı sağda; telefonda iki yanda bulanık zeminle.
+
+## Galeri
+
+`galeri/` sayfasında her hizmet ayrı bir sekmedir (telefonda yana kaydırılır). Her sekmede o hizmetin fotoğraf ve videoları toplu görünür; küçük resme dokununca büyür, videolar büyük pencerede oynar. Müşteri "Bu hizmet için teklif al" düğmesiyle birden fazla hizmeti işaretler; alttaki çubuktan tek WhatsApp mesajıyla teklif ister. Mesajdaki her hizmetin bağlantısı o hizmetin galeri sekmesini açar (`galeri/#zaffe-davul-sov` gibi). Seçimler tarayıcıda saklanır. Fiyat gösterilmez.
+
+İçerik `galeri-liste.json` dosyasındadır. Yeni fotoğraf ya da video eklemek için dosyaları hizmet önekiyle adlandırıp (`gelin-alma-1.jpg`, `zaffe-2.mp4` …) bir klasöre koyun ve çalıştırın:
+
+```
+python3 galeri_ekle.py <klasör>
+python3 build.py
+```
+
+Önekler: `gelin-alma`, `dugun-bandosu`, `kurumsal-bando`, `zaffe`, `orkestra`, `duo-trio`, `dj`, `saksafon`, `perkusyon`, `davul-zurna`, `zeybek`, `horon`. Fotoğraflar küçültülüp webp'ye, videolar hızlı açılan mp4'e çevrilir. Açıklama metinleri (`alt`) `galeri-liste.json` içinde düzenlenebilir.
