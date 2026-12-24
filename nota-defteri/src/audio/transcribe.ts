@@ -4,8 +4,9 @@ import { rebar } from '../model/rebar';
 import type { Clef, KeySig, Meter, MusicEvent, Project } from '../model/types';
 import { detectKey, spellMidi } from './key';
 import { framesToNotes, type RawNote } from './notes';
-import { ANALYSIS_RATE, trackPitch } from './pitch';
-import { beatUnits, estimateTempo, findDownbeat, quantize, type GridNote } from './rhythm';
+import { ANALYSIS_RATE } from './pitch';
+import { trackMelody } from './melody';
+import { beatUnits, chooseTempo, trackGrid, type GridNote } from './rhythm';
 
 export type OctaveMode = 'auto' | 'heard' | 'up' | 'down';
 
@@ -54,15 +55,17 @@ export interface TranscribeInfo {
 
 /** Ses örneklerinden (16 kHz mono) ham notalar. */
 export function analyze(samples: Float32Array, sr = ANALYSIS_RATE, onProgress?: (p: number) => void): RawNote[] {
-  return framesToNotes(trackPitch(samples, sr, { onProgress }));
+  return framesToNotes(trackMelody(samples, sr, { onProgress }));
 }
 
 /** Ham notalardan nota yazımı (saf işlev: aynı girdi → aynı eser). */
 export function buildScore(raw: RawNote[], s: AudioSettings): { grid: GridNote[]; info: TranscribeInfo; events: MusicEvent[]; meter: Meter } {
   const unit = s.minNote === 8 ? 240 : 120;
-  const autoBpm = estimateTempo(raw, unit);
+  const auto = chooseTempo(raw, unit, s.meter);
+  const autoBpm = auto.bpm;
   const bpm = Math.round((s.bpm ?? autoBpm) * s.tempoFactor * 2) / 2;
-  const grid = quantize(raw, bpm, unit);
+  const tracked = bpm === autoBpm ? auto.tracked : trackGrid(raw, bpm, unit, s.meter);
+  const grid = tracked.grid;
   const key = s.key ?? detectKey(grid);
   // Yazım oktavı
   const mids = raw.map((n) => n.midi).sort((a, b) => a - b);
@@ -77,8 +80,7 @@ export function buildScore(raw: RawNote[], s: AudioSettings): { grid: GridNote[]
 
   const M = measureTicks(s.meter) / unit;
   const step = beatUnits(s.meter, unit);
-  const auto = grid.length ? findDownbeat(grid, s.meter, unit) : 0;
-  const downbeat = (((auto + s.downbeatShift * step) % M) + M) % M;
+  const downbeat = (((tracked.downbeat + s.downbeatShift * step) % M) + M) % M;
 
   // Tek uzun dizi: baştaki boşluk (öncül) + notalar/esler; son nota ölçü sonuna uzatılır.
   const events: MusicEvent[] = [];

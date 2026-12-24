@@ -83,7 +83,7 @@ tests/e2e/      Playwright
 - Üst çubukta **🎤**: mikrofondan kayıt ya da ses/video dosyası (m4a, mp3, wav, mov, mp4), en fazla 5 dakika.
 - Seçenekler: tempo (otomatik ya da elle), usul, en kısa nota (on altılık/sekizlik), yazım oktavı (otomatik / duyulduğu gibi / +1 oktav erkek vokal / −1).
 - Sonuç "Sesten Nota" klasörüne yeni eser olarak kaydedilir. Eserin üstündeki şeritle **Tempo ½ / ×2**, **◀ Ölçü başı ▶**, en kısa nota, oktav ve ton değiştirilebilir. Bu yeniden ayar kaydı tekrar çözümlemeden aynı eseri günceller ve geri alınabilir.
-- **Teknoloji değişikliği:** tarifteki Basic Pitch (TF.js) yerine kendi **YIN perde izleyicimiz** kullanıldı. Gerekçe: tek sesli şarkıda kesintisiz perde eğrisi akort kayması takibi için gerekli. Ayrıca ~3 MB model indirmesi gerekmiyor, telefonda hızlı çalışıyor ve testler kesin sonuç veriyor. Çok sesli kayıtlar için Basic Pitch ileride eklenebilir.
+- **Teknoloji değişikliği:** tarifteki Basic Pitch (TF.js) yerine kendi perde izleyicimiz kullanıldı (önce YIN; sonra baskın ezgi izleyiciyle değişti, aşağıya bakın). Gerekçe: tek sesli şarkıda kesintisiz perde eğrisi akort kayması takibi için gerekli. Ayrıca ~3 MB model indirmesi gerekmiyor, telefonda hızlı çalışıyor ve testler kesin sonuç veriyor. Çok sesli kayıtlar için Basic Pitch ileride eklenebilir.
 - İşlem hattı (`src/audio/`), ayrı iş parçacığında çalışır:
   - YIN ile 10 ms'de bir perde; oktav sıçramaları düzeltilir.
   - Notalara ayırma: 0,75 yarım ton eşik, 60 ms süreklilik; aynı perdedeki tekrarlar ses düzeyi çukurlarından ayrılır.
@@ -97,6 +97,39 @@ tests/e2e/      Playwright
 - **Test kümesi** (`tests/unit/ses/synth.ts`): sentetik erkek sesi. Vibrato ±0,6 yarım ton, kayarak giriş, +35 sent akort ve +55 sent kayma, nefes araları, ±25 ms ritim oynaması, %4 tempo kayması, gürültü; 4 ezgi × 3 tohum.
   - Sonuç: **perde %100, ritim %97** (hedef %97 / %95).
   - Ayrıca bir yarım tonu aşan kayma, gürültü ile yavaşlayan icra ve öncüllü ezgide ölçü başı test ediliyor. Uçtan uca: dosyadan ve sahte mikrofondan kayıt.
+
+### Sesten nota — iyileştirme (8. adımdan sonra)
+- **Perde izleyici yenilendi** (`src/audio/melody.ts`): YIN yerine *baskın ezgi* izleyici (Melodia yaklaşımı).
+  - 64 ms'lik spektrumda tepeler bulunur; her tepe, alt harmonik olduğu perdelere oy verir (harmonik toplama, 10 harmonik).
+  - Her çerçevede en belirgin 6 aday çıkar. **Viterbi** ile hem belirgin hem kesintisiz yol seçilir; perdesiz durum da yolda yer alır. Böylece eşlik akorlarına, basa ya da davula atlanmaz.
+  - **Alt harmonik denetimi:** temel frekansı zayıf seste (pes erkek, telefon mikrofonu, yankı) 2F ve 3F hataları düzeltilir.
+- **Sızıntı ayıklama:** nefes aralarına sızan kısa eşlik sesleri ve ezgi yolunun dışında kalan kısa notalar atılır. Üstten çarpmalar (süsleme) asıl notaya katılır.
+- **Ritim çözümü yenilendi** (`trackGrid`): nota nota "yerel tempo × ölçü içi konum" üzerinde küresel Viterbi.
+  - Maliyetin parçaları: zaman uyumu, tempo değişimi, zayıf zamanlar, senkop ve süre basitliği.
+  - Rubato ve hızlanmalar adım adım izlenir. Tek bir yanlış nota sonraki ölçüleri kaydırmaz.
+  - Ölçü başı aynı çözümden gelir. Tempo, yarısı ve iki katıyla karşılaştırılarak seçilir: 3/4 valsin yarı tempoda yazılması önlenir.
+- **Zor test kümesi** (`tests/unit/ses-zor.test.ts`): 9 koşul × 8 ezgi × 2 tohum = 144 kayıt.
+  - Koşullar: yankı, eşlik (akor + bas + davul), güçlü eşlik, zayıf temel frekans, ünsüz + süsleme, rubato, kadın sesi, hepsi birden.
+  - Yeni ezgiler: aksak 9/8, 6/8, hızlı on altılıklar, tekrar eden heceler.
+  - Konum doğruluğu (doğru perde doğru ölçü yerinde), önce → sonra:
+
+    | Koşul | Önce | Sonra |
+    |---|---|---|
+    | temel | %94 | %100 |
+    | yankı | %86 | %100 |
+    | eşlik | %36 | %99 |
+    | güçlü eşlik | %10 | %99 |
+    | zayıf temel | %94 | %100 |
+    | ünsüz + süsleme | %50 | %96 |
+    | rubato | %47 | %100 |
+    | kadın sesi | %99 | %100 |
+    | hepsi birden | %21 | %94 |
+
+  - Genel: nota dizisi %99, süre %96, konum %99. Eski küme: perde %100, ritim %98.
+- **Bilinen sınırlar:**
+  - Parça boyunca yarım tona yaklaşan akort kayması (ör. +90 sent) gerçekten belirsizdir; her şey bir yarım ton kaymış yazılabilir. Ton seçiciyle düzeltilir.
+  - Çok sesli yazım (akorlar) yapılmaz; yalnız ezgi çıkarılır.
+  - Hız: masaüstünde 2 dakikalık kayıt ~2,5 s'de çözülür; telefonda birkaç kat uzun sürer (ilerleme çubuğu görünür).
 
 ### 7. adım — Fotoğraftan nota
 - Üst çubukta **📷**: kamerayla çekim ya da galeriden en fazla 8 sayfa (HEIC dahil; Safari JPEG'e çevirir).

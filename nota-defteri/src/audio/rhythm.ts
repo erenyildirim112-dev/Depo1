@@ -48,91 +48,139 @@ export interface GridNote {
   midi: number;
 }
 
-/**
- * İcracıyı izleyen ızgara: her başlangıç, son ~12 notaya uydurulmuş doğrusal zaman→vuruş eşlemesiyle konumlanır.
- * Böylece küçük tempo kaymaları birikmez.
- */
-export function quantize(notes: RawNote[], bpm: number, unit: number, restMin = 2): GridNote[] {
-  if (!notes.length) return [];
-  const u = (60 / bpm) * (unit / TICKS_PER_QUARTER);
-  let b = 1 / u;
-  let a = -notes[0].on * b;
-  const pairs: [number, number][] = [];
-  const at: number[] = [];
-  for (const nt of notes) {
-    const p = a + b * nt.on;
-    const prev = at.length ? at[at.length - 1] : -1;
-    const q = Math.max(prev + 1, Math.round(p));
-    at.push(q);
-    pairs.push([nt.on, q]);
-    // Son 12 çifte en küçük kareler; eğim beklenenin ±%25'inde tutulur.
-    const last = pairs.slice(-12);
-    if (last.length >= 4) {
-      const mt = last.reduce((s, x) => s + x[0], 0) / last.length;
-      const mq = last.reduce((s, x) => s + x[1], 0) / last.length;
-      let num = 0;
-      let den = 0;
-      for (const [t, qq] of last) {
-        num += (t - mt) * (qq - mq);
-        den += (t - mt) ** 2;
-      }
-      if (den > 0) {
-        const nb = Math.min(1.25 / u, Math.max(0.8 / u, num / den));
-        b = nb;
-        a = mq - nb * mt;
-      }
-    }
-  }
-  const out: GridNote[] = [];
-  for (let k = 0; k < notes.length; k++) {
-    const next = k + 1 < notes.length ? at[k + 1] : Infinity;
-    // Bitişi, kendi başlangıcına göre (yerel eğimle) hesapla.
-    const end = Math.max(at[k] + 1, at[k] + Math.round((notes[k].off - notes[k].on) * b));
-    let stop = Math.min(end, next);
-    // Kısa boşluklar (nefes, ünsüz) es yazılmaz: nota sonrakine uzatılır.
-    if (next !== Infinity && next - stop < restMin) stop = next;
-    out.push({ at: at[k], len: stop - at[k], midi: notes[k].midi });
-  }
-  return out;
-}
-
-/**
- * Ölçü başı: uzun notaları güçlü vuruşlara oturtan kaydırma (ızgara birimi, 0…ölçü−1, vuruş adımlarıyla).
- */
-export function findDownbeat(grid: GridNote[], meter: Meter, unit: number): number {
-  const M = measureTicks(meter) / unit;
-  const beatU = (meter.unit >= 8 && meter.groups.length > 1 ? TICKS_PER_QUARTER / 2 : (1920 / meter.unit)) / unit;
-  // /8'li usullerde grup başları (2+2+3…); 4/4 gibi usullerde ölçü ortası.
-  const compound = meter.unit >= 8 && meter.groups.length > 1;
-  const groups = new Set(compound ? groupBoundaries(meter).map((t) => t / unit) : meter.count % 2 === 0 && meter.count >= 4 ? [M / 2] : []);
-  const strength = (pos: number) => {
-    const r = ((pos % M) + M) % M;
-    if (r === 0) return 4;
-    if (groups.has(r)) return 2;
-    if (Math.abs(r / beatU - Math.round(r / beatU)) < 1e-9) return 1;
-    return 0;
-  };
-  let best = 0;
-  let bestScore = -Infinity;
-  for (let o = 0; o < M; o += Math.max(1, Math.round(beatU))) {
-    let s = 0;
-    for (const g of grid) s += strength(g.at + o) * Math.sqrt(g.len);
-    // Ezgiler çoğunlukla ölçü sonunda biter: son notanın bitişi ölçü çizgisine denk geliyorsa ödül.
-    const last = grid[grid.length - 1];
-    // (Son notanın sonu nefesle kısalır: bitiş vuruşa yukarı yuvarlanır.)
-    if (last && (Math.ceil((last.at + last.len) / beatU) * beatU + o) % M === 0) s += 4 * Math.sqrt(last.len);
-    // Eşitlikte en kısa öncül (az boş başlangıç) yeğlenir.
-    s -= o * 1e-6;
-    if (s > bestScore) {
-      bestScore = s;
-      best = o;
-    }
-  }
-  return best;
-}
-
 /** Vuruş başına ızgara birimi (◀ ▶ düğmeleri bir vuruş kaydırır). */
 export function beatUnits(meter: Meter, unit: number): number {
   const beat = meter.unit >= 8 && meter.groups.length > 1 ? TICKS_PER_QUARTER / 2 : 1920 / meter.unit;
   return Math.max(1, Math.round(beat / unit));
+}
+
+/** Ölçü içi konumun zayıflığı: 0 = ölçü başı … 1 = en zayıf (ızgara birimi kadar ara konum). */
+function weakness(meter: Meter, unit: number): number[] {
+  const M = Math.round(measureTicks(meter) / unit);
+  const compound = meter.unit >= 8 && meter.groups.length > 1;
+  const beat = Math.max(1, beatUnits(meter, unit));
+  const groups = new Set(compound ? groupBoundaries(meter).map((t) => Math.round(t / unit) % M) : meter.count % 2 === 0 && meter.count >= 4 ? [M / 2] : []);
+  const half = beat % 2 === 0 ? beat / 2 : 0;
+  return Array.from({ length: M }, (_, r) => {
+    if (r === 0) return 0;
+    if (groups.has(r)) return 0.1;
+    if (r % beat === 0) return 0.2;
+    if (half && r % half === 0) return 0.55;
+    return 1;
+  });
+}
+
+export interface Tracked {
+  grid: GridNote[];
+  /** İlk notadan önceki boşluk (ızgara birimi): ölçü başı. */
+  downbeat: number;
+  /** Çözümün toplam maliyeti (nota başına); tempo adaylarını karşılaştırmak için. */
+  cost: number;
+}
+
+/**
+ * Küresel ritim çözümü (Viterbi). Her notanın durumu = (ölçü içi konum, yerel tempo).
+ * Geçiş maliyeti: gözlenen başlangıç aralığının seçilen süreye uyumu + tempo değişimi + konumun zayıflığı
+ * (uzun notalar zayıf konumda başlarsa ek ceza: senkop seyrektir) + süre basitliği. Böylece
+ * - tempo dalgalanmaları (rubato, hızlanma) adım adım izlenir, tek bir hata sonraki tüm notaları kaydırmaz;
+ * - ölçü başı da aynı çözümle bulunur (ilk notanın ölçü içi konumu).
+ */
+export function trackGrid(notes: RawNote[], bpm: number, unit: number, meter: Meter, restMin = 2): Tracked {
+  const n = notes.length;
+  if (!n) return { grid: [], downbeat: 0, cost: 0 };
+  const M = Math.max(1, Math.round(measureTicks(meter) / unit));
+  const weak = weakness(meter, unit);
+  const unitsPerBeat = TICKS_PER_QUARTER / unit;
+  const u0 = (60 / bpm) * (unit / TICKS_PER_QUARTER);
+  const STEP = 0.015;
+  const K = 20; // ±%30
+  const U = 2 * K + 1;
+  const uOf = (j: number) => u0 * Math.exp((j - K) * STEP);
+  const S = M * U;
+  const idx = (r: number, j: number) => r * U + j;
+  let cost = new Float64Array(S).fill(Infinity);
+  for (let r = 0; r < M; r++) for (let j = 0; j < U; j++) cost[idx(r, j)] = 0.8 * weak[r] + 0.01 * (j - K) ** 2;
+  const backS = new Int32Array(n * S).fill(-1);
+  const backD = new Int16Array(n * S);
+  for (let k = 0; k + 1 < n; k++) {
+    const obs = notes[k + 1].on - notes[k].on;
+    const sigma = 0.035 + 0.05 * obs;
+    const next = new Float64Array(S).fill(Infinity);
+    for (let r = 0; r < M; r++)
+      for (let j = 0; j < U; j++) {
+        const c0 = cost[idx(r, j)];
+        if (c0 === Infinity) continue;
+        for (let j2 = Math.max(0, j - 2); j2 <= Math.min(U - 1, j + 2); j2++) {
+          const u = uOf(j2);
+          const ct = c0 + 0.7 * (j2 - j) ** 2 + 0.004 * (j2 - K) ** 2;
+          const x = obs / u;
+          for (let d = Math.max(1, Math.floor(x) - 1); d <= Math.ceil(x) + 1; d++) {
+            const e = (obs - d * u) / sigma;
+            const r2 = (r + d) % M;
+            const c = ct + 0.5 * e * e + 0.6 * weak[r2] + 0.5 * complexity(d, unitsPerBeat) + 0.35 * weak[r] * Math.sqrt(d / unitsPerBeat);
+            const s2 = idx(r2, j2);
+            if (c < next[s2]) {
+              next[s2] = c;
+              backS[(k + 1) * S + s2] = idx(r, j);
+              backD[(k + 1) * S + s2] = d;
+            }
+          }
+        }
+      }
+    cost = next;
+  }
+  // Son nota: bitişi (vuruşa yukarı yuvarlanmış) ölçü çizgisine denk geliyorsa ödül.
+  const beat = beatUnits(meter, unit);
+  const last = notes[n - 1];
+  let best = 0;
+  let bestC = Infinity;
+  for (let s = 0; s < S; s++) {
+    if (cost[s] === Infinity) continue;
+    const r = Math.floor(s / U);
+    const u = uOf(s % U);
+    const dl = Math.max(1, Math.round((last.off - last.on) / u));
+    const end = r + Math.ceil(dl / beat) * beat;
+    const c = cost[s] - (end % M === 0 ? 1.2 : 0);
+    if (c < bestC) {
+      bestC = c;
+      best = s;
+    }
+  }
+  // Geri izleme
+  const states = new Int32Array(n);
+  const ds = new Int32Array(n);
+  states[n - 1] = best;
+  for (let k = n - 1; k > 0; k--) {
+    ds[k] = backD[k * S + states[k]];
+    states[k - 1] = backS[k * S + states[k]];
+  }
+  const at: number[] = [0];
+  for (let k = 1; k < n; k++) at.push(at[k - 1] + ds[k]);
+  const grid: GridNote[] = notes.map((nt, k) => {
+    const u = uOf(states[k] % U);
+    const nextAt = k + 1 < n ? at[k + 1] : Infinity;
+    const end = at[k] + Math.max(1, Math.round((nt.off - nt.on) / u));
+    let stop = Math.min(end, nextAt);
+    if (nextAt !== Infinity && nextAt - stop < restMin) stop = nextAt;
+    return { at: at[k], len: stop - at[k], midi: nt.midi };
+  });
+  return { grid, downbeat: Math.floor(states[0] / U), cost: bestC / n };
+}
+
+/**
+ * Otomatik tempo: aralık tahmininin yanı sıra yarısı/iki katı da ritim çözümüyle denenir; ölçü yapısına
+ * (uzun notalar güçlü zamanlarda) en iyi oturan seçilir. Böylece 3/4 valsin yarı tempoda yazılması gibi
+ * "aynı aralıklar, yanlış ölçü" hataları önlenir.
+ */
+export function chooseTempo(notes: RawNote[], unit: number, meter: Meter): { bpm: number; tracked: Tracked } {
+  const base = estimateTempo(notes, unit);
+  let best: { bpm: number; tracked: Tracked; score: number } | null = null;
+  for (const f of [1, 2, 0.5]) {
+    const bpm = Math.round(base * f * 2) / 2;
+    if (bpm < 40 || bpm > 220) continue;
+    const tracked = trackGrid(notes, bpm, unit, meter);
+    const score = tracked.cost + 0.35 * Math.log2(bpm / 100) ** 2 + (f === 1 ? 0 : 0.08);
+    if (!best || score < best.score) best = { bpm, tracked, score };
+  }
+  return best!;
 }

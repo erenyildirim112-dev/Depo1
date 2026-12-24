@@ -134,7 +134,7 @@ export function AudioSheet({ onDone, onClose }: Props) {
         {phase === 'idle' && (
           <>
             <p className="small muted">
-              Tek sesli ezgi (şarkı söyleme, ıslık, tek çalgı) en iyi sonucu verir. Sessiz bir ortamda telefonu ağzınızdan bir karış uzakta tutun. En fazla{' '}
+              Ezgi (şarkı, ıslık, tek çalgı) notaya çevrilir; eşlikli kayıtlarda ve şarkı dosyalarında da en baskın ezgi izlenir. En iyi sonuç için telefonu ağzınızdan bir karış uzakta tutun. En fazla{' '}
               {MAX_SECONDS / 60} dakika.
             </p>
             <div className="audio-src">

@@ -169,7 +169,7 @@ export function framesToNotes(frames: Frame[], opts: NoteOptions = {}): RawNote[
   const solid = pieces.filter((x) => x.off - x.on >= 0.12);
   const dr = noteDrift(
     solid.map((x) => ({ t: (x.on + x.off) / 2, center: x.center, weight: Math.min(1, x.off - x.on) })),
-    opts.driftWindow ?? 4,
+    opts.driftWindow ?? 2.5,
   );
   const driftAt = (t: number) => {
     if (!solid.length) return 0;
@@ -183,12 +183,12 @@ export function framesToNotes(frames: Frame[], opts: NoteOptions = {}): RawNote[
     return { on: x.on, off: x.off, midi: m, cents: Math.round((x.center - Math.round(m)) * 100) };
   });
 
-  // Vibrato ve kayarak girişler: 90 ms'den kısa, sonrakine bitişik, ±2 yarım ton içindeki parçacık sonrakine katılır.
+  // Vibrato, kayarak girişler ve çarpmalar (süsleme): 100 ms'den kısa, sonrakine bitişik, ±2 yarım ton içindeki parçacık sonrakine katılır.
   const merged: RawNote[] = [];
   for (let k = 0; k < notes.length; k++) {
     const x = notes[k];
     const next = notes[k + 1];
-    if (x.off - x.on < 0.09 && next && next.on - x.off < 0.03 && Math.abs(next.midi - x.midi) <= 2) {
+    if (x.off - x.on < 0.1 && next && next.on - x.off < 0.03 && Math.abs(next.midi - x.midi) <= 2.5) {
       next.on = x.on;
       continue;
     }
@@ -205,5 +205,27 @@ export function framesToNotes(frames: Frame[], opts: NoteOptions = {}): RawNote[
     }
     notes.push(x);
   }
-  return notes.map((x) => ({ ...x, midi: Math.round(x.midi) }));
+  // Nefes aralarına sızan eşlik sesi: 110 ms'den kısa, iki komşusundan da 5+ yarım ton uzak (ya da aralarındaki yolun dışında) notalar atılır
+  // (ezgide kısa notalar çoğunlukla adım adım ilerler; büyük sıçrayışlı kısa nota nadirdir).
+  const clean = notes.filter((x, k) => {
+    const len = x.off - x.on;
+    if (len >= 0.25) return true;
+    const p = notes[k - 1];
+    const q = notes[k + 1];
+    const m = Math.round(x.midi);
+    const near = (y: RawNote | undefined) => !!y && Math.min(Math.abs(y.on - x.off), Math.abs(x.on - y.off)) < 0.3;
+    const far = (y: RawNote | undefined, st: number) => !near(y) || Math.abs(Math.round(y!.midi) - m) >= st;
+    // 250 ms'ye kadar: iki komşudan da 7+ yarım ton uzaksa (ezgi dışı pes/tiz akor sesi)
+    if (far(p, 7) && far(q, 7) && near(p) && near(q)) return false;
+    if (len >= 0.11) return true;
+    if (far(p, 5) && far(q, 5) && (p || q)) return false;
+    // İki komşunun arasında kalan kısa nota, ikisinin aralığının 2 yarım tondan fazla dışındaysa (ör. 59 → 53 → 57) sızıntıdır.
+    if (near(p) && near(q)) {
+      const lo = Math.min(Math.round(p!.midi), Math.round(q!.midi)) - 2;
+      const hi = Math.max(Math.round(p!.midi), Math.round(q!.midi)) + 2;
+      if (m < lo || m > hi) return false;
+    }
+    return true;
+  });
+  return clean.map((x) => ({ ...x, midi: Math.round(x.midi) }));
 }
