@@ -335,6 +335,10 @@ def hizmet_kanadi(R):
   </div></div>'''
 
 
+# CSS/JS her değiştiğinde adresi değişsin; tarayıcılar eski dosyayı önbellekten göstermesin
+SURUM = __import__('hashlib').md5(b''.join(Path(__file__).with_name('assets').joinpath(f).read_bytes() for f in ('site.css', 'site.js'))).hexdigest()[:8]
+
+
 def page(path, title, desc, body, extra_head=''):
     depth = path.count('/')
     R = '../' * depth
@@ -367,7 +371,7 @@ def page(path, title, desc, body, extra_head=''):
 <meta name="theme-color" content="#a8102a">
 <link rel="icon" href="{R}img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{R}assets/fonts/instrument-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{R}assets/fonts/instrument-latin-ext.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{R}assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{R}assets/fonts/anton-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{R}assets/site.css">
+<link rel="stylesheet" href="{R}assets/site.css?v={SURUM}">
 {extra_head}</head>
 <body id="top">
 <div id="yk" aria-hidden="true"><div class="ykic"><svg class="ykh" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle class="ykd" cx="60" cy="60" r="54"/></svg><div class="yklogo">BANDO SHOW<small>&amp; Zaffe Show</small></div></div></div>
@@ -418,7 +422,7 @@ def page(path, title, desc, body, extra_head=''):
   <div class="fbot"><span>© 2018 {E(NAME)}. Tüm hakları saklıdır.</span><a href="#top">Başa dön ↑</a></div>
 </div></footer>
 <a class="fcall" href="tel:+{PHONE}" aria-label="Bizi arayın: {PHONE_TXT}">{PHONE_ICON}<span>Ara</span></a>
-<script src="{R}assets/site.js"></script>
+<script src="{R}assets/site.js?v={SURUM}"></script>
 </body>
 </html>
 '''

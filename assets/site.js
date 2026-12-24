@@ -331,3 +331,8 @@ if(f){
   });
 }
 }
+
+/* Seçim kutucukları: :has() tanımayan eski tarayıcılarda da seçili olan renkli görünsün */
+const cipGuncelle=k=>k.querySelectorAll('label').forEach(l=>{const i=l.querySelector('input');if(i)l.classList.toggle('sec',i.checked)});
+document.querySelectorAll('.chips').forEach(cipGuncelle);
+document.addEventListener('change',e=>{const k=e.target.closest&&e.target.closest('.chips');if(k)cipGuncelle(k)});
