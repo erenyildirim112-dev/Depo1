@@ -143,7 +143,15 @@ yayar: aşama, ad, aşama içi oran, genel oran, ileti, durum (`running/done/ski
   partisyonu kurar; ayarlar sunucuya yeniden gitmeden değiştirilebilir.
 - `Dockerfile` yalnız CPU'lu kalıp üretir (torch CPU tekerleği, ffmpeg, MuseScore 3, önceden indirilmiş
   `htdemucs`). Kalıp, bağlamda `pyproject.toml` yoksa kaynağı GitHub'dan indirir; Hugging Face Space'e
-  yalnız `bulut/huggingface/` içindeki iki dosya konur.
+  yalnız `bulut/huggingface/` içindeki iki dosya konur (Docker Space artık ücretli PRO üyelik ister).
+- Ücretsiz yol GitHub Codespaces'tir: depo kökündeki `.devcontainer/devcontainer.json` Microsoft'un
+  Python 3.11 kalıbını kullanır; `bulut/codespaces/` betikleri yaşam döngüsüne bağlanır:
+  `kur.sh` (oluşturulunca bir kez: ffmpeg, CPU torch, sesnota, `htdemucs`), `baslat.sh` (her açılışta:
+  `git pull`, bağımlılık parmak izi değiştiyse yeniden kurulum, sunucu), `bekci.sh` (arka planda: 7860
+  portunu `gh codespace ports visibility` ile herkese açık tutar, sunucu çökerse yeniden başlatır).
+  Durum, Codespace silinene dek kalan `/workspaces/.sesnota`'dadır (erişim kodu, kayıtlar). Kullanıcıya
+  dönük her şey git'e girmeyen `BAGLANTI.md`'de: kurulum aşaması, hata kaydı ve Nota Defteri'nin
+  okuduğu bağlantı `…/nota-defteri/#sesnota=<adres>&kod=<kod>`; Nota Defteri onu onayla kaydeder.
 
 ## Ölçekleme notları
 

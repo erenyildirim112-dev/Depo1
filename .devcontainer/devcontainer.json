@@ -1,0 +1,35 @@
+// sesnota sunucusu, GitHub Codespaces'te (ücretsiz aylık kullanım).
+// Açmak (telefondan da): https://codespaces.new/erenyildirim112-dev/Depo1/tree/claude/nota-defteri-pwa-setup-95duvh?quickstart=1
+// Ayrıntı: sesnota/BULUT.md
+{
+  "name": "sesnota sunucusu",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.11-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "forwardPorts": [7860],
+  "portsAttributes": {
+    "7860": { "label": "sesnota", "onAutoForward": "silent" }
+  },
+  // Editör açılmadan: bilgi sayfası (BAGLANTI.md) hazır olsun.
+  "onCreateCommand": "bash sesnota/bulut/codespaces/kur.sh --sayfa",
+  // İlk açılışta bir kez (5–10 dk): ffmpeg, torch (CPU), sesnota, Demucs modeli.
+  "postCreateCommand": "bash sesnota/bulut/codespaces/kur.sh",
+  // Her açılışta: güncellemeleri alır, sunucuyu başlatır, portu herkese açar, BAGLANTI.md'yi yazar.
+  "postStartCommand": "bash sesnota/bulut/codespaces/baslat.sh",
+  "postAttachCommand": "bash sesnota/bulut/codespaces/baslat.sh --yalniz-bilgi",
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["sesnota/bulut/codespaces/BAGLANTI.md"]
+    },
+    "vscode": {
+      "settings": {
+        "workbench.editorAssociations": {
+          "**/bulut/codespaces/BAGLANTI.md": "vscode.markdown.preview.editor"
+        },
+        "workbench.startupEditor": "none"
+      }
+    }
+  }
+}

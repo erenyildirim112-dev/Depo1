@@ -105,7 +105,8 @@ Varsayılan olarak yalnız 127.0.0.1'de dinler. İnternete açmak (bulut sunucus
 | `HOST`, `PORT` | 127.0.0.1, 8000 | `sesnota sunucu`'nun dinlediği adres |
 
 Erişim kodu tam bir kimlik doğrulama değildir ama kişisel kullanımda sunucuyu yabancılara kapatır.
-Hugging Face'e (ücretsiz) kurulum ve Nota Defteri bağlantısı: **[BULUT.md](BULUT.md)**.
+Buluta kurulum (ücretsiz GitHub Codespaces ya da Hugging Face) ve Nota Defteri bağlantısı:
+**[BULUT.md](BULUT.md)**.
 
 ### Docker
 

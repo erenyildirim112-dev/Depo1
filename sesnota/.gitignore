@@ -7,3 +7,6 @@ dist/
 build/
 cikti/
 sesnota-isler/
+
+# Codespaces bilgi sayfası (her açılışta yeniden yazılır)
+bulut/codespaces/BAGLANTI.md
