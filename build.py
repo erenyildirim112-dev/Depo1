@@ -407,7 +407,7 @@ def page(path, title, desc, body, extra_head=''):
   <div class="fgrid">
     <div class="fbrand">
       <div class="logo">BANDO SHOW <span>&amp;</span> ZAFFE SHOW</div>
-      <p>Gelin alma bandosundan zaffe girişine, interaktif orkestradan duo / trio ekibine kadar etkinliğinize canlı müzik ve gösteri getiriyoruz.</p>
+      <p>Gelin alma bandosundan zaffe girişine, interaktif orkestradan Duo ve Trio ekibine kadar etkinliğinize canlı müzik ve gösteri getiriyoruz.</p>
       <a class="ftel" href="tel:+{PHONE}">{PHONE_ICON}{PHONE_TXT}</a>
       <div class="fsoc">
         <a href="{IG}" target="_blank" rel="noopener" aria-label="Instagram @bandoshow">{IG_ICON}</a>
@@ -569,7 +569,7 @@ def zaffe(R):
     <h2>Sahneden</h2>
     {vids('zaffe', R)}
   </div></div>
-  <div class="band"><div class="wrap grid">
+  <div class="band"><div class="wrap grid bes">
     <div class="card"><h3>Ne oluyor?</h3><p>Salonun ışıkları kısılır, ışıklı davullar ritmi başlatır ve çift bu ritimle karşılanır. Ritim, ışık ve hareket tek bir giriş anında birleşir.</p></div>
     <div class="card"><h3>Süre</h3><p>Zaffe gösterisi 30 dakikadır. Giriş anına ve program akışına göre planlanır.</p></div>
     <div class="card"><h3>Darbukalı seçenek</h3><p>Darbuka eklenen seçenekte ritme ek bir renk katılır.</p></div>

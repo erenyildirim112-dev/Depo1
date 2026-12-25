@@ -336,3 +336,13 @@ if(f){
 const cipGuncelle=k=>k.querySelectorAll('label').forEach(l=>{const i=l.querySelector('input');if(i)l.classList.toggle('sec',i.checked)});
 document.querySelectorAll('.chips').forEach(cipGuncelle);
 document.addEventListener('change',e=>{const k=e.target.closest&&e.target.closest('.chips');if(k)cipGuncelle(k)});
+
+// Telefon "Ara" düğmesi: kaydırınca küçülsün; ilk ekranda ve form doldururken gizlensin
+(()=>{const f=document.querySelector('.fcall');if(!f)return;const B=document.body;
+ const sl=document.querySelector('.slider');let slGor=false;
+ if(sl&&'IntersectionObserver'in window)new IntersectionObserver(e=>{slGor=e[0].intersectionRatio>.35;g()},{threshold:[0,.35,1]}).observe(sl);
+ let odak=false;
+ document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=checkbox]):not([type=radio]),select,textarea')){odak=true;g()}});
+ document.addEventListener('focusout',()=>{odak=false;setTimeout(g,50)});
+ function g(){B.classList.toggle('fgizli',slGor||odak);B.classList.toggle('fkucuk',scrollY>300)}
+ addEventListener('scroll',g,{passive:true});g()})();
