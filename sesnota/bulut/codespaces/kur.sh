@@ -20,7 +20,10 @@ trap 'bilgi_hata "Kurulum yarıda kaldı." "$KAYIT"' ERR
 
 if [ "${SESNOTA_APT:-1}" = 1 ]; then
   adim "1/4 — ses araçları (ffmpeg)"
-  sudo apt-get update -qq >> "$KAYIT" 2>&1
+  # Kalıptaki Yarn deposunun imza anahtarı eskimiş: apt-get update'i bozmasın (sesnota Yarn kullanmaz).
+  sudo rm -f /etc/apt/sources.list.d/yarn.list
+  # Başka bir üçüncü taraf depo da bozuksa güncelleme uyarıyla sürer; Debian'ın kendi depoları yeter.
+  sudo apt-get update -qq >> "$KAYIT" 2>&1 || echo "(apt-get update uyarı verdi, sürüyor)" >> "$KAYIT"
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg libsndfile1 >> "$KAYIT" 2>&1
 fi
 
