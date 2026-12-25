@@ -8,7 +8,9 @@ bu sınıf bir iş kuyruğuyla (RQ, Celery, Arq) değiştirilebilir; API aynı k
 from __future__ import annotations
 
 import logging
+import shutil
 import threading
+import time
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -43,6 +45,7 @@ class Job:
     warnings: list[str] = field(default_factory=list)
     error: dict | None = None
     files: dict[str, str] = field(default_factory=dict)
+    created: float = field(default_factory=time.time)
 
     @property
     def out_dir(self) -> Path:
@@ -85,6 +88,36 @@ class JobManager:
 
     def start(self, job: Job, input_path: Path, config: PipelineConfig) -> None:
         self._executor.submit(self._run, job, input_path, config)
+
+    def active_count(self) -> int:
+        """Sırada bekleyen ve çalışan işler."""
+        with self._lock:
+            return sum(j.state in ("sirada", "calisiyor") for j in self._jobs.values())
+
+    def discard(self, job: Job) -> None:
+        """Başlatılmadan vazgeçilen iş (ör. dosya sınırı aşıldı)."""
+        with self._lock:
+            self._jobs.pop(job.id, None)
+        shutil.rmtree(job.dir, ignore_errors=True)
+
+    def cleanup(self, max_age_s: float, include_orphans: bool = False, now: float | None = None) -> int:
+        """Biten (ya da hatalı) ve ``max_age_s``'den eski işleri bellekten ve diskten siler.
+        ``include_orphans``: önceki çalıştırmadan kalmış, bellekte olmayan eski klasörleri de siler."""
+        now = time.time() if now is None else now
+        with self._lock:
+            old = [j for j in self._jobs.values() if j.state in ("bitti", "hata") and now - j.created > max_age_s]
+            for j in old:
+                del self._jobs[j.id]
+            known = set(self._jobs)
+        for j in old:
+            shutil.rmtree(j.dir, ignore_errors=True)
+        removed = len(old)
+        if include_orphans:
+            for d in self.root.iterdir():
+                if d.is_dir() and d.name not in known and now - d.stat().st_mtime > max_age_s:
+                    shutil.rmtree(d, ignore_errors=True)
+                    removed += 1
+        return removed
 
     def get(self, job_id: str) -> Job | None:
         with self._lock:

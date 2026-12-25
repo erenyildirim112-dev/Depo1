@@ -88,3 +88,96 @@ def test_bilinmeyen_is_ve_dosya(client):
     r = client.post("/api/isler", files={"dosya": ("a.wav", b"RIFF", "audio/wav")})
     job = wait(client, r.json()["id"])
     assert client.get(f"/api/isler/{job['id']}/dosya/..%2F..%2Fetc%2Fpasswd").status_code == 404
+
+
+# --- İnternete açık çalışma: erişim kodu, CORS, sınırlar, temizlik --------------------------------------
+
+
+def _post(client, headers=None, name="a.wav"):
+    return client.post("/api/isler", files={"dosya": (name, b"RIFF", "audio/wav")}, headers=headers or {})
+
+
+def test_erisim_kodu(tmp_path):
+    client = TestClient(create_app(tmp_path / "isler", run=fake_run, access_code="gizli-123"))
+    d = client.get("/api/durum").json()
+    assert d["kod_gerekli"] is True and d["kod_dogru"] is False
+    assert client.get("/api/durum", headers={"X-Erisim-Kodu": "gizli-123"}).json()["kod_dogru"] is True
+    r = _post(client)
+    assert r.status_code == 401 and "Erişim kodu" in r.json()["detail"]["message"]
+    assert _post(client, {"X-Erisim-Kodu": "yanlis"}).status_code == 401
+    r = _post(client, {"X-Erisim-Kodu": "gizli-123"})
+    assert r.status_code == 202
+    job_id = r.json()["id"]
+    assert client.get(f"/api/isler/{job_id}").status_code == 401
+    for _ in range(100):
+        job = client.get(f"/api/isler/{job_id}", headers={"X-Erisim-Kodu": "gizli-123"}).json()
+        if job["durum"] == "bitti":
+            break
+        time.sleep(0.02)
+    # İndirme bağlantıları başlık gönderemez: ?kod= de kabul edilir.
+    assert client.get(f"/api/isler/{job_id}/dosya/musicxml").status_code == 401
+    assert client.get(f"/api/isler/{job_id}/dosya/musicxml?kod=gizli-123").status_code == 200
+
+
+def test_cors_on_ucus(tmp_path):
+    client = TestClient(create_app(tmp_path / "isler", run=fake_run, origins=["https://ornek.github.io"]))
+    pre = {"Origin": "https://ornek.github.io", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "x-erisim-kodu"}
+    r = client.options("/api/isler", headers=pre)
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "https://ornek.github.io"
+    assert "x-erisim-kodu" in r.headers["access-control-allow-headers"].lower()
+    r = client.options("/api/isler", headers={**pre, "Origin": "https://baska.site"})
+    assert "access-control-allow-origin" not in r.headers
+    # Varsayılan: her kökene açık (kimlik çerezle değil başlıkla gönderilir).
+    open_client = TestClient(create_app(tmp_path / "isler2", run=fake_run))
+    r = open_client.get("/api/durum", headers={"Origin": "https://herhangi.site"})
+    assert r.headers["access-control-allow-origin"] == "*"
+
+
+def test_saatlik_sinir(tmp_path):
+    client = TestClient(create_app(tmp_path / "isler", run=fake_run, per_hour=2))
+    assert _post(client).status_code == 202
+    assert _post(client).status_code == 202
+    r = _post(client)
+    assert r.status_code == 429 and "Saatte en fazla 2" in r.json()["detail"]["message"]
+    # Başka IP (vekil arkasında X-Forwarded-For) ayrı sayılır.
+    assert _post(client, {"X-Forwarded-For": "203.0.113.9"}).status_code == 202
+
+
+def test_kuyruk_siniri(tmp_path):
+    import threading
+
+    gate = threading.Event()
+
+    def slow_run(input_path, out_dir, config, on_progress):
+        gate.wait(5)
+        return fake_run(input_path, out_dir, config, on_progress)
+
+    client = TestClient(create_app(tmp_path / "isler", run=slow_run, max_queue=1))
+    assert _post(client).status_code == 202
+    r = _post(client)
+    assert r.status_code == 429 and "meşgul" in r.json()["detail"]["message"]
+    assert client.get("/api/durum").json()["kuyruk"] == 1
+    gate.set()
+
+
+def test_eski_isler_silinir(tmp_path):
+    client = TestClient(create_app(tmp_path / "isler", run=fake_run))
+    job = wait(client, _post(client).json()["id"])
+    jobs = client.app.state.jobs
+    job_dir = jobs.get(job["id"]).dir
+    orphan = tmp_path / "isler" / "eski-artik"
+    orphan.mkdir()
+    assert jobs.cleanup(3600) == 0  # henüz yeni
+    import time as _t
+
+    assert jobs.cleanup(3600, include_orphans=True, now=_t.time() + 7200) == 2
+    assert not job_dir.exists() and not orphan.exists()
+    assert client.get(f"/api/isler/{job['id']}").status_code == 404
+
+
+def test_telefon_bicimleri_kabul_edilir(tmp_path):
+    client = TestClient(create_app(tmp_path / "isler", run=fake_run))
+    for name in ("kayit.m4a", "video.mov", "ses.aac", "klip.mp4"):
+        assert _post(client, name=name).status_code == 202, name
+    r = _post(client, name="belge.pdf")
+    assert r.status_code == 400 and "MP4/MOV" in r.json()["detail"]["hint"]

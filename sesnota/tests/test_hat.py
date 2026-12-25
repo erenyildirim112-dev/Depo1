@@ -102,3 +102,15 @@ def test_varsayilan_ayarla_ayirmasiz_calisir(song, tmp_path):
         song["vocals"], tmp_path / "c"
     )
     assert [s.name for s in result.stems] == ["mix"] and "musicxml" in result.files
+
+
+def test_notalar_json_nota_defteri_icin(song, tmp_path):
+    result, _ = run(song, tmp_path, chords=FakeChords(), drums=FakeDrums())
+    data = json.loads(result.files["notalar"].read_text(encoding="utf-8"))
+    assert data["bicim"] == "sesnota-notalar/1"
+    assert data["tempo_bpm"] == pytest.approx(120, abs=1) and data["olcu"] == "4/4"
+    names = {p["parca"]: p for p in data["partiler"]}
+    assert set(names) == {"vocals", "bass", "other", "drums"} and names["drums"]["davul"] is True
+    first = names["vocals"]["notalar"][0]
+    assert first == [0.0, 0.5, 72, 90]  # [başlangıç sn, bitiş sn, MIDI, şiddet]
+    assert [c["sembol"] for c in data["akorlar"]] == ["C", "Am"]

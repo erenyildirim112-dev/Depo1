@@ -58,6 +58,10 @@
         <label for="baslik">Eser adı (isteğe bağlı)</label>
         <input type="text" id="baslik" name="baslik" maxlength="120">
       </div>
+      <div id="kod-alan" hidden>
+        <label for="kod">Erişim kodu</label>
+        <input type="password" id="kod" autocomplete="current-password">
+      </div>
     </div>
     <div class="row">
       <label><input type="checkbox" name="ayirma" checked> Parçalara ayır</label>
@@ -85,10 +89,16 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const LABELS = { musicxml: "MusicXML — düzenlenebilir nota", pdf: "PDF", midi: "MIDI — bütün partiler", ozet: "Özet (JSON: tempo, akorlar, uyarılar)" };
+const LABELS = { musicxml: "MusicXML — düzenlenebilir nota", pdf: "PDF", midi: "MIDI — bütün partiler", ozet: "Özet (JSON: tempo, akorlar, uyarılar)", notalar: "Notalar (JSON, Nota Defteri için)" };
 const label = (k) => LABELS[k] || (k.startsWith("midi:") ? "MIDI — " + k.slice(5) : k.startsWith("parca:") ? "Parça (WAV) — " + k.slice(6) : k);
 const order = (k) => ["musicxml", "pdf", "midi"].indexOf(k) + 1 || (k.startsWith("midi:") ? 4 : k.startsWith("parca:") ? 5 : 6);
 let timer = null;
+const KOD_KEY = "sesnota:kod";
+$("kod").value = localStorage.getItem(KOD_KEY) || "";
+const headers = () => ($("kod").value ? { "X-Erisim-Kodu": $("kod").value } : {});
+fetch("/api/durum", { headers: headers() }).then((r) => r.json()).then((d) => {
+  $("kod-alan").hidden = !d.kod_gerekli;
+}).catch(() => {});
 
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -99,10 +109,11 @@ $("form").addEventListener("submit", async (e) => {
   fd.append("model", $("model").value);
   fd.append("baslik", $("baslik").value);
   for (const name of ["ayirma", "davul", "akor", "pdf"]) fd.append(name, e.target.elements[name].checked);
+  localStorage.setItem(KOD_KEY, $("kod").value);
   $("gonder").disabled = true;
   show({ dosya: file.name, durum: "sirada", ilerleme: 0, mesaj: "Yükleniyor…", asamalar: [], uyarilar: [], dosyalar: [] });
   try {
-    const res = await fetch("/api/isler", { method: "POST", body: fd });
+    const res = await fetch("/api/isler", { method: "POST", body: fd, headers: headers() });
     const data = await res.json();
     if (!res.ok) throw data.detail || { message: "Yükleme başarısız." };
     show(data);
@@ -117,7 +128,7 @@ function poll(id) {
   clearInterval(timer);
   timer = setInterval(async () => {
     try {
-      const res = await fetch(`/api/isler/${id}`);
+      const res = await fetch(`/api/isler/${id}`, { headers: headers() });
       const job = await res.json();
       show(job);
       if (job.durum === "bitti" || job.durum === "hata") { clearInterval(timer); $("gonder").disabled = false; }
@@ -144,7 +155,8 @@ function show(job) {
   $("sonuc").hidden = job.durum !== "bitti";
   $("dosyalar").replaceChildren(...[...job.dosyalar].sort((a, b) => order(a) - order(b)).map((k) => {
     const li = document.createElement("li");
-    const a = Object.assign(document.createElement("a"), { href: `/api/isler/${job.id}/dosya/${encodeURIComponent(k)}`, textContent: label(k) });
+    const kod = $("kod").value ? `?kod=${encodeURIComponent($("kod").value)}` : "";
+    const a = Object.assign(document.createElement("a"), { href: `/api/isler/${job.id}/dosya/${encodeURIComponent(k)}${kod}`, textContent: label(k) });
     li.append(a);
     return li;
   }));

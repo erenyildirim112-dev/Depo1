@@ -132,6 +132,19 @@ yayar: aşama, ad, aşama içi oran, genel oran, ileti, durum (`running/done/ski
 - Komut satırı olayları metin çubuğuna, web ise iş durumuna yazar. Tarayıcı durumu yaklaşık
   0,8 saniyede bir sorar.
 
+## Bulutta çalışma ve Nota Defteri
+
+- `create_app` ortam değişkenlerinden okur: erişim kodu (`X-Erisim-Kodu`, sabit zamanlı karşılaştırma),
+  CORS kökenleri, IP başına saatlik iş sınırı, kuyruk sınırı (429), biten işlerin silinmesi. Ayrıntı:
+  README ve [BULUT.md](../BULUT.md).
+- `notalar.json` (biçim `sesnota-notalar/1`) istemciye ham sonucu verir: her partinin notaları saniye
+  cinsinden (`[başlangıç, bitiş, MIDI, şiddet]`), tempo, vuruşlar ve akorlar. Nicemleme ve yazım
+  istemcide yapılır: Nota Defteri kendi ritim ızgarası, ton, trafik (röpriz) ve çalgı yazımıyla
+  partisyonu kurar; ayarlar sunucuya yeniden gitmeden değiştirilebilir.
+- `Dockerfile` yalnız CPU'lu kalıp üretir (torch CPU tekerleği, ffmpeg, MuseScore 3, önceden indirilmiş
+  `htdemucs`). Kalıp, bağlamda `pyproject.toml` yoksa kaynağı GitHub'dan indirir; Hugging Face Space'e
+  yalnız `bulut/huggingface/` içindeki iki dosya konur.
+
 ## Ölçekleme notları
 
 - `JobManager` tek işçi iş parçacığı kullanır. Modeller bir kez yüklenir (`lru_cache`) ve iki iş

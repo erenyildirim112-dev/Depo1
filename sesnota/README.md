@@ -88,12 +88,35 @@ Dosyayı yükleyin ve seçenekleri işaretleyin. İlerleme çubuğu ile aşama l
 |---|---|---|
 | `POST` | `/api/isler` | `dosya` + `model`, `ayirma`, `davul`, `akor`, `pdf`, `baslik` → iş (202) |
 | `GET` | `/api/isler/{id}` | `durum`, `ilerleme`, `asamalar`, `uyarilar`, `hata`, `dosyalar` |
-| `GET` | `/api/isler/{id}/dosya/{anahtar}` | `musicxml`, `pdf`, `midi`, `midi:…`, `parca:vocals`, `ozet` |
+| `GET` | `/api/isler/{id}/dosya/{anahtar}` | `musicxml`, `pdf`, `midi`, `midi:…`, `parca:vocals`, `notalar`, `ozet` |
+| `GET` | `/api/durum` | sürüm, kuyruk, erişim kodu gerekli mi / doğru mu |
 
-Yükleme boyutu `SESNOTA_AZAMI_MB` ile sınırlanır (varsayılan 200). Süre `PipelineConfig.max_duration_s`
-ile sınırlanır (varsayılan 15 dk). Sunucuda **kimlik doğrulama yoktur** ve varsayılan olarak yalnız
-127.0.0.1'de dinler. İnternete açmadan önce şunları ekleyin: kimlik doğrulama, istek oranı sınırı,
-eski işlerin silinmesi.
+Varsayılan olarak yalnız 127.0.0.1'de dinler. İnternete açmak (bulut sunucusu) için ortam değişkenleri:
+
+| Değişken | Varsayılan | Ne yapar |
+|---|---|---|
+| `SESNOTA_ERISIM_KODU` | (yok) | Verilirse her API isteği bu kodu ister: `X-Erisim-Kodu` başlığı ya da `?kod=` |
+| `SESNOTA_IZINLI_KOKENLER` | `*` | Tarayıcıdan erişebilecek siteler (CORS), virgülle |
+| `SESNOTA_SAATLIK_IS` | 6 | Bir IP adresinin saatte başlatabileceği iş |
+| `SESNOTA_AZAMI_KUYRUK` | 3 | Sırada ve çalışan iş sınırı (aşılınca 429) |
+| `SESNOTA_IS_OMRU_SAAT` | 6 | Biten işlerin dosyaları bu kadar saat sonra silinir |
+| `SESNOTA_AZAMI_MB` | 200 | Yükleme boyutu sınırı |
+| `SESNOTA_AZAMI_SURE_SN` | 900 | Kayıt süresi sınırı (15 dk) |
+| `HOST`, `PORT` | 127.0.0.1, 8000 | `sesnota sunucu`'nun dinlediği adres |
+
+Erişim kodu tam bir kimlik doğrulama değildir ama kişisel kullanımda sunucuyu yabancılara kapatır.
+Hugging Face'e (ücretsiz) kurulum ve Nota Defteri bağlantısı: **[BULUT.md](BULUT.md)**.
+
+### Docker
+
+```bash
+docker build -t sesnota .
+docker run -p 7860:7860 -e SESNOTA_ERISIM_KODU=gizli-kod sesnota     # http://localhost:7860
+```
+
+Kalıp yalnız CPU'ludur (torch CPU tekerleği), ffmpeg ve MuseScore 3 içerir, Demucs `htdemucs` modelini
+derleme sırasında indirir. Derleme ayarları: `--build-arg PRELOAD_MODEL=htdemucs_ft`,
+`--build-arg APT_PACKAGES="ffmpeg libsndfile1"` (MuseScore'suz, PDF'siz ve daha küçük).
 
 ### Kütüphane olarak
 
@@ -115,6 +138,7 @@ cikti/
 ├── midi/              her parti ayrı MIDI (vocals-vokal.mid, bass-bas.mid, drums-davul.mid …)
 ├── parcalar/          Demucs parçaları (vocals.wav, drums.wav, bass.wav, other.wav)
 ├── sonuc.json         tempo, ölçü, partiler, akorlar (zaman + sembol), dosyalar, uyarılar
+├── notalar.json       her partinin notaları (saniye, MIDI perdesi, şiddet), vuruşlar, akorlar: Nota Defteri bunu okur
 └── ara/               ara dosyalar (eşlik karışımı, ızgaraya oturtulmuş MIDI)
 ```
 

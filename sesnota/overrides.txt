@@ -1,0 +1,4 @@
+# uv pip install --override overrides.txt .
+# basic-pitch, Linux + Python 3.11'de TensorFlow 2.15'i (~600 MB) ister; ONNX çalışma zamanı yeterli.
+tensorflow ; sys_platform == "never"
+tflite-runtime ; sys_platform == "never"

@@ -9,7 +9,8 @@ import numpy as np
 from .errors import InputError
 from .models import AnalysisInfo
 
-SUPPORTED_SUFFIXES = {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aif", ".aiff"}
+# .aac, .mp4, .mov (telefonda kayıt ve video): ffmpeg kurulu olmalı (Docker kalıbında var).
+SUPPORTED_SUFFIXES = {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aif", ".aiff", ".aac", ".mp4", ".mov"}
 ANALYSIS_SR = 22050
 
 
@@ -21,7 +22,7 @@ def validate_input(path: Path, max_duration_s: float) -> float:
     if path.suffix.lower() not in SUPPORTED_SUFFIXES:
         raise InputError(
             f"Desteklenmeyen biçim: {path.suffix or '(uzantısız)'}",
-            hint="MP3, WAV, FLAC, OGG, M4A ya da AIFF yükleyin.",
+            hint="MP3, M4A, WAV, FLAC, OGG, AAC, AIFF ya da MP4/MOV (video) yükleyin.",
         )
     import librosa
 

@@ -199,6 +199,7 @@ class Pipeline:
             tracker.skip("pdf", "kapalı")
 
         result = PipelineResult(out_dir, analysis, stems, tracks, chords, files, warnings)
+        files["notalar"] = write_notes(result, out_dir / "notalar.json")
         files["ozet"] = write_summary(result, out_dir / "sonuc.json")
         return result
 
@@ -231,6 +232,42 @@ def _accompaniment(stems: list[Stem], audio_path: Path, work_dir: Path) -> Path:
 def _slug(text: str) -> str:
     table = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
     return re.sub(r"[^a-z0-9]+", "-", text.translate(table).lower()).strip("-") or "parti"
+
+
+NOTES_FORMAT = "sesnota-notalar/1"
+
+
+def write_notes(result: PipelineResult, path: Path) -> Path:
+    """Nota yazan istemciler (Nota Defteri) için ham sonuç: her partinin notaları saniye cinsinden,
+    kayıtla hizalı ([başlangıç, bitiş, MIDI perdesi, şiddet 1–127]); tempo, vuruşlar ve akorlar.
+    Nicemleme ve yazım istemciye kalır; böylece istemci kendi nota motorunu (ton, trafik…) kullanır."""
+    a = result.analysis
+    data = {
+        "bicim": NOTES_FORMAT,
+        "tempo_bpm": a.tempo_bpm,
+        "olcu": a.time_signature,
+        "sure_sn": round(a.duration, 3),
+        "vuruslar": [round(t, 3) for t in a.beat_times],
+        "partiler": [
+            {
+                "ad": t.name,
+                "parca": t.stem,
+                "program": t.program,
+                "davul": t.is_drum,
+                "notalar": [[round(n.start, 3), round(n.end, 3), n.pitch, n.velocity] for n in t.notes],
+            }
+            for t in result.tracks
+            if t.notes
+        ],
+        "akorlar": [
+            {"bas": round(c.start, 3), "son": round(c.end, 3), "etiket": c.label, "sembol": chord_symbol(c.label)}
+            for c in result.chords
+            if chord_symbol(c.label)
+        ],
+        "uyarilar": result.warnings,
+    }
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return path
 
 
 def write_summary(result: PipelineResult, path: Path) -> Path:

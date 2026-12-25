@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import shutil
 import sys
 
@@ -46,8 +47,8 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("-v", "--ayrintili", action="store_true")
 
     s = sub.add_parser("sunucu", help="Web arayüzünü başlat")
-    s.add_argument("--host", default="127.0.0.1")
-    s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"), help="İnternete açmak için 0.0.0.0")
+    s.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
     s.add_argument("--is-klasoru", default="sesnota-isler", help="Yüklenen dosyalar ve çıktılar")
     return p
 
