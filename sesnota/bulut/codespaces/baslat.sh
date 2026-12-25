@@ -6,10 +6,18 @@ set -uo pipefail
 source "$(dirname "$0")/ortak.sh"
 KOD="$(erisim_kodu)"
 KAYIT="$DURUM/sunucu.log"
+kabuk_ozeti_kur
+# Editör bağlanınca (postAttachCommand, VS Code terminalinde) bilgi sayfası açılır.
+[ "${1:-}" = "--yalniz-bilgi" ] && sayfayi_ac
 
 if [ "${1:-}" != "--yalniz-bilgi" ] && ! calisiyor; then
   # Güncellemeleri al (bu dal yalnız ileri gider); olmazsa eldeki sürümle sürer.
+  once="$(git -C "$SESNOTA" rev-parse HEAD 2> /dev/null)"
   git -C "$SESNOTA" pull -q --ff-only > /dev/null 2>&1 || true
+  if [ -z "${SESNOTA_YENILENDI:-}" ] && [ "$once" != "$(git -C "$SESNOTA" rev-parse HEAD 2> /dev/null)" ]; then
+    # Betiklerin kendisi de güncellenmiş olabilir: yeni sürümüyle baştan çalış.
+    SESNOTA_YENILENDI=1 exec bash "$BURASI/baslat.sh" "$@"
+  fi
   # Kurulum yarıda kaldıysa ya da bağımlılıklar değiştiyse kurulum (yeniden) çalışır.
   if [ "$(cat "$VENV/.sesnota-kurulu" 2>/dev/null)" != "$(bagimlilik_izi)" ]; then
     bash "$BURASI/kur.sh" || exit 0

@@ -3,6 +3,7 @@
 # Yerel denemede: SESNOTA_APT=0, SESNOTA_TORCH_INDEX=<başka dizin>, SESNOTA_ONCEDEN_MODEL= (boş: indirme).
 set -euo pipefail
 source "$(dirname "$0")/ortak.sh"
+kabuk_ozeti_kur
 if [ "${1:-}" = "--sayfa" ]; then
   # Codespace oluşurken, editör açılmadan: bilgi sayfası hazır olsun (openFiles onu açar).
   bilgi_kuruluyor "başlıyor…"

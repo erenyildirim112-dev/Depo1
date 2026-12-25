@@ -35,6 +35,29 @@ erisim_kodu() {
   tr -d '\n' < "$DURUM/kod"
 }
 
+# Terminal açılınca gösterilen kısa özet (bilgi sayfası açılmazsa diye) ve onu basan .bashrc satırı.
+OZET="$DURUM/ozet"
+ozet_yaz() { # $1: durum satırı, $2: kod (varsa)
+  {
+    echo "── sesnota ── $1"
+    if [ -n "${2:-}" ]; then
+      echo "Sunucu adresi: $ADRES"
+      echo "Erişim kodu:   $2"
+    fi
+    echo "Bilgi sayfası: code sesnota/bulut/codespaces/BAGLANTI.md"
+  } > "$OZET"
+}
+kabuk_ozeti_kur() {
+  grep -qs "sesnota-ozet" "$HOME/.bashrc" ||
+    echo "[ -s \"$OZET\" ] && cat \"$OZET\"  # sesnota-ozet" >> "$HOME/.bashrc"
+}
+
+# Bilgi sayfasını editörde açar (VS Code terminalinde çalışır; olmazsa sessizce geçer).
+sayfayi_ac() {
+  [ -f "$BILGI" ] && command -v code > /dev/null 2>&1 && timeout 15 code --reuse-window "$BILGI" > /dev/null 2>&1
+  return 0
+}
+
 calisiyor() { curl -fsS -m 3 "http://127.0.0.1:$PORT/api/durum" > /dev/null 2>&1; }
 
 # Bağımlılık listesinin parmak izi: değişirse (güncellemeyle) kurulum yeniden çalışır.
@@ -46,6 +69,7 @@ port_acik() {
 }
 
 bilgi_kuruluyor() { # $1: adım iletisi
+  ozet_yaz "⏳ Sunucu kuruluyor: $1 (ilk açılışta 5–10 dk)"
   cat > "$BILGI" <<MD
 # sesnota sunucusu
 
@@ -57,6 +81,7 @@ MD
 }
 
 bilgi_hata() { # $1: ne oldu, $2: kayıt dosyası
+  ozet_yaz "❌ $1 Ayrıntı bilgi sayfasında."
   {
     echo "# sesnota sunucusu"
     echo
@@ -78,6 +103,10 @@ bilgi_hata() { # $1: ne oldu, $2: kayıt dosyası
 
 bilgi_hazir() { # $1: kod, $2: port durumu (acik | kapali | yerel)
   local link
+  case "$2" in
+    kapali) ozet_yaz "✅ Sunucu çalışıyor (⚠️ port $PORT henüz herkese açık değil)" "$1" ;;
+    *) ozet_yaz "✅ Sunucu çalışıyor" "$1" ;;
+  esac
   link="$(python3 -c "import sys, urllib.parse as u; print(sys.argv[1] + '#sesnota=' + u.quote(sys.argv[2], safe='') + '&kod=' + u.quote(sys.argv[3], safe=''))" "$NOTA_DEFTERI" "$ADRES" "$1")"
   {
     echo "# sesnota sunucusu"
