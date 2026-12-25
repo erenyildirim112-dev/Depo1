@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sesnota — sesten notaya</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5d6676; --line:#d9dee7; --bg:#f5f6f8; --card:#fff; --accent:#2457c5; --ok:#1d7a46; --warn:#9a6200; --err:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:720px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .lead { margin:0 0 20px; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  label { display:block; font-weight:600; margin-bottom:6px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 20px; margin:14px 0; }
+  .row label { font-weight:400; display:flex; gap:6px; align-items:center; margin:0; }
+  select, input[type=text] { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:100%; }
+  input[type=file] { font:inherit; width:100%; }
+  button { font:inherit; font-weight:600; padding:10px 18px; border-radius:8px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  progress { width:100%; height:14px; accent-color:var(--accent); }
+  .status { display:flex; justify-content:space-between; color:var(--muted); font-size:14px; margin-top:4px; }
+  ol.stages { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:4px; font-size:15px; }
+  ol.stages li::before { display:inline-block; width:1.4em; content:"○"; color:var(--muted); }
+  ol.stages li[data-s=calisiyor]::before { content:"◐"; color:var(--accent); }
+  ol.stages li[data-s=bitti]::before { content:"✓"; color:var(--ok); }
+  ol.stages li[data-s=atlandi] { color:var(--muted); } ol.stages li[data-s=atlandi]::before { content:"–"; }
+  ol.stages li[data-s=hata]::before { content:"✗"; color:var(--err); }
+  .msg { padding:10px 12px; border-radius:8px; margin-top:12px; }
+  .warn { background:#fff6e5; color:var(--warn); }
+  .error { background:#fdecea; color:var(--err); }
+  ul.files { padding-left:18px; } ul.files a { color:var(--accent); }
+  .hint { color:var(--muted); font-size:14px; }
+  [hidden] { display:none !important; }
+  @media (max-width:520px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>sesnota</h1>
+  <p class="lead">Bir şarkı yükleyin: parçalara ayrılır, notaları ve akorları çıkarılır; düzenlenebilir MusicXML, MIDI ve PDF olarak indirirsiniz.</p>
+
+  <form class="card" id="form">
+    <label for="dosya">Ses dosyası (MP3, WAV, FLAC, OGG, M4A)</label>
+    <input type="file" id="dosya" name="dosya" accept=".mp3,.wav,.flac,.ogg,.m4a,.aif,.aiff,audio/*" required>
+    <div class="grid" style="margin-top:14px">
+      <div>
+        <label for="model">Ayırma modeli (Demucs)</label>
+        <select id="model" name="model">
+          <option value="htdemucs">htdemucs — 4 parça, hızlı</option>
+          <option value="htdemucs_ft">htdemucs_ft — 4 parça, daha temiz, yavaş</option>
+          <option value="htdemucs_6s">htdemucs_6s — + gitar ve piyano</option>
+        </select>
+      </div>
+      <div>
+        <label for="baslik">Eser adı (isteğe bağlı)</label>
+        <input type="text" id="baslik" name="baslik" maxlength="120">
+      </div>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" name="ayirma" checked> Parçalara ayır</label>
+      <label><input type="checkbox" name="davul" checked> Davul</label>
+      <label><input type="checkbox" name="akor" checked> Akorlar</label>
+      <label><input type="checkbox" name="pdf" checked> PDF (MuseScore)</label>
+    </div>
+    <button type="submit" id="gonder">Dönüştür</button>
+    <p class="hint">Tek çalgılı kayıtta (solo piyano, tek ses) “Parçalara ayır”ı kapatmak hem hızlı hem temizdir.</p>
+  </form>
+
+  <section class="card" id="is" hidden aria-live="polite">
+    <strong id="is-ad"></strong>
+    <progress id="cubuk" max="1" value="0"></progress>
+    <div class="status"><span id="mesaj">Sırada</span><span id="yuzde">%0</span></div>
+    <ol class="stages" id="asamalar"></ol>
+    <div class="msg warn" id="uyarilar" hidden></div>
+    <div class="msg error" id="hata" role="alert" hidden></div>
+    <div id="sonuc" hidden>
+      <h2 style="font-size:18px;margin:18px 0 4px">İndir</h2>
+      <p class="hint">Otomatik transkripsiyon elle düzeltme ister: MusicXML'i MuseScore, Finale, Sibelius ya da Dorico'da açın.</p>
+      <ul class="files" id="dosyalar"></ul>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const LABELS = { musicxml: "MusicXML — düzenlenebilir nota", pdf: "PDF", midi: "MIDI — bütün partiler", ozet: "Özet (JSON: tempo, akorlar, uyarılar)" };
+const label = (k) => LABELS[k] || (k.startsWith("midi:") ? "MIDI — " + k.slice(5) : k.startsWith("parca:") ? "Parça (WAV) — " + k.slice(6) : k);
+const order = (k) => ["musicxml", "pdf", "midi"].indexOf(k) + 1 || (k.startsWith("midi:") ? 4 : k.startsWith("parca:") ? 5 : 6);
+let timer = null;
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData();
+  const file = $("dosya").files[0];
+  if (!file) return;
+  fd.append("dosya", file);
+  fd.append("model", $("model").value);
+  fd.append("baslik", $("baslik").value);
+  for (const name of ["ayirma", "davul", "akor", "pdf"]) fd.append(name, e.target.elements[name].checked);
+  $("gonder").disabled = true;
+  show({ dosya: file.name, durum: "sirada", ilerleme: 0, mesaj: "Yükleniyor…", asamalar: [], uyarilar: [], dosyalar: [] });
+  try {
+    const res = await fetch("/api/isler", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) throw data.detail || { message: "Yükleme başarısız." };
+    show(data);
+    poll(data.id);
+  } catch (err) {
+    show({ dosya: file.name, durum: "hata", ilerleme: 0, asamalar: [], uyarilar: [], dosyalar: [], hata: err.message ? err : { message: String(err) } });
+    $("gonder").disabled = false;
+  }
+});
+
+function poll(id) {
+  clearInterval(timer);
+  timer = setInterval(async () => {
+    try {
+      const res = await fetch(`/api/isler/${id}`);
+      const job = await res.json();
+      show(job);
+      if (job.durum === "bitti" || job.durum === "hata") { clearInterval(timer); $("gonder").disabled = false; }
+    } catch { $("mesaj").textContent = "Sunucuya ulaşılamıyor, yeniden deneniyor…"; }
+  }, 800);
+}
+
+function show(job) {
+  $("is").hidden = false;
+  $("is-ad").textContent = job.dosya;
+  $("cubuk").value = job.ilerleme;
+  $("yuzde").textContent = "%" + Math.round(job.ilerleme * 100);
+  $("mesaj").textContent = job.durum === "bitti" ? "Bitti" : job.durum === "hata" ? "Durdu" : job.mesaj || "Çalışıyor…";
+  $("asamalar").replaceChildren(...job.asamalar.map((a) => {
+    const li = document.createElement("li");
+    li.dataset.s = a.durum;
+    li.textContent = a.ad;
+    return li;
+  }));
+  $("uyarilar").hidden = !job.uyarilar.length;
+  $("uyarilar").replaceChildren(...job.uyarilar.map((w) => Object.assign(document.createElement("div"), { textContent: "⚠ " + w })));
+  $("hata").hidden = !job.hata;
+  if (job.hata) $("hata").textContent = job.hata.message + (job.hata.hint ? " — " + job.hata.hint : "");
+  $("sonuc").hidden = job.durum !== "bitti";
+  $("dosyalar").replaceChildren(...[...job.dosyalar].sort((a, b) => order(a) - order(b)).map((k) => {
+    const li = document.createElement("li");
+    const a = Object.assign(document.createElement("a"), { href: `/api/isler/${job.id}/dosya/${encodeURIComponent(k)}`, textContent: label(k) });
+    li.append(a);
+    return li;
+  }));
+}
+</script>
+</body>
+</html>

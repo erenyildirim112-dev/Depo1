@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sesnota"
+version = "0.1.0"
+description = "Ses kaydından düzenlenebilir notaya: Demucs + Basic Pitch + akor tanıma → MusicXML / MIDI / PDF"
+readme = "README.md"
+# basic-pitch 0.4, Linux'ta Python 3.12+ için kurulamıyor (TensorFlow sınırı); 3.11 önerilir.
+requires-python = ">=3.10,<3.12"
+dependencies = [
+  "demucs>=4.1,<5",              # MIT (kod). Ağırlıkların lisansı belirsiz: docs/ARACLAR_VE_LISANSLAR.md
+  "basic-pitch[onnx]>=0.4,<0.5", # Apache-2.0 (kod + model)
+  "setuptools<81",               # resampy (basic-pitch bağımlılığı) hâlâ pkg_resources kullanıyor
+  "librosa>=0.10",               # ISC
+  "soundfile>=0.12",             # BSD-3
+  "pretty_midi>=0.2.10",         # MIT
+  "music21>=9.1",                # BSD-3
+  "numpy",
+  "fastapi>=0.115",              # MIT
+  "uvicorn>=0.30",               # BSD-3
+  "python-multipart>=0.0.9",     # Apache-2.0
+]
+
+[project.optional-dependencies]
+# Davul notası. DrumScript torch'u <2.9 sürümünde tutar.
+davul = ["drumscript>=0.4,<0.5"]          # Apache-2.0
+# libretta'nın akor modülü (varsayılan: yerleşik şablon tanıyıcı)
+akor-libretta = ["libretta>=0.1.2,<0.2"]  # MIT
+# Çok enstrümanlı tanıma. Kod MIT, MODEL AĞIRLIKLARI CC BY-NC 4.0: ticari kullanım yok.
+muscriptor = ["muscriptor>=0.4,<0.5"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+sesnota = "sesnota.cli:main"
+
+[tool.uv]
+# basic-pitch, Linux + Python 3.11'de TensorFlow 2.15'i (~600 MB) ister. ONNX çalışma zamanı yeterli
+# olduğu için TensorFlow ve tflite-runtime kurulmaz (pip ile kurulursa TensorFlow da iner; zararı yok).
+override-dependencies = [
+  "tensorflow ; sys_platform == 'never'",
+  "tflite-runtime ; sys_platform == 'never'",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sesnota"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["agir: gerçek modeli çalıştıran yavaş test (Basic Pitch, Demucs, MuseScore)"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
